@@ -349,7 +349,26 @@ public function update(Request $request, Question $question)
     }
 
     /**
-     * Mengimpor soal dari Excel (redirect).
+     * Mengimpor soal dari file Excel.
      */
-    public function import(Request $request) { /* ... (Logika import sama) ... */ }
+    public function import(Request $request)
+    {
+        $request->validate([
+            'excel_file' => 'required|mimes:xlsx,xls'
+        ]);
+        
+        try {
+            Excel::import(new QuestionsImport, $request->file('excel_file'));
+            return redirect()->route('admin.questions.index')->with('success', 'Soal berhasil diimpor dari file Excel.');
+        } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
+             $failures = $e->failures();
+             $errorMessages = [];
+             foreach ($failures as $failure) {
+                 $errorMessages[] = "Baris " . $failure->row() . ": " . implode(', ', $failure->errors());
+             }
+             return redirect()->route('admin.questions.index')->with('error', 'Validasi Excel Gagal: ' . implode(' | ', $errorMessages));
+        } catch (\Exception $e) {
+            return redirect()->route('admin.questions.index')->with('error', 'Terjadi kesalahan saat mengimpor file: ' . $e->getMessage());
+        }
+    }
 }

@@ -3,7 +3,7 @@
 namespace App\Imports;
 
 use App\Models\Question;
-use App\Models\QuestionCategory;
+use App\Models\Subject;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
@@ -18,30 +18,31 @@ class QuestionsImport implements ToCollection, WithHeadingRow
     {
         foreach ($rows as $row) 
         {
-            // Find the category ID based on the name in the Excel file.
-            // If the category doesn't exist, skip this row.
-            $category = QuestionCategory::where('name', $row['kategori'])->first();
-            if (!$category) {
-                continue; // Skip this row if the category is not found
+            // Cari subject berdasarkan singkatan (abbreviation) dari Excel
+            // Jika tidak ditemukan, skip baris ini
+            $subject = Subject::where('abbreviation', $row['singkatan_mapel'])->first();
+            if (!$subject) {
+                continue; // Skip jika mata pelajaran tidak ditemukan
             }
 
-            // Use a database transaction to ensure all parts of the question are saved together.
-            DB::transaction(function () use ($row, $category) {
-                // 1. Create the main question
+            // Gunakan database transaction untuk memastikan semua data tersimpan dengan benar
+            DB::transaction(function () use ($row, $subject) {
+                // 1. Buat soal utama
                 $question = Question::create([
-                    'question_category_id' => $category->id,
-                    'content'              => $row['pertanyaan'],
+                    'subject_id' => $subject->id,
+                    'tag'        => $row['tag'] ?? null, // Tag opsional
+                    'content'    => $row['pertanyaan'],
                 ]);
 
-                // 2. Create the answer options
+                // 2. Buat opsi jawaban
                 $question->options()->create(['content' => $row['opsi_a'], 'score' => $row['skor_a']]);
                 $question->options()->create(['content' => $row['opsi_b'], 'score' => $row['skor_b']]);
                 $question->options()->create(['content' => $row['opsi_c'], 'score' => $row['skor_c']]);
                 $question->options()->create(['content' => $row['opsi_d'], 'score' => $row['skor_d']]);
                 $question->options()->create(['content' => $row['opsi_e'], 'score' => $row['skor_e']]);
 
-                // 3. Create the explanation
-                $question->explanation()->create(['content' => $row['pembahasan']]);
+                // 3. Buat pembahasan
+                $question->explanation()->create(['content' => $row['pembahasan'] ?? '-']);
             });
         }
     }

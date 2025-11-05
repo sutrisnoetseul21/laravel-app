@@ -105,11 +105,42 @@
 
 {{-- Modal Import Excel --}}
 <div id="excel-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden flex items-center justify-center z-50">
-   <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+   <div class="bg-white rounded-xl p-6 max-w-2xl w-full mx-4">
         <div class="flex items-center justify-between mb-4">
              <h3 class="text-xl font-bold text-gray-800">Import Soal dari Excel</h3>
              <button onclick="closeExcelModal()" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">×</button>
         </div>
+        
+        {{-- Informasi Format --}}
+        <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm font-medium text-blue-800 mb-2">Format Template Terbaru:</p>
+                    <ul class="text-xs text-blue-700 space-y-1">
+                        <li>✅ <strong>Gunakan SINGKATAN mata pelajaran</strong> (TIU, TWK, TKP, TEKNIS)</li>
+                        <li>✅ <strong>Kolom TAG</strong> ditambahkan untuk mengelompokkan soal (misal: Paket1, Paket2)</li>
+                        <li>✅ Template sudah disesuaikan dengan struktur baru</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        {{-- Daftar Singkatan --}}
+        <div class="bg-gray-50 rounded-lg p-3 mb-4">
+            <p class="text-xs font-semibold text-gray-700 mb-2">Singkatan Mata Pelajaran:</p>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="flex items-center"><span class="bg-blue-100 text-blue-800 px-2 py-1 rounded font-mono">TIU</span><span class="ml-2 text-gray-600">= TES INTELEGENSI UMUM</span></div>
+                <div class="flex items-center"><span class="bg-green-100 text-green-800 px-2 py-1 rounded font-mono">TWK</span><span class="ml-2 text-gray-600">= TES WAWASAN KEBANGSAAN</span></div>
+                <div class="flex items-center"><span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded font-mono">TKP</span><span class="ml-2 text-gray-600">= TES KARAKTERISTIK PRIBADI</span></div>
+                <div class="flex items-center"><span class="bg-purple-100 text-purple-800 px-2 py-1 rounded font-mono">TEKNIS</span><span class="ml-2 text-gray-600">= Kompetensi Teknis</span></div>
+            </div>
+        </div>
+
         <form id="excel-form" action="{{ route('admin.questions.import') }}" method="POST" enctype="multipart/form-data">
              @csrf
              <div class="mb-4">
@@ -118,7 +149,10 @@
                 <p class="text-xs text-gray-500 mt-1">Format: .xlsx, .xls</p>
              </div>
              <div class="mb-6">
-              <a href="{{ asset('templates/template_soal.xlsx') }}" class="text-sm text-blue-600 hover:underline" download> Download Template Format Excel </a>
+              <a href="{{ asset('templates/template_soal.xlsx') }}" class="inline-flex items-center text-sm text-blue-600 hover:underline font-medium" download>
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                Download Template Format Excel
+              </a>
              </div>
              <div class="flex space-x-3">
                 <button type="button" onclick="closeExcelModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300">Batal</button>
