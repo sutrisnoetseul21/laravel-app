@@ -1,0 +1,58 @@
+@extends('layouts.admin')
+@section('title', 'Edit Template Ujian')
+
+@section('content')
+<div class="max-w-2xl mx-auto">
+    <div class="flex items-center justify-between mb-4">
+        <h1 class="text-2xl font-bold text-gray-800">Edit Template Ujian</h1>
+        <a href="{{ route('admin.exams.index') }}" class="text-sm text-blue-600 hover:underline">
+            &larr; Kembali
+        </a>
+    </div>
+
+    @if ($errors->any())
+        <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4 rounded-md" role="alert">
+            <p class="font-bold">Terjadi Kesalahan:</p>
+            <ul class="list-disc list-inside"> @foreach ($errors->all() as $error) <li>{{ $error }}</li> @endforeach </ul>
+        </div>
+    @endif
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <form action="{{ route('admin.exams.update', $exam->id) }}" method="POST">
+            @csrf
+            @method('PUT')
+            <div class="p-6 space-y-6">
+                <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <h4 class="text-lg font-semibold text-blue-800 mb-3">📋 Informasi Template Ujian</h4>
+                    
+                    {{-- (DIHAPUS) Dropdown 'Pilih Paket' dihapus dari sini --}}
+
+                    <div class="mb-4">
+                        <label for="title" class="block text-sm font-medium text-gray-700 mb-1">Nama Template Ujian <span class="text-red-500">*</span></label>
+                        <input type="text" id="title" name="title" value="{{ old('title', $exam->title) }}" required class="w-full px-3 py-2 border {{ $errors->has('title') ? 'border-red-500' : 'border-gray-300' }} rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        @error('title')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="duration" class="block text-sm font-medium text-gray-700 mb-1">Durasi Ujian (Menit)</label>
+                        <input type="number" id="duration" name="duration" value="{{ old('duration', $exam->duration) }}" min="1" class="w-full px-3 py-2 border {{ $errors->has('duration') ? 'border-red-500' : 'border-gray-300' }} rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                         <small class="text-xs text-gray-500 mt-1">Kosongkan jika tidak ada batas waktu.</small>
+                        @error('duration')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    </div>
+                    
+                    <div class="mb-4">
+                         <label for="instructions" class="block text-sm font-medium text-gray-700 mb-1">Instruksi (Opsional)</label>
+                         <textarea id="instructions" name="instructions" rows="4" class="w-full px-3 py-2 border {{ $errors->has('instructions') ? 'border-red-500' : 'border-gray-300' }} rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-blue-500">{{ old('instructions', $exam->instructions) }}</textarea>
+                         @error('instructions')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                    </div>
+                </div>
+            </div>
+            
+            <div class="px-6 py-4 bg-gray-50 border-t flex items-center space-x-3">
+                <button type="submit" class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"> Update Template </button>
+                <a href="{{ route('admin.exams.index') }}" class="bg-gray-200 text-gray-800 px-5 py-2 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium"> Batal </a>
+            </div>
+        </form>
+    </div>
+</div>
+@endsection

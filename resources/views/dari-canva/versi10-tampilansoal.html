@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian Online - ASN Academy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .timer-warning {
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .question-number {
+            transition: all 0.3s ease;
+        }
+        .question-number:hover {
+            transform: scale(1.05);
+        }
+        .question-answered {
+            background: #10b981;
+            color: white;
+        }
+        .question-current {
+            background: #3b82f6;
+            color: white;
+        }
+        .question-doubt {
+            background: #f59e0b;
+            color: white;
+        }
+        .question-unanswered {
+            background: #e5e7eb;
+            color: #374151;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header Ujian -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <!-- Logo dan Info Ujian -->
+                <div class="flex items-center space-x-6">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold text-lg">A</span>
+                        </div>
+                        <span class="text-xl font-bold text-gray-800">ASN Academy</span>
+                    </div>
+                    
+                    <div class="border-l border-gray-300 pl-6">
+                        <h1 class="text-lg font-bold text-gray-800">Ujian Paket SKD 1</h1>
+                        <div class="flex items-center space-x-4 text-sm text-gray-600">
+                            <span>⏱️ Total Waktu: 100 menit</span>
+                            <span>📝 Jumlah Soal: 110</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timer dan Tombol Selesai -->
+                <div class="flex items-center space-x-4">
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg px-4 py-2">
+                        <div class="text-sm text-blue-600 font-medium">Sisa Waktu</div>
+                        <div id="timer" class="text-xl font-bold text-blue-800">01:39:45</div>
+                    </div>
+                    <button onclick="finishExam()" class="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition-colors font-semibold">
+                        Selesai
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-6 py-6">
+        <div class="grid lg:grid-cols-4 gap-6">
+            <!-- Soal Area -->
+            <div class="lg:col-span-3">
+                <div class="bg-white rounded-xl shadow-sm">
+                    <!-- Question Header -->
+                    <div class="border-b border-gray-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-4">
+                                <div class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-semibold">
+                                    Soal <span id="current-question">1</span> dari <span id="total-questions">110</span>
+                                </div>
+                                <div class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-semibold">
+                                    <span id="current-subject">Tes Karakteristik Pribadi</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Question Content -->
+                    <div class="p-6">
+                        <div id="question-content">
+                            <!-- Question Text -->
+                            <div class="mb-6">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                                    Dalam menghadapi konflik di tempat kerja, sikap yang paling tepat adalah...
+                                </h3>
+                                
+                                <!-- Question Image (if exists) -->
+                                <div id="question-image" class="mb-4 hidden">
+                                    <img src="" alt="Gambar soal" class="max-w-full h-auto rounded-lg border border-gray-200">
+                                </div>
+                            </div>
+
+                            <!-- Answer Options -->
+                            <div class="space-y-3">
+                                <label class="flex items-start space-x-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                    <input type="radio" name="answer" value="A" class="mt-1 text-blue-600 focus:ring-blue-500">
+                                    <div class="flex-1">
+                                        <div class="flex items-start space-x-2">
+                                            <span class="font-semibold text-gray-700">A.</span>
+                                            <div>
+                                                <p class="text-gray-800">Menghindari konflik dan tidak ikut campur dalam masalah tersebut</p>
+                                                <!-- Option Image (if exists) -->
+                                                <div class="option-image mt-2 hidden">
+                                                    <img src="" alt="Gambar pilihan A" class="max-w-xs h-auto rounded border border-gray-200">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="flex items-start space-x-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                    <input type="radio" name="answer" value="B" class="mt-1 text-blue-600 focus:ring-blue-500">
+                                    <div class="flex-1">
+                                        <div class="flex items-start space-x-2">
+                                            <span class="font-semibold text-gray-700">B.</span>
+                                            <div>
+                                                <p class="text-gray-800">Mencari tahu akar masalah dan membantu mencari solusi yang adil</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="flex items-start space-x-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                    <input type="radio" name="answer" value="C" class="mt-1 text-blue-600 focus:ring-blue-500">
+                                    <div class="flex-1">
+                                        <div class="flex items-start space-x-2">
+                                            <span class="font-semibold text-gray-700">C.</span>
+                                            <div>
+                                                <p class="text-gray-800">Memihak salah satu pihak yang menurut saya benar</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="flex items-start space-x-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                    <input type="radio" name="answer" value="D" class="mt-1 text-blue-600 focus:ring-blue-500">
+                                    <div class="flex-1">
+                                        <div class="flex items-start space-x-2">
+                                            <span class="font-semibold text-gray-700">D.</span>
+                                            <div>
+                                                <p class="text-gray-800">Melaporkan konflik tersebut kepada atasan tanpa mencoba menyelesaikan</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="flex items-start space-x-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                                    <input type="radio" name="answer" value="E" class="mt-1 text-blue-600 focus:ring-blue-500">
+                                    <div class="flex-1">
+                                        <div class="flex items-start space-x-2">
+                                            <span class="font-semibold text-gray-700">E.</span>
+                                            <div>
+                                                <p class="text-gray-800">Menyarankan agar kedua pihak menyelesaikan masalah di luar kantor</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Controls -->
+                    <div class="border-t border-gray-200 p-6">
+                        <div class="flex items-center justify-between">
+                            <button id="prev-btn" onclick="previousQuestion()" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition-colors font-semibold" disabled>
+                                ← Sebelumnya
+                            </button>
+                            
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" id="doubt-checkbox" class="text-yellow-600 focus:ring-yellow-500 rounded">
+                                <span class="text-sm font-medium text-gray-700">Ragu-ragu</span>
+                            </label>
+                            
+                            <button onclick="saveAndNext()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors font-semibold">
+                                Simpan & Lanjutkan →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="lg:col-span-1">
+                <!-- Petunjuk -->
+                <div class="bg-white rounded-xl shadow-sm mb-6">
+                    <div class="p-4">
+                        <button onclick="toggleInstructions()" class="w-full flex items-center justify-between text-left">
+                            <h3 class="font-semibold text-gray-800">Petunjuk Singkat</h3>
+                            <svg id="instruction-icon" class="w-5 h-5 text-gray-500 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+                        
+                        <div id="instructions-content" class="mt-4 text-sm text-gray-600 space-y-2 hidden">
+                            <p>• Pilih salah satu jawaban yang paling tepat</p>
+                            <p>• Klik "Ragu-ragu" jika tidak yakin dengan jawaban</p>
+                            <p>• Gunakan navigasi soal untuk berpindah</p>
+                            <p>• Pastikan semua soal terjawab sebelum selesai</p>
+                            <p>• Waktu akan otomatis berhenti jika habis</p>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- Question Navigation -->
+                <div class="bg-white rounded-xl shadow-sm">
+                    <div class="p-4">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-semibold text-gray-800">Daftar Soal</h3>
+                            <span class="text-sm font-semibold text-green-600"><span id="answered-count">5</span>/110 selesai</span>
+                        </div>
+                        
+                        <!-- Subject Tabs -->
+                        <div class="mb-4">
+                            <div class="flex flex-wrap gap-1 text-xs">
+                                <button onclick="filterBySubject('all')" class="subject-filter active bg-blue-600 text-white px-2 py-1 rounded">
+                                    Semua
+                                </button>
+                                <button onclick="filterBySubject('TWK')" class="subject-filter bg-gray-200 text-gray-700 px-2 py-1 rounded hover:bg-gray-300">
+                                    TWK
+                                </button>
+                                <button onclick="filterBySubject('TIU')" class="subject-filter bg-gray-200 text-gray-700 px-2 py-1 rounded hover:bg-gray-300">
+                                    TIU
+                                </button>
+                                <button onclick="filterBySubject('TKP')" class="subject-filter bg-gray-200 text-gray-700 px-2 py-1 rounded hover:bg-gray-300">
+                                    TKP
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Question Numbers Grid -->
+                        <div class="grid grid-cols-5 gap-2" id="question-grid">
+                            <!-- Question numbers will be generated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Exam data structure
+        let examData = {
+            currentQuestion: 1,
+            totalQuestions: 110,
+            timeRemaining: 5985, // 99 minutes 45 seconds in seconds
+            answers: {},
+            doubts: new Set(),
+            questions: generateQuestions()
+        };
+
+        // Generate sample questions
+        function generateQuestions() {
+            const subjects = ['TWK', 'TIU', 'TKP'];
+            const subjectNames = {
+                'TWK': 'Tes Wawasan Kebangsaan',
+                'TIU': 'Tes Intelegensi Umum', 
+                'TKP': 'Tes Karakteristik Pribadi'
+            };
+            
+            const questions = [];
+            
+            for (let i = 1; i <= 110; i++) {
+                const subject = subjects[Math.floor((i-1) / 37)]; // Roughly divide into 3 subjects
+                questions.push({
+                    id: i,
+                    subject: subject,
+                    subjectName: subjectNames[subject],
+                    text: `Soal nomor ${i} untuk ${subjectNames[subject]}. Dalam menghadapi situasi tertentu, sikap yang paling tepat adalah...`,
+                    options: [
+                        'Pilihan A untuk soal nomor ' + i,
+                        'Pilihan B untuk soal nomor ' + i,
+                        'Pilihan C untuk soal nomor ' + i,
+                        'Pilihan D untuk soal nomor ' + i,
+                        'Pilihan E untuk soal nomor ' + i
+                    ],
+                    hasImage: Math.random() > 0.8, // 20% chance of having image
+                    optionImages: Math.random() > 0.9 // 10% chance of option images
+                });
+            }
+            
+            return questions;
+        }
+
+        // Initialize exam
+        function initializeExam() {
+            generateQuestionGrid();
+            loadQuestion(1);
+            startTimer();
+            
+            // Add some sample answered questions
+            examData.answers[2] = 'B';
+            examData.answers[3] = 'A';
+            examData.answers[5] = 'C';
+            examData.answers[8] = 'D';
+            examData.answers[12] = 'E';
+            examData.doubts.add(3);
+            examData.doubts.add(8);
+            
+            updateProgress();
+            updateQuestionGrid();
+        }
+
+        // Generate question navigation grid
+        function generateQuestionGrid() {
+            const grid = document.getElementById('question-grid');
+            grid.innerHTML = '';
+            
+            for (let i = 1; i <= examData.totalQuestions; i++) {
+                const button = document.createElement('button');
+                button.className = 'question-number w-8 h-8 rounded text-sm font-semibold question-unanswered';
+                button.textContent = i;
+                button.onclick = () => goToQuestion(i);
+                button.id = `question-${i}`;
+                grid.appendChild(button);
+            }
+        }
+
+        // Update question grid colors
+        function updateQuestionGrid() {
+            for (let i = 1; i <= examData.totalQuestions; i++) {
+                const button = document.getElementById(`question-${i}`);
+                
+                if (i === examData.currentQuestion) {
+                    button.className = 'question-number w-8 h-8 rounded text-sm font-semibold question-current';
+                } else if (examData.answers[i]) {
+                    if (examData.doubts.has(i)) {
+                        button.className = 'question-number w-8 h-8 rounded text-sm font-semibold question-doubt';
+                    } else {
+                        button.className = 'question-number w-8 h-8 rounded text-sm font-semibold question-answered';
+                    }
+                } else {
+                    button.className = 'question-number w-8 h-8 rounded text-sm font-semibold question-unanswered';
+                }
+            }
+        }
+
+        // Load specific question
+        function loadQuestion(questionNumber) {
+            const question = examData.questions[questionNumber - 1];
+            
+            // Update question info
+            document.getElementById('current-question').textContent = questionNumber;
+            document.getElementById('current-subject').textContent = question.subjectName;
+            
+            // Update question content
+            const questionContent = document.getElementById('question-content');
+            const questionText = questionContent.querySelector('h3');
+            questionText.textContent = question.text;
+            
+            // Handle question image
+            const questionImage = document.getElementById('question-image');
+            if (question.hasImage) {
+                questionImage.classList.remove('hidden');
+                questionImage.querySelector('img').src = `https://via.placeholder.com/600x300/e5e7eb/374151?text=Gambar+Soal+${questionNumber}`;
+            } else {
+                questionImage.classList.add('hidden');
+            }
+            
+            // Update answer options
+            const options = questionContent.querySelectorAll('label');
+            options.forEach((label, index) => {
+                const radio = label.querySelector('input[type="radio"]');
+                const text = label.querySelector('p');
+                const optionImage = label.querySelector('.option-image');
+                
+                radio.value = String.fromCharCode(65 + index); // A, B, C, D, E
+                text.textContent = question.options[index];
+                
+                // Handle option images
+                if (question.optionImages && index < 2) { // Show images for first 2 options as example
+                    optionImage.classList.remove('hidden');
+                    optionImage.querySelector('img').src = `https://via.placeholder.com/200x100/f3f4f6/6b7280?text=Pilihan+${String.fromCharCode(65 + index)}`;
+                } else {
+                    optionImage.classList.add('hidden');
+                }
+                
+                // Set checked state
+                radio.checked = examData.answers[questionNumber] === radio.value;
+            });
+            
+            // Update doubt checkbox
+            document.getElementById('doubt-checkbox').checked = examData.doubts.has(questionNumber);
+            
+            // Update navigation buttons
+            document.getElementById('prev-btn').disabled = questionNumber === 1;
+            
+            const nextBtn = document.querySelector('button[onclick="saveAndNext()"]');
+            if (questionNumber === examData.totalQuestions) {
+                nextBtn.textContent = 'Simpan & Selesai';
+            } else {
+                nextBtn.textContent = 'Simpan & Lanjutkan →';
+            }
+            
+            examData.currentQuestion = questionNumber;
+            updateQuestionGrid();
+        }
+
+        // Go to specific question
+        function goToQuestion(questionNumber) {
+            saveCurrentAnswer();
+            loadQuestion(questionNumber);
+        }
+
+        // Previous question
+        function previousQuestion() {
+            if (examData.currentQuestion > 1) {
+                saveCurrentAnswer();
+                loadQuestion(examData.currentQuestion - 1);
+            }
+        }
+
+        // Save and next question
+        function saveAndNext() {
+            saveCurrentAnswer();
+            
+            if (examData.currentQuestion === examData.totalQuestions) {
+                finishExam();
+            } else {
+                loadQuestion(examData.currentQuestion + 1);
+            }
+        }
+
+        // Save current answer
+        function saveCurrentAnswer() {
+            const selectedAnswer = document.querySelector('input[name="answer"]:checked');
+            const isDoubt = document.getElementById('doubt-checkbox').checked;
+            
+            if (selectedAnswer) {
+                examData.answers[examData.currentQuestion] = selectedAnswer.value;
+            } else {
+                delete examData.answers[examData.currentQuestion];
+            }
+            
+            if (isDoubt) {
+                examData.doubts.add(examData.currentQuestion);
+            } else {
+                examData.doubts.delete(examData.currentQuestion);
+            }
+            
+            updateProgress();
+        }
+
+        // Update progress
+        function updateProgress() {
+            const answeredCount = Object.keys(examData.answers).length;
+            document.getElementById('answered-count').textContent = answeredCount;
+        }
+
+        // Timer functions
+        function startTimer() {
+            setInterval(() => {
+                if (examData.timeRemaining > 0) {
+                    examData.timeRemaining--;
+                    updateTimerDisplay();
+                    
+                    // Warning when 5 minutes left
+                    if (examData.timeRemaining === 300) {
+                        document.getElementById('timer').classList.add('timer-warning');
+                        showNotification('Waktu tersisa 5 menit!', 'warning');
+                    }
+                } else {
+                    finishExam();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const hours = Math.floor(examData.timeRemaining / 3600);
+            const minutes = Math.floor((examData.timeRemaining % 3600) / 60);
+            const seconds = examData.timeRemaining % 60;
+            
+            const display = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('timer').textContent = display;
+        }
+
+        // Toggle instructions
+        function toggleInstructions() {
+            const content = document.getElementById('instructions-content');
+            const icon = document.getElementById('instruction-icon');
+            
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                content.classList.add('hidden');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // Filter questions by subject
+        function filterBySubject(subject) {
+            // Update active filter button
+            document.querySelectorAll('.subject-filter').forEach(btn => {
+                btn.classList.remove('active', 'bg-blue-600', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            
+            event.target.classList.add('active', 'bg-blue-600', 'text-white');
+            event.target.classList.remove('bg-gray-200', 'text-gray-700');
+            
+            // Show/hide questions based on filter
+            for (let i = 1; i <= examData.totalQuestions; i++) {
+                const button = document.getElementById(`question-${i}`);
+                const questionSubject = examData.questions[i - 1].subject;
+                
+                if (subject === 'all' || questionSubject === subject) {
+                    button.style.display = 'block';
+                } else {
+                    button.style.display = 'none';
+                }
+            }
+        }
+
+        // Finish exam
+        function finishExam() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            
+            const answeredCount = Object.keys(examData.answers).length;
+            const unansweredCount = examData.totalQuestions - answeredCount;
+            
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl p-6 max-w-md mx-4">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-3xl">⚠️</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Konfirmasi Selesai Ujian</h3>
+                        <div class="text-left bg-gray-50 rounded-lg p-4 mb-4 space-y-2">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Soal Terjawab:</span>
+                                <span class="font-semibold text-green-600">${answeredCount}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Belum Terjawab:</span>
+                                <span class="font-semibold text-red-600">${unansweredCount}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Ragu-ragu:</span>
+                                <span class="font-semibold text-yellow-600">${examData.doubts.size}</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 mb-6">Apakah Anda yakin ingin menyelesaikan ujian?</p>
+                        <div class="flex space-x-3">
+                            <button onclick="this.closest('.fixed').remove()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">
+                                Lanjut Ujian
+                            </button>
+                            <button onclick="submitExam()" class="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors">
+                                Ya, Selesai
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        // Submit exam
+        function submitExam() {
+            // Remove modal
+            document.querySelector('.fixed').remove();
+            
+            // Show success message
+            const successModal = document.createElement('div');
+            successModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            successModal.innerHTML = `
+                <div class="bg-white rounded-xl p-6 max-w-md mx-4">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-3xl">✅</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Ujian Berhasil Diselesaikan</h3>
+                        <p class="text-gray-600 mb-6">Jawaban Anda telah tersimpan. Hasil ujian akan segera diproses dan dapat dilihat di dashboard.</p>
+                        <button onclick="window.location.reload()" class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                            Kembali ke Dashboard
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(successModal);
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500';
+            
+            notification.className = `fixed top-4 right-4 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    if (document.body.contains(notification)) {
+                        document.body.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Initialize exam when page loads
+        document.addEventListener('DOMContentLoaded', initializeExam);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9947d344d5405d0f',t:'MTc2MTQ1OTM5MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ASN Academy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .sidebar-active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">A</span>
+                    </div>
+                    <span class="text-xl font-bold text-gray-800">ASN Academy</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#beranda" class="text-gray-700 hover:text-blue-600 font-medium transition-colors">Beranda</a>
+                    <a href="#keunggulan" class="text-gray-700 hover:text-blue-600 font-medium transition-colors">Keunggulan</a>
+                    <a href="#paket" class="text-gray-700 hover:text-blue-600 font-medium transition-colors">Paket Belajar</a>
+                    <a href="#artikel" class="text-gray-700 hover:text-blue-600 font-medium transition-colors">Artikel</a>
+                    <a href="#testimoni" class="text-gray-700 hover:text-blue-600 font-medium transition-colors">Testimoni</a>
+                    <a href="#faq" class="text-gray-700 hover:text-blue-600 font-medium transition-colors">FAQ</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                            <span class="text-blue-600 font-semibold text-sm">JD</span>
+                        </div>
+                        <span class="text-gray-700 font-medium">John Doe</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-white shadow-sm">
+            <div class="p-6">
+                <h2 class="text-lg font-bold text-gray-800 mb-6">Dashboard</h2>
+                <nav class="space-y-2">
+                    <a href="#" class="sidebar-active flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors" onclick="setActiveMenu(this, 'paket')">
+                        <span class="text-xl">📚</span>
+                        <span class="font-medium">Paket Belajar Saya</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-100 text-gray-700 transition-colors" onclick="setActiveMenu(this, 'ujian')">
+                        <span class="text-xl">🎯</span>
+                        <span class="font-medium">Ujian Online (Token) Live</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-100 text-gray-700 transition-colors" onclick="setActiveMenu(this, 'riwayat')">
+                        <span class="text-xl">📊</span>
+                        <span class="font-medium">Riwayat Ujian</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-100 text-gray-700 transition-colors" onclick="setActiveMenu(this, 'profil')">
+                        <span class="text-xl">👤</span>
+                        <span class="font-medium">Profil Saya</span>
+                    </a>
+                    <a href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-red-50 text-red-600 transition-colors" onclick="logout()">
+                        <span class="text-xl">🚪</span>
+                        <span class="font-medium">Logout</span>
+                    </a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <main class="flex-1 p-6">
+            <!-- Paket Belajar Saya Content -->
+            <div id="paket-content" class="content-section">
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-gray-800 mb-2">Paket Belajar Saya</h1>
+                    <p class="text-gray-600">Kelola dan akses semua paket belajar yang sudah Anda beli</p>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <span class="text-2xl">📚</span>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-gray-800">3</div>
+                                <div class="text-sm text-gray-600">Paket Aktif</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <span class="text-2xl">✅</span>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-gray-800">85%</div>
+                                <div class="text-sm text-gray-600">Progress Rata-rata</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                                <span class="text-2xl">⏰</span>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-gray-800">45</div>
+                                <div class="text-sm text-gray-600">Hari Tersisa</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Paket Cards -->
+                <div class="grid lg:grid-cols-2 gap-6">
+                    <!-- Paket 1 -->
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden card-hover">
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                        <span class="text-2xl">🎯</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-bold text-gray-800">CPNS Premium Complete</h3>
+                                        <p class="text-sm text-gray-600">Paket lengkap persiapan CPNS</p>
+                                    </div>
+                                </div>
+                                <span class="bg-green-100 text-green-800 text-xs font-semibold px-2 py-1 rounded-full">Aktif</span>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm text-gray-600 mb-2">
+                                    <span>Progress Belajar</span>
+                                    <span>92%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-blue-600 h-2 rounded-full" style="width: 92%"></div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 mb-4 text-sm">
+                                <div>
+                                    <span class="text-gray-600">Materi:</span>
+                                    <span class="font-semibold text-gray-800 ml-1">156/170</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-600">Latihan:</span>
+                                    <span class="font-semibold text-gray-800 ml-1">45/50</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-600">Tryout:</span>
+                                    <span class="font-semibold text-gray-800 ml-1">8/10</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-600">Berlaku hingga:</span>
+                                    <span class="font-semibold text-gray-800 ml-1">30 Mar 2024</span>
+                                </div>
+                            </div>
+
+                            <button class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition-colors font-semibold" onclick="openPackage('cpns-premium')">
+                                Buka Paket
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Paket 2 -->
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden card-hover">
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                        <span class="text-2xl">👨‍🏫</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-bold text-gray-800">PPPK Guru Profesional</h3>
+                                        <p class="text-sm text-gray-600">Khusus guru profesional</p>
+                                    </div>
+                                </div>
+                                <span class="bg-green-100 text-green-800 text-xs font-semibold px-2 py-1 rounded-full">Aktif</span>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm text-gray-600 mb-2">
+                                    <span>Progress Belajar</span>
+                                    <span>78%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-green-600 h-2 rounded-full" style="width: 78%"></div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 mb-4 text-sm">
+                                <div>
+                                    <span class="text-gray-600">Materi:</span>
+                                    <span class="font-semibold text-gray-800 ml-1">89/120</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-600">Latihan:</span>
+                                    <span class="font-semibold text-gray-800 ml-1">28/40</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-600">Tryout:</span>
+                                    <span class="font-semibold text-gray-800 ml-1">5/8</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-600">Berlaku hingga:</span>
+                                    <span class="font-semibold text-gray-800 ml-1">15 Apr 2024</span>
+                                </div>
+                            </div>
+
+                            <button class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition-colors font-semibold" onclick="openPackage('pppk-guru')">
+                                Buka Paket
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Paket 3 -->
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden card-hover">
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                                        <span class="text-2xl">🚀</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-bold text-gray-800">Intensif Bootcamp 30 Hari</h3>
+                                        <p class="text-sm text-gray-600">Program intensif persiapan ujian</p>
+                                    </div>
+                                </div>
+                                <span class="bg-orange-100 text-orange-800 text-xs font-semibold px-2 py-1 rounded-full">Berlangsung</span>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm text-gray-600 mb-2">
+                                    <span>Progress Belajar</span>
+                                    <span>65%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-orange-600 h-2 rounded-full" style="width: 65%"></div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 mb-4 text-sm">
+                                <div>
+                                    <span class="text-gray-600">Hari ke:</span>
+                                    <span class="font-semibold text-gray-800 ml-1">19/30</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-600">Sesi:</span>
+                                    <span class="font-semibold text-gray-800 ml-1">15/25</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-600">Live Class:</span>
+                                    <span class="font-semibold text-gray-800 ml-1">12/20</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-600">Berlaku hingga:</span>
+                                    <span class="font-semibold text-gray-800 ml-1">25 Feb 2024</span>
+                                </div>
+                            </div>
+
+                            <button class="w-full bg-orange-600 text-white py-3 rounded-lg hover:bg-orange-700 transition-colors font-semibold" onclick="openPackage('bootcamp-30')">
+                                Buka Paket
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Paket Expired -->
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden opacity-75">
+                        <div class="p-6">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                                        <span class="text-2xl">📖</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-bold text-gray-800">CPNS Basic Starter</h3>
+                                        <p class="text-sm text-gray-600">Paket dasar persiapan CPNS</p>
+                                    </div>
+                                </div>
+                                <span class="bg-red-100 text-red-800 text-xs font-semibold px-2 py-1 rounded-full">Expired</span>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm text-gray-600 mb-2">
+                                    <span>Progress Terakhir</span>
+                                    <span>100%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-gray-400 h-2 rounded-full" style="width: 100%"></div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 mb-4 text-sm text-gray-500">
+                                <div>
+                                    <span>Materi:</span>
+                                    <span class="font-semibold ml-1">80/80</span>
+                                </div>
+                                <div>
+                                    <span>Latihan:</span>
+                                    <span class="font-semibold ml-1">25/25</span>
+                                </div>
+                                <div>
+                                    <span>Tryout:</span>
+                                    <span class="font-semibold ml-1">5/5</span>
+                                </div>
+                                <div>
+                                    <span>Expired:</span>
+                                    <span class="font-semibold ml-1">15 Jan 2024</span>
+                                </div>
+                            </div>
+
+                            <button class="w-full bg-gray-400 text-white py-3 rounded-lg cursor-not-allowed font-semibold" disabled>
+                                Paket Expired
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ujian Online Content (Hidden by default) -->
+            <div id="ujian-content" class="content-section hidden">
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-gray-800 mb-2">Ujian Online (Token) Live</h1>
+                    <p class="text-gray-600">Ikuti ujian online dengan sistem token live</p>
+                </div>
+
+                <!-- Dashboard Ujian Online -->
+                <div class="bg-white rounded-xl shadow-sm p-8">
+                    <div class="text-center mb-8">
+                        <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-4xl">🎯</span>
+                        </div>
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">Dashboard Ujian Online</h2>
+                        <p class="text-gray-600 max-w-2xl mx-auto">
+                            Sistem ujian online menggunakan token yang akan diberikan melalui grup peserta les bimbel. 
+                            Ujian dapat dilakukan secara online baik tatap muka maupun via daring.
+                        </p>
+                    </div>
+
+                    <!-- Info Cards -->
+                    <div class="grid md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 text-center">
+                            <div class="text-2xl mb-2">📱</div>
+                            <h3 class="font-semibold text-blue-800 mb-1">Token Via Grup</h3>
+                            <p class="text-sm text-blue-600">Token ujian diberikan melalui grup WhatsApp/Telegram</p>
+                        </div>
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
+                            <div class="text-2xl mb-2">💻</div>
+                            <h3 class="font-semibold text-green-800 mb-1">Online & Tatap Muka</h3>
+                            <p class="text-sm text-green-600">Ujian dapat dilakukan secara daring atau tatap muka</p>
+                        </div>
+                        <div class="bg-orange-50 border border-orange-200 rounded-lg p-4 text-center">
+                            <div class="text-2xl mb-2">⏰</div>
+                            <h3 class="font-semibold text-orange-800 mb-1">Waktu Terbatas</h3>
+                            <p class="text-sm text-orange-600">Setiap ujian memiliki batas waktu tertentu</p>
+                        </div>
+                    </div>
+
+                    <!-- Input Token -->
+                    <div class="max-w-md mx-auto">
+                        <label for="tokenInput" class="block text-sm font-medium text-gray-700 mb-2">
+                            Masukkan Token Ujian
+                        </label>
+                        <div class="flex space-x-3">
+                            <input 
+                                type="text" 
+                                id="tokenInput" 
+                                placeholder="Contoh: UJN2024ABC123"
+                                class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            >
+                            <button 
+                                onclick="startExam()"
+                                class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors font-semibold"
+                            >
+                                Mulai Ujian
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2">
+                            Token ujian akan diberikan oleh instruktur melalui grup peserta
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Riwayat Ujian Content (Hidden by default) -->
+            <div id="riwayat-content" class="content-section hidden">
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-gray-800 mb-2">Riwayat Ujian</h1>
+                    <p class="text-gray-600">Lihat semua riwayat ujian dan hasil yang telah Anda kerjakan</p>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <div class="flex items-center space-x-4">
+                        <div class="flex-1">
+                            <label for="searchExam" class="sr-only">Cari ujian</label>
+                            <div class="relative">
+                                <input 
+                                    type="text" 
+                                    id="searchExam" 
+                                    placeholder="Cari nama paket, judul ujian, atau tipe ujian..."
+                                    class="w-full px-4 py-3 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    onkeyup="searchExams()"
+                                >
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors font-semibold">
+                            Cari
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tabel Riwayat -->
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
+                                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Judul Ujian</th>
+                                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipe Ujian</th>
+                                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Skor Akhir</th>
+                                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal Dikerjakan</th>
+                                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="examHistoryTable">
+                                <tr class="exam-row">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">1</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">Tryout CPNS - Tes Wawasan Kebangsaan</div>
+                                        <div class="text-sm text-gray-500">CPNS Premium Complete</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+                                            Paket Mandiri
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">85/100</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                            Selesai
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">15 Jan 2024</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <button onclick="viewExamResult('tryout-twk-1')" class="text-blue-600 hover:text-blue-900 text-sm font-medium">
+                                            Lihat Pembahasan
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="exam-row">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">2</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">Ujian Online - Tes Intelegensi Umum</div>
+                                        <div class="text-sm text-gray-500">CPNS Premium Complete</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                            Ujian Online
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">78/100</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                            Selesai
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">12 Jan 2024</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <button onclick="viewExamResult('ujian-tiu-1')" class="text-blue-600 hover:text-blue-900 text-sm font-medium">
+                                            Lihat Pembahasan
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="exam-row">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">3</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">Tryout PPPK - Kompetensi Teknis</div>
+                                        <div class="text-sm text-gray-500">PPPK Guru Profesional</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+                                            Paket Mandiri
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">92/100</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                            Selesai
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">10 Jan 2024</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <button onclick="viewExamResult('tryout-pppk-1')" class="text-blue-600 hover:text-blue-900 text-sm font-medium">
+                                            Lihat Pembahasan
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="exam-row">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">4</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">Bootcamp Day 15 - Simulasi Ujian</div>
+                                        <div class="text-sm text-gray-500">Intensif Bootcamp 30 Hari</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                            Ujian Online
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">88/100</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                            Selesai
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">08 Jan 2024</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <button onclick="viewExamResult('bootcamp-sim-1')" class="text-blue-600 hover:text-blue-900 text-sm font-medium">
+                                            Lihat Pembahasan
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr class="exam-row">
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">5</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">Latihan Soal - Tes Karakteristik Pribadi</div>
+                                        <div class="text-sm text-gray-500">CPNS Premium Complete</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+                                            Paket Mandiri
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">-</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                            Dalam Progress
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">05 Jan 2024</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="text-gray-400 text-sm">Belum selesai</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Package Detail Content (Hidden by default) -->
+            <div id="package-detail-content" class="content-section hidden">
+                <div class="mb-6">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <button onclick="backToPackages()" class="text-blue-600 hover:text-blue-800 flex items-center space-x-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                            </svg>
+                            <span>Kembali ke Paket Belajar</span>
+                        </button>
+                    </div>
+                    <h1 id="package-title" class="text-2xl font-bold text-gray-800 mb-2">CPNS Premium Complete</h1>
+                    <p id="package-description" class="text-gray-600">Paket lengkap persiapan CPNS dengan berbagai ujian dan materi</p>
+                </div>
+
+                <!-- Package Stats -->
+                <div class="grid md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <span class="text-2xl">📚</span>
+                            </div>
+                            <div>
+                                <div id="total-exams" class="text-2xl font-bold text-gray-800">3</div>
+                                <div class="text-sm text-gray-600">Total Ujian</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <span class="text-2xl">✅</span>
+                            </div>
+                            <div>
+                                <div id="completed-exams" class="text-2xl font-bold text-gray-800">1</div>
+                                <div class="text-sm text-gray-600">Ujian Selesai</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                                <span class="text-2xl">⏰</span>
+                            </div>
+                            <div>
+                                <div id="package-validity" class="text-2xl font-bold text-gray-800">45</div>
+                                <div class="text-sm text-gray-600">Hari Tersisa</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                <span class="text-2xl">📊</span>
+                            </div>
+                            <div>
+                                <div id="average-score" class="text-2xl font-bold text-gray-800">85</div>
+                                <div class="text-sm text-gray-600">Rata-rata Skor</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exam List -->
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6">Daftar Ujian</h2>
+                    <div id="exam-list" class="space-y-4">
+                        <!-- Exam items will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profil Content (Hidden by default) -->
+            <div id="profil-content" class="content-section hidden">
+                <div class="mb-6">
+                    <h1 class="text-2xl font-bold text-gray-800 mb-2">Profil Saya</h1>
+                    <p class="text-gray-600">Kelola informasi profil dan pengaturan akun Anda</p>
+                </div>
+
+                <!-- Profile Header -->
+                <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+                    <div class="flex items-center space-x-4">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center">
+                            <span class="text-blue-600 font-bold text-xl">JD</span>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-800">John Doe</h2>
+                            <p class="text-gray-600">john.doe@email.com</p>
+                            <p class="text-sm text-gray-500">Member sejak Januari 2024</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Navigation -->
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <div class="border-b border-gray-200">
+                        <nav class="flex">
+                            <button 
+                                onclick="switchProfileTab('edit')" 
+                                id="edit-tab"
+                                class="profile-tab-active px-6 py-4 text-sm font-medium border-b-2 border-blue-500 text-blue-600"
+                            >
+                                Edit Profil
+                            </button>
+                            <button 
+                                onclick="switchProfileTab('password')" 
+                                id="password-tab"
+                                class="px-6 py-4 text-sm font-medium text-gray-500 hover:text-gray-700 border-b-2 border-transparent"
+                            >
+                                Ubah Password
+                            </button>
+                        </nav>
+                    </div>
+
+                    <!-- Edit Profil Tab -->
+                    <div id="edit-profile-content" class="p-6">
+                        <form onsubmit="saveProfile(event)">
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label for="fullName" class="block text-sm font-medium text-gray-700 mb-2">
+                                        Nama Lengkap <span class="text-red-500">*</span>
+                                    </label>
+                                    <input 
+                                        type="text" 
+                                        id="fullName" 
+                                        value="John Doe"
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        required
+                                    >
+                                </div>
+                                <div>
+                                    <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
+                                        Email <span class="text-gray-500">(Tidak dapat diubah)</span>
+                                    </label>
+                                    <input 
+                                        type="email" 
+                                        id="email" 
+                                        value="john.doe@email.com"
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-50 cursor-not-allowed"
+                                        disabled
+                                    >
+                                </div>
+                                <div>
+                                    <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">
+                                        No. HP <span class="text-red-500">*</span>
+                                    </label>
+                                    <input 
+                                        type="tel" 
+                                        id="phone" 
+                                        value="081234567890"
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        required
+                                    >
+                                </div>
+                                <div>
+                                    <label for="address" class="block text-sm font-medium text-gray-700 mb-2">
+                                        Alamat
+                                    </label>
+                                    <textarea 
+                                        id="address" 
+                                        rows="3"
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        placeholder="Masukkan alamat lengkap..."
+                                    >Jl. Contoh No. 123, Jakarta Selatan, DKI Jakarta</textarea>
+                                </div>
+                            </div>
+                            <div class="mt-6">
+                                <button 
+                                    type="submit"
+                                    class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors font-semibold"
+                                >
+                                    Simpan Perubahan
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Ubah Password Tab -->
+                    <div id="password-content" class="p-6 hidden">
+                        <form onsubmit="changePassword(event)">
+                            <div class="max-w-md space-y-6">
+                                <div>
+                                    <label for="currentPassword" class="block text-sm font-medium text-gray-700 mb-2">
+                                        Password Saat Ini <span class="text-red-500">*</span>
+                                    </label>
+                                    <input 
+                                        type="password" 
+                                        id="currentPassword" 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        required
+                                    >
+                                </div>
+                                <div>
+                                    <label for="newPassword" class="block text-sm font-medium text-gray-700 mb-2">
+                                        Password Baru <span class="text-red-500">*</span>
+                                    </label>
+                                    <input 
+                                        type="password" 
+                                        id="newPassword" 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        required
+                                    >
+                                    <p class="text-xs text-gray-500 mt-1">Minimal 8 karakter, kombinasi huruf dan angka</p>
+                                </div>
+                                <div>
+                                    <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-2">
+                                        Konfirmasi Password Baru <span class="text-red-500">*</span>
+                                    </label>
+                                    <input 
+                                        type="password" 
+                                        id="confirmPassword" 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        required
+                                    >
+                                </div>
+                                <div>
+                                    <button 
+                                        type="submit"
+                                        class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors font-semibold"
+                                    >
+                                        Ubah Password
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-8 h-8 gradient-bg rounded-lg flex items-center justify-center">
+                            <span class="text-white font-bold">A</span>
+                        </div>
+                        <span class="text-xl font-bold">ASN Academy</span>
+                    </div>
+                    <p class="text-gray-400">Bimbingan belajar terpercaya untuk persiapan tes CPNS dan PPPK</p>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Menu</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#beranda" class="hover:text-white transition-colors">Beranda</a></li>
+                        <li><a href="#keunggulan" class="hover:text-white transition-colors">Keunggulan</a></li>
+                        <li><a href="#paket" class="hover:text-white transition-colors">Paket Belajar</a></li>
+                        <li><a href="#artikel" class="hover:text-white transition-colors">Artikel</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Bantuan</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#faq" class="hover:text-white transition-colors">FAQ</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Kontak</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Syarat & Ketentuan</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Kebijakan Privasi</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Kontak</h4>
+                    <div class="space-y-2 text-gray-400">
+                        <p>📧 info@asnacademy.com</p>
+                        <p>📱 +62 812-3456-7890</p>
+                        <p>📍 Jakarta, Indonesia</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 ASN Academy. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Set active menu
+        function setActiveMenu(element, contentId) {
+            // Remove active class from all menu items
+            document.querySelectorAll('aside a').forEach(item => {
+                item.classList.remove('sidebar-active');
+                item.classList.add('text-gray-700', 'hover:bg-gray-100');
+            });
+            
+            // Add active class to clicked item
+            element.classList.add('sidebar-active');
+            element.classList.remove('text-gray-700', 'hover:bg-gray-100');
+            
+            // Hide all content sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected content
+            document.getElementById(contentId + '-content').classList.remove('hidden');
+        }
+
+        // Open package function
+        function openPackage(packageId) {
+            // Hide all content sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show package detail content
+            document.getElementById('package-detail-content').classList.remove('hidden');
+            
+            // Set package data based on ID
+            setPackageDetail(packageId);
+        }
+
+        // Start exam function
+        function startExam() {
+            const token = document.getElementById('tokenInput').value.trim();
+            
+            if (!token) {
+                showNotification('Harap masukkan token ujian terlebih dahulu!', 'error');
+                return;
+            }
+            
+            // Simulate token validation
+            const validTokens = ['UJN2024ABC123', 'TEST2024XYZ789', 'EXAM2024DEF456'];
+            
+            if (validTokens.includes(token)) {
+                showNotification(`Token valid! Memulai ujian dengan token: ${token}`, 'success');
+                // Here you would redirect to exam page
+            } else {
+                showNotification('Token tidak valid atau sudah expired. Silakan periksa kembali token Anda.', 'error');
+            }
+        }
+
+        // Search exams function
+        function searchExams() {
+            const searchTerm = document.getElementById('searchExam').value.toLowerCase();
+            const rows = document.querySelectorAll('#examHistoryTable .exam-row');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // View exam result function
+        function viewExamResult(examId) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl p-6 max-w-md mx-4">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-3xl">📊</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Pembahasan Ujian</h3>
+                        <p class="text-gray-600 mb-6">Anda akan diarahkan ke halaman pembahasan untuk ujian ID: <strong>${examId}</strong></p>
+                        <div class="flex space-x-3">
+                            <button onclick="this.closest('.fixed').remove()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">
+                                Batal
+                            </button>
+                            <button onclick="this.closest('.fixed').remove()" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                                Lihat Pembahasan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        // Switch profile tab function
+        function switchProfileTab(tab) {
+            // Reset all tabs
+            document.getElementById('edit-tab').className = 'px-6 py-4 text-sm font-medium text-gray-500 hover:text-gray-700 border-b-2 border-transparent';
+            document.getElementById('password-tab').className = 'px-6 py-4 text-sm font-medium text-gray-500 hover:text-gray-700 border-b-2 border-transparent';
+            
+            // Hide all content
+            document.getElementById('edit-profile-content').classList.add('hidden');
+            document.getElementById('password-content').classList.add('hidden');
+            
+            if (tab === 'edit') {
+                document.getElementById('edit-tab').className = 'profile-tab-active px-6 py-4 text-sm font-medium border-b-2 border-blue-500 text-blue-600';
+                document.getElementById('edit-profile-content').classList.remove('hidden');
+            } else if (tab === 'password') {
+                document.getElementById('password-tab').className = 'profile-tab-active px-6 py-4 text-sm font-medium border-b-2 border-blue-500 text-blue-600';
+                document.getElementById('password-content').classList.remove('hidden');
+            }
+        }
+
+        // Save profile function
+        function saveProfile(event) {
+            event.preventDefault();
+            
+            const button = event.target.querySelector('button[type="submit"]');
+            const originalText = button.textContent;
+            
+            button.textContent = 'Menyimpan...';
+            button.disabled = true;
+            
+            // Simulate save process
+            setTimeout(() => {
+                showNotification('Profil berhasil diperbarui!', 'success');
+                button.textContent = originalText;
+                button.disabled = false;
+            }, 1500);
+        }
+
+        // Change password function
+        function changePassword(event) {
+            event.preventDefault();
+            
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (newPassword !== confirmPassword) {
+                showNotification('Password baru dan konfirmasi password tidak cocok!', 'error');
+                return;
+            }
+            
+            if (newPassword.length < 8) {
+                showNotification('Password baru minimal 8 karakter!', 'error');
+                return;
+            }
+            
+            const button = event.target.querySelector('button[type="submit"]');
+            const originalText = button.textContent;
+            
+            button.textContent = 'Mengubah...';
+            button.disabled = true;
+            
+            // Simulate password change process
+            setTimeout(() => {
+                showNotification('Password berhasil diubah!', 'success');
+                button.textContent = originalText;
+                button.disabled = false;
+                
+                // Clear form
+                document.getElementById('currentPassword').value = '';
+                document.getElementById('newPassword').value = '';
+                document.getElementById('confirmPassword').value = '';
+            }, 1500);
+        }
+
+        // Show notification function
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+            
+            notification.className = `fixed top-4 right-4 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Slide in
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            // Slide out and remove
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Logout function
+        function logout() {
+            // Create custom modal instead of confirm
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl p-6 max-w-md mx-4">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-3xl">🚪</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Konfirmasi Logout</h3>
+                        <p class="text-gray-600 mb-6">Apakah Anda yakin ingin keluar dari akun?</p>
+                        <div class="flex space-x-3">
+                            <button onclick="this.closest('.fixed').remove()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">
+                                Batal
+                            </button>
+                            <button onclick="performLogout()" class="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors">
+                                Ya, Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function performLogout() {
+            // Remove modal
+            document.querySelector('.fixed').remove();
+            
+            // Show logout success message
+            const successModal = document.createElement('div');
+            successModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            successModal.innerHTML = `
+                <div class="bg-white rounded-xl p-6 max-w-md mx-4">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-3xl">✅</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Logout Berhasil</h3>
+                        <p class="text-gray-600 mb-6">Anda telah berhasil keluar dari akun. Terima kasih telah menggunakan ASN Academy!</p>
+                        <button onclick="this.closest('.fixed').remove()" class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                            OK
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(successModal);
+        }
+
+        // Set package detail function
+        function setPackageDetail(packageId) {
+            const packageData = {
+                'cpns-premium': {
+                    title: 'CPNS Premium Complete',
+                    description: 'Paket lengkap persiapan CPNS dengan berbagai ujian dan materi',
+                    totalExams: 3,
+                    completedExams: 1,
+                    validity: 45,
+                    averageScore: 85,
+                    exams: [
+                        {
+                            id: 'skd-1',
+                            title: 'Ujian Paket SKD 1',
+                            description: 'Tes Wawasan Kebangsaan, Tes Intelegensi Umum, Tes Karakteristik Pribadi',
+                            duration: '100 menit',
+                            questions: 110,
+                            status: 'completed',
+                            score: 85,
+                            completedDate: '15 Jan 2024'
+                        },
+                        {
+                            id: 'skd-2',
+                            title: 'Ujian Paket SKD 2',
+                            description: 'Tes Wawasan Kebangsaan, Tes Intelegensi Umum, Tes Karakteristik Pribadi',
+                            duration: '100 menit',
+                            questions: 110,
+                            status: 'available',
+                            score: null,
+                            completedDate: null
+                        },
+                        {
+                            id: 'skd-3',
+                            title: 'Ujian Paket SKD 3',
+                            description: 'Tes Wawasan Kebangsaan, Tes Intelegensi Umum, Tes Karakteristik Pribadi',
+                            duration: '100 menit',
+                            questions: 110,
+                            status: 'locked',
+                            score: null,
+                            completedDate: null
+                        }
+                    ]
+                },
+                'pppk-guru': {
+                    title: 'PPPK Guru Profesional',
+                    description: 'Khusus guru profesional dengan materi kompetensi teknis dan manajerial',
+                    totalExams: 4,
+                    completedExams: 2,
+                    validity: 60,
+                    averageScore: 78,
+                    exams: [
+                        {
+                            id: 'pppk-1',
+                            title: 'Ujian Kompetensi Teknis 1',
+                            description: 'Kompetensi bidang studi dan pedagogik',
+                            duration: '90 menit',
+                            questions: 80,
+                            status: 'completed',
+                            score: 82,
+                            completedDate: '10 Jan 2024'
+                        },
+                        {
+                            id: 'pppk-2',
+                            title: 'Ujian Kompetensi Manajerial 1',
+                            description: 'Kemampuan manajerial dan kepemimpinan',
+                            duration: '60 menit',
+                            questions: 50,
+                            status: 'completed',
+                            score: 74,
+                            completedDate: '08 Jan 2024'
+                        },
+                        {
+                            id: 'pppk-3',
+                            title: 'Ujian Kompetensi Teknis 2',
+                            description: 'Kompetensi bidang studi lanjutan',
+                            duration: '90 menit',
+                            questions: 80,
+                            status: 'available',
+                            score: null,
+                            completedDate: null
+                        },
+                        {
+                            id: 'pppk-4',
+                            title: 'Ujian Kompetensi Sosio Kultural',
+                            description: 'Kemampuan bekerja sama dan berkomunikasi',
+                            duration: '60 menit',
+                            questions: 50,
+                            status: 'locked',
+                            score: null,
+                            completedDate: null
+                        }
+                    ]
+                },
+                'bootcamp-30': {
+                    title: 'Intensif Bootcamp 30 Hari',
+                    description: 'Program intensif persiapan ujian dengan berbagai simulasi',
+                    totalExams: 5,
+                    completedExams: 3,
+                    validity: 11,
+                    averageScore: 88,
+                    exams: [
+                        {
+                            id: 'boot-1',
+                            title: 'Simulasi Ujian Hari ke-5',
+                            description: 'Simulasi ujian komprehensif pertama',
+                            duration: '120 menit',
+                            questions: 120,
+                            status: 'completed',
+                            score: 90,
+                            completedDate: '20 Jan 2024'
+                        },
+                        {
+                            id: 'boot-2',
+                            title: 'Simulasi Ujian Hari ke-10',
+                            description: 'Simulasi ujian dengan tingkat kesulitan sedang',
+                            duration: '120 menit',
+                            questions: 120,
+                            status: 'completed',
+                            score: 85,
+                            completedDate: '18 Jan 2024'
+                        },
+                        {
+                            id: 'boot-3',
+                            title: 'Simulasi Ujian Hari ke-15',
+                            description: 'Simulasi ujian dengan tingkat kesulitan tinggi',
+                            duration: '120 menit',
+                            questions: 120,
+                            status: 'completed',
+                            score: 88,
+                            completedDate: '15 Jan 2024'
+                        },
+                        {
+                            id: 'boot-4',
+                            title: 'Simulasi Ujian Hari ke-20',
+                            description: 'Simulasi ujian final preparation',
+                            duration: '120 menit',
+                            questions: 120,
+                            status: 'available',
+                            score: null,
+                            completedDate: null
+                        },
+                        {
+                            id: 'boot-5',
+                            title: 'Simulasi Ujian Final',
+                            description: 'Simulasi ujian terakhir sebelum ujian sesungguhnya',
+                            duration: '120 menit',
+                            questions: 120,
+                            status: 'locked',
+                            score: null,
+                            completedDate: null
+                        }
+                    ]
+                }
+            };
+
+            const data = packageData[packageId];
+            if (!data) return;
+
+            // Update package info
+            document.getElementById('package-title').textContent = data.title;
+            document.getElementById('package-description').textContent = data.description;
+            document.getElementById('total-exams').textContent = data.totalExams;
+            document.getElementById('completed-exams').textContent = data.completedExams;
+            document.getElementById('package-validity').textContent = data.validity;
+            document.getElementById('average-score').textContent = data.averageScore;
+
+            // Update exam list
+            const examList = document.getElementById('exam-list');
+            examList.innerHTML = '';
+
+            data.exams.forEach((exam, index) => {
+                const examCard = document.createElement('div');
+                examCard.className = 'border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow';
+                
+                let statusBadge = '';
+                let actionButton = '';
+                
+                if (exam.status === 'completed') {
+                    statusBadge = '<span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Selesai</span>';
+                    actionButton = `
+                        <div class="flex space-x-3">
+                            <button onclick="viewExamDetail('${exam.id}')" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                                Lihat Hasil
+                            </button>
+                            <button onclick="retakeExam('${exam.id}')" class="text-orange-600 hover:text-orange-800 text-sm font-medium">
+                                Ulangi Ujian
+                            </button>
+                        </div>
+                    `;
+                } else if (exam.status === 'available') {
+                    statusBadge = '<span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">Tersedia</span>';
+                    actionButton = `
+                        <button onclick="startExamFromPackage('${exam.id}')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-semibold">
+                            Mulai Ujian
+                        </button>
+                    `;
+                } else {
+                    statusBadge = '<span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">Terkunci</span>';
+                    actionButton = `
+                        <button class="bg-gray-400 text-white px-4 py-2 rounded-lg cursor-not-allowed text-sm font-semibold" disabled>
+                            Terkunci
+                        </button>
+                    `;
+                }
+
+                examCard.innerHTML = `
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-3 mb-2">
+                                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <span class="text-lg font-bold text-blue-600">${index + 1}</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-gray-800">${exam.title}</h3>
+                                    ${statusBadge}
+                                </div>
+                            </div>
+                            <p class="text-gray-600 mb-4">${exam.description}</p>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                                <div>
+                                    <span class="text-gray-500">Durasi:</span>
+                                    <span class="font-semibold text-gray-800 ml-1">${exam.duration}</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-500">Soal:</span>
+                                    <span class="font-semibold text-gray-800 ml-1">${exam.questions}</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-500">Skor:</span>
+                                    <span class="font-semibold text-gray-800 ml-1">${exam.score || '-'}</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-500">Tanggal:</span>
+                                    <span class="font-semibold text-gray-800 ml-1">${exam.completedDate || '-'}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ml-6">
+                            ${actionButton}
+                        </div>
+                    </div>
+                `;
+                
+                examList.appendChild(examCard);
+            });
+        }
+
+        // Back to packages function
+        function backToPackages() {
+            // Hide package detail content
+            document.getElementById('package-detail-content').classList.add('hidden');
+            
+            // Show paket content
+            document.getElementById('paket-content').classList.remove('hidden');
+            
+            // Update sidebar active state
+            document.querySelectorAll('aside a').forEach(item => {
+                item.classList.remove('sidebar-active');
+                item.classList.add('text-gray-700', 'hover:bg-gray-100');
+            });
+            
+            // Set paket menu as active
+            const paketMenu = document.querySelector('aside a[onclick*="paket"]');
+            paketMenu.classList.add('sidebar-active');
+            paketMenu.classList.remove('text-gray-700', 'hover:bg-gray-100');
+        }
+
+        // Start exam from package function
+        function startExamFromPackage(examId) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl p-6 max-w-md mx-4">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-3xl">🎯</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Mulai Ujian</h3>
+                        <p class="text-gray-600 mb-6">Anda akan memulai ujian <strong>${examId}</strong>. Pastikan koneksi internet stabil dan siapkan waktu yang cukup.</p>
+                        <div class="flex space-x-3">
+                            <button onclick="this.closest('.fixed').remove()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">
+                                Batal
+                            </button>
+                            <button onclick="this.closest('.fixed').remove(); showNotification('Ujian dimulai! Selamat mengerjakan.', 'success')" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">
+                                Mulai Sekarang
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        // View exam detail function
+        function viewExamDetail(examId) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl p-6 max-w-md mx-4">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-3xl">📊</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Hasil Ujian</h3>
+                        <p class="text-gray-600 mb-6">Anda akan melihat hasil dan pembahasan untuk ujian <strong>${examId}</strong></p>
+                        <div class="flex space-x-3">
+                            <button onclick="this.closest('.fixed').remove()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">
+                                Tutup
+                            </button>
+                            <button onclick="this.closest('.fixed').remove()" class="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors">
+                                Lihat Detail
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        // Retake exam function
+        function retakeExam(examId) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl p-6 max-w-md mx-4">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-3xl">🔄</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Ulangi Ujian</h3>
+                        <p class="text-gray-600 mb-6">Anda akan mengulang ujian <strong>${examId}</strong>. Skor sebelumnya akan digantikan dengan skor baru.</p>
+                        <div class="flex space-x-3">
+                            <button onclick="this.closest('.fixed').remove()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">
+                                Batal
+                            </button>
+                            <button onclick="this.closest('.fixed').remove(); showNotification('Ujian dimulai ulang!', 'success')" class="flex-1 bg-orange-600 text-white py-2 px-4 rounded-lg hover:bg-orange-700 transition-colors">
+                                Ulangi Sekarang
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9947bb17732f1c0e',t:'MTc2MTQ1ODQwMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

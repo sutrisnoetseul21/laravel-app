@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Soal - Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        .table-row {
+            transition: all 0.2s ease;
+        }
+        .table-row:hover {
+            background-color: #f8fafc;
+        }
+        .action-btn {
+            transition: all 0.2s ease;
+        }
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+        .modal {
+            backdrop-filter: blur(4px);
+        }
+        .question-text {
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="bg-gray-50 p-6"><!-- Main Content -->
+  <div class="max-w-7xl mx-auto"><!-- Header Section -->
+   <div class="flex items-center justify-between mb-6">
+    <div>
+     <h1 class="text-2xl font-bold text-gray-800 mb-2">Daftar Soal</h1>
+     <p class="text-gray-600">Kelola bank soal berdasarkan kategori dan mata pelajaran</p>
+    </div>
+    <div class="flex space-x-3"><button onclick="openExcelModal()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+      </svg><span>Import Excel</span> </button> <button onclick="openModal('add')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"> <span>➕</span> <span>Tambah Soal Manual</span> </button>
+    </div>
+   </div><!-- Filter Section -->
+   <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
+    <div class="flex flex-wrap gap-4">
+     <div class="flex-1 min-w-48"><label for="filter-category" class="block text-sm font-medium text-gray-700 mb-2">Filter Kategori</label> <select id="filter-category" onchange="filterQuestions()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"> <option value="">Semua Kategori</option> <option value="CPNS">CPNS</option> <option value="PPPK">PPPK</option> <option value="Kedinasan">Kedinasan</option> <option value="TNI/Polri">TNI/Polri</option> <option value="BUMN">BUMN</option> </select>
+     </div>
+     <div class="flex-1 min-w-48"><label for="filter-subject" class="block text-sm font-medium text-gray-700 mb-2">Filter Mata Pelajaran</label> <select id="filter-subject" onchange="filterQuestions()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"> <option value="">Semua Mata Pelajaran</option> <option value="Matematika">Matematika</option> <option value="Bahasa Indonesia">Bahasa Indonesia</option> <option value="Ilmu Pengetahuan Alam">Ilmu Pengetahuan Alam</option> <option value="Ilmu Pengetahuan Sosial">Ilmu Pengetahuan Sosial</option> <option value="Bahasa Inggris">Bahasa Inggris</option> </select>
+     </div>
+     <div class="flex items-end"><button onclick="resetFilters()" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors"> Reset Filter </button>
+     </div>
+    </div>
+   </div><!-- Table -->
+   <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <table class="w-full">
+     <thead class="bg-gray-50">
+      <tr>
+       <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
+       <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pertanyaan</th>
+       <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kategori Soal</th>
+       <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mata Pelajaran</th>
+       <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+      </tr>
+     </thead>
+     <tbody class="bg-white divide-y divide-gray-200" id="table-body"><!-- Data will be populated by JavaScript -->
+     </tbody>
+    </table>
+   </div>
+  </div><!-- Modal Import Excel -->
+  <div id="excel-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden flex items-center justify-center z-50">
+   <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+    <div class="flex items-center justify-between mb-4">
+     <h3 class="text-xl font-bold text-gray-800">Import Soal dari Excel</h3><button onclick="closeExcelModal()" class="text-gray-400 hover:text-gray-600"> <span class="text-2xl">×</span> </button>
+    </div>
+    <form id="excel-form" onsubmit="submitExcelForm(event)">
+     <div class="mb-4"><label for="excel-file" class="block text-sm font-medium text-gray-700 mb-2">Pilih File Excel</label> <input type="file" id="excel-file" name="excel-file" accept=".xlsx,.xls" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+      <p class="text-xs text-gray-500 mt-1">Format yang didukung: .xlsx, .xls</p>
+     </div>
+     <div class="mb-6">
+      <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
+       <h4 class="text-sm font-medium text-blue-800 mb-2">Format Excel yang Diperlukan:</h4>
+       <ul class="text-xs text-blue-700 space-y-1">
+        <li>• Kolom A: Pertanyaan</li>
+        <li>• Kolom B: Pilihan A</li>
+        <li>• Kolom C: Pilihan B</li>
+        <li>• Kolom D: Pilihan C</li>
+        <li>• Kolom E: Pilihan D</li>
+        <li>• Kolom F: Jawaban Benar (A/B/C/D)</li>
+        <li>• Kolom G: Kategori Soal</li>
+        <li>• Kolom H: Mata Pelajaran</li>
+       </ul>
+      </div>
+     </div>
+     <div class="flex space-x-3"><button type="button" onclick="closeExcelModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors"> Batal </button> <button type="submit" class="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors"> Import </button>
+     </div>
+    </form>
+   </div>
+  </div><!-- Modal Add/Edit -->
+  <div id="form-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden flex items-center justify-center z-50">
+   <div class="bg-white rounded-xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-4">
+     <h3 id="modal-title" class="text-xl font-bold text-gray-800">Tambah Soal Baru</h3><button onclick="closeModal()" class="text-gray-400 hover:text-gray-600"> <span class="text-2xl">×</span> </button>
+    </div>
+    <form id="question-form" onsubmit="submitForm(event)"><input type="hidden" id="question-id" value=""> <!-- Question Section -->
+     <div class="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+      <h4 class="text-lg font-semibold text-blue-800 mb-3">📝 Pertanyaan</h4>
+      <div class="mb-4"><label for="question-text" class="block text-sm font-medium text-gray-700 mb-2">Teks Pertanyaan</label> <textarea id="question-text" name="question-text" rows="3" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Masukkan pertanyaan soal"></textarea>
+      </div>
+      <div><label for="question-image" class="block text-sm font-medium text-gray-700 mb-2">Gambar Pertanyaan (Opsional)</label> <input type="file" id="question-image" name="question-image" accept="image/*" onchange="previewImage(this, 'question-image-preview')" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+       <p class="text-xs text-gray-500 mt-1">Format yang didukung: JPG, PNG, GIF (Max: 5MB)</p>
+       <div id="question-image-preview" class="mt-2 hidden"><img class="max-w-32 h-auto rounded border" alt="Preview Gambar Pertanyaan">
+       </div>
+      </div>
+     </div><!-- Options Section -->
+     <div class="mb-6 p-4 bg-green-50 rounded-lg border border-green-200">
+      <h4 class="text-lg font-semibold text-green-800 mb-3">🔤 Pilihan Ganda</h4><!-- Option A -->
+      <div class="mb-4 p-3 bg-white rounded-lg border">
+       <h5 class="font-medium text-gray-800 mb-2">Pilihan A</h5>
+       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="md:col-span-2"><label for="option-a" class="block text-sm font-medium text-gray-700 mb-1">Teks Pilihan A</label> <input type="text" id="option-a" name="option-a" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Pilihan A">
+        </div>
+        <div><label for="option-a-points" class="block text-sm font-medium text-gray-700 mb-1">Poin</label> <input type="number" id="option-a-points" name="option-a-points" min="0" max="100" value="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        </div>
+       </div>
+       <div class="mt-2"><label for="option-a-image" class="block text-sm font-medium text-gray-700 mb-1">Gambar A (Opsional)</label> <input type="file" id="option-a-image" name="option-a-image" accept="image/*" onchange="previewImage(this, 'option-a-image-preview')" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        <div id="option-a-image-preview" class="mt-1 hidden"><img class="max-w-24 h-auto rounded border" alt="Preview Gambar A">
+        </div>
+       </div>
+      </div><!-- Option B -->
+      <div class="mb-4 p-3 bg-white rounded-lg border">
+       <h5 class="font-medium text-gray-800 mb-2">Pilihan B</h5>
+       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="md:col-span-2"><label for="option-b" class="block text-sm font-medium text-gray-700 mb-1">Teks Pilihan B</label> <input type="text" id="option-b" name="option-b" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Pilihan B">
+        </div>
+        <div><label for="option-b-points" class="block text-sm font-medium text-gray-700 mb-1">Poin</label> <input type="number" id="option-b-points" name="option-b-points" min="0" max="100" value="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        </div>
+       </div>
+       <div class="mt-2"><label for="option-b-image" class="block text-sm font-medium text-gray-700 mb-1">Gambar B (Opsional)</label> <input type="file" id="option-b-image" name="option-b-image" accept="image/*" onchange="previewImage(this, 'option-b-image-preview')" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        <div id="option-b-image-preview" class="mt-1 hidden"><img class="max-w-24 h-auto rounded border" alt="Preview Gambar B">
+        </div>
+       </div>
+      </div><!-- Option C -->
+      <div class="mb-4 p-3 bg-white rounded-lg border">
+       <h5 class="font-medium text-gray-800 mb-2">Pilihan C</h5>
+       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="md:col-span-2"><label for="option-c" class="block text-sm font-medium text-gray-700 mb-1">Teks Pilihan C</label> <input type="text" id="option-c" name="option-c" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Pilihan C">
+        </div>
+        <div><label for="option-c-points" class="block text-sm font-medium text-gray-700 mb-1">Poin</label> <input type="number" id="option-c-points" name="option-c-points" min="0" max="100" value="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        </div>
+       </div>
+       <div class="mt-2"><label for="option-c-image" class="block text-sm font-medium text-gray-700 mb-1">Gambar C (Opsional)</label> <input type="file" id="option-c-image" name="option-c-image" accept="image/*" onchange="previewImage(this, 'option-c-image-preview')" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        <div id="option-c-image-preview" class="mt-1 hidden"><img class="max-w-24 h-auto rounded border" alt="Preview Gambar C">
+        </div>
+       </div>
+      </div><!-- Option D -->
+      <div class="mb-4 p-3 bg-white rounded-lg border">
+       <h5 class="font-medium text-gray-800 mb-2">Pilihan D</h5>
+       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="md:col-span-2"><label for="option-d" class="block text-sm font-medium text-gray-700 mb-1">Teks Pilihan D</label> <input type="text" id="option-d" name="option-d" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Pilihan D">
+        </div>
+        <div><label for="option-d-points" class="block text-sm font-medium text-gray-700 mb-1">Poin</label> <input type="number" id="option-d-points" name="option-d-points" min="0" max="100" value="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        </div>
+       </div>
+       <div class="mt-2"><label for="option-d-image" class="block text-sm font-medium text-gray-700 mb-1">Gambar D (Opsional)</label> <input type="file" id="option-d-image" name="option-d-image" accept="image/*" onchange="previewImage(this, 'option-d-image-preview')" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        <div id="option-d-image-preview" class="mt-1 hidden"><img class="max-w-24 h-auto rounded border" alt="Preview Gambar D">
+        </div>
+       </div>
+      </div><!-- Option E -->
+      <div class="mb-4 p-3 bg-white rounded-lg border">
+       <h5 class="font-medium text-gray-800 mb-2">Pilihan E</h5>
+       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="md:col-span-2"><label for="option-e" class="block text-sm font-medium text-gray-700 mb-1">Teks Pilihan E</label> <input type="text" id="option-e" name="option-e" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Pilihan E">
+        </div>
+        <div><label for="option-e-points" class="block text-sm font-medium text-gray-700 mb-1">Poin</label> <input type="number" id="option-e-points" name="option-e-points" min="0" max="100" value="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        </div>
+       </div>
+       <div class="mt-2"><label for="option-e-image" class="block text-sm font-medium text-gray-700 mb-1">Gambar E (Opsional)</label> <input type="file" id="option-e-image" name="option-e-image" accept="image/*" onchange="previewImage(this, 'option-e-image-preview')" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        <div id="option-e-image-preview" class="mt-1 hidden"><img class="max-w-24 h-auto rounded border" alt="Preview Gambar E">
+        </div>
+       </div>
+      </div>
+     </div><!-- Answer & Explanation Section -->
+     <div class="mb-6 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+      <h4 class="text-lg font-semibold text-yellow-800 mb-3">✅ Jawaban &amp; Pembahasan</h4>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+       <div><label for="correct-answer" class="block text-sm font-medium text-gray-700 mb-2">Jawaban Benar</label> <select id="correct-answer" name="correct-answer" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"> <option value="">Pilih Jawaban</option> <option value="A">A</option> <option value="B">B</option> <option value="C">C</option> <option value="D">D</option> <option value="E">E</option> </select>
+       </div>
+       <div><label for="question-category" class="block text-sm font-medium text-gray-700 mb-2">Kategori Soal</label> <select id="question-category" name="question-category" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"> <option value="">Pilih Kategori</option> <option value="CPNS">CPNS</option> <option value="PPPK">PPPK</option> <option value="Kedinasan">Kedinasan</option> <option value="TNI/Polri">TNI/Polri</option> <option value="BUMN">BUMN</option> </select>
+       </div>
+       <div><label for="question-subject" class="block text-sm font-medium text-gray-700 mb-2">Mata Pelajaran</label> <select id="question-subject" name="question-subject" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"> <option value="">Pilih Mata Pelajaran</option> <option value="Matematika">Matematika</option> <option value="Bahasa Indonesia">Bahasa Indonesia</option> <option value="Ilmu Pengetahuan Alam">Ilmu Pengetahuan Alam</option> <option value="Ilmu Pengetahuan Sosial">Ilmu Pengetahuan Sosial</option> <option value="Bahasa Inggris">Bahasa Inggris</option> </select>
+       </div>
+      </div>
+      <div class="mb-4"><label for="explanation" class="block text-sm font-medium text-gray-700 mb-2">Pembahasan</label> <textarea id="explanation" name="explanation" rows="3" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Masukkan pembahasan jawaban"></textarea>
+      </div>
+      <div><label for="explanation-image" class="block text-sm font-medium text-gray-700 mb-2">Gambar Pembahasan (Opsional)</label> <input type="file" id="explanation-image" name="explanation-image" accept="image/*" onchange="previewImage(this, 'explanation-image-preview')" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+       <p class="text-xs text-gray-500 mt-1">Format yang didukung: JPG, PNG, GIF (Max: 5MB)</p>
+       <div id="explanation-image-preview" class="mt-2 hidden"><img class="max-w-32 h-auto rounded border" alt="Preview Gambar Pembahasan">
+       </div>
+      </div>
+     </div>
+     <div class="flex space-x-3"><button type="button" onclick="closeModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors"> Batal </button> <button type="submit" id="submit-btn" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors"> Simpan </button>
+     </div>
+    </form>
+   </div>
+  </div><!-- Modal View -->
+  <div id="view-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden flex items-center justify-center z-50">
+   <div class="bg-white rounded-xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-4">
+     <h3 class="text-xl font-bold text-gray-800">Detail Soal</h3><button onclick="closeViewModal()" class="text-gray-400 hover:text-gray-600"> <span class="text-2xl">×</span> </button>
+    </div>
+    <div class="space-y-6"><!-- Question Section -->
+     <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
+      <h4 class="text-lg font-semibold text-blue-800 mb-3">📝 Pertanyaan</h4>
+      <div class="mb-3"><label class="block text-sm font-medium text-gray-700 mb-1">Teks Pertanyaan</label>
+       <div id="view-question-text" class="text-gray-900 bg-white p-3 rounded-lg border"></div>
+      </div>
+      <div id="view-question-image-container" class="hidden"><label class="block text-sm font-medium text-gray-700 mb-1">Gambar Pertanyaan</label> <img id="view-question-image" class="max-w-full h-auto rounded-lg border" alt="Gambar Pertanyaan">
+      </div>
+     </div><!-- Options Section -->
+     <div class="p-4 bg-green-50 rounded-lg border border-green-200">
+      <h4 class="text-lg font-semibold text-green-800 mb-3">🔤 Pilihan Ganda</h4>
+      <div class="space-y-3"><!-- Option A -->
+       <div class="p-3 bg-white rounded-lg border">
+        <div class="flex items-center justify-between mb-2">
+         <h5 class="font-medium text-gray-800">Pilihan A</h5><span id="view-option-a-points" class="text-sm bg-blue-100 text-blue-800 px-2 py-1 rounded"></span>
+        </div>
+        <div id="view-option-a" class="text-gray-900 mb-2"></div>
+        <div id="view-option-a-image-container" class="hidden"><img id="view-option-a-image" class="max-w-32 h-auto rounded border" alt="Gambar A">
+        </div>
+       </div><!-- Option B -->
+       <div class="p-3 bg-white rounded-lg border">
+        <div class="flex items-center justify-between mb-2">
+         <h5 class="font-medium text-gray-800">Pilihan B</h5><span id="view-option-b-points" class="text-sm bg-blue-100 text-blue-800 px-2 py-1 rounded"></span>
+        </div>
+        <div id="view-option-b" class="text-gray-900 mb-2"></div>
+        <div id="view-option-b-image-container" class="hidden"><img id="view-option-b-image" class="max-w-32 h-auto rounded border" alt="Gambar B">
+        </div>
+       </div><!-- Option C -->
+       <div class="p-3 bg-white rounded-lg border">
+        <div class="flex items-center justify-between mb-2">
+         <h5 class="font-medium text-gray-800">Pilihan C</h5><span id="view-option-c-points" class="text-sm bg-blue-100 text-blue-800 px-2 py-1 rounded"></span>
+        </div>
+        <div id="view-option-c" class="text-gray-900 mb-2"></div>
+        <div id="view-option-c-image-container" class="hidden"><img id="view-option-c-image" class="max-w-32 h-auto rounded border" alt="Gambar C">
+        </div>
+       </div><!-- Option D -->
+       <div class="p-3 bg-white rounded-lg border">
+        <div class="flex items-center justify-between mb-2">
+         <h5 class="font-medium text-gray-800">Pilihan D</h5><span id="view-option-d-points" class="text-sm bg-blue-100 text-blue-800 px-2 py-1 rounded"></span>
+        </div>
+        <div id="view-option-d" class="text-gray-900 mb-2"></div>
+        <div id="view-option-d-image-container" class="hidden"><img id="view-option-d-image" class="max-w-32 h-auto rounded border" alt="Gambar D">
+        </div>
+       </div><!-- Option E -->
+       <div class="p-3 bg-white rounded-lg border">
+        <div class="flex items-center justify-between mb-2">
+         <h5 class="font-medium text-gray-800">Pilihan E</h5><span id="view-option-e-points" class="text-sm bg-blue-100 text-blue-800 px-2 py-1 rounded"></span>
+        </div>
+        <div id="view-option-e" class="text-gray-900 mb-2"></div>
+        <div id="view-option-e-image-container" class="hidden"><img id="view-option-e-image" class="max-w-32 h-auto rounded border" alt="Gambar E">
+        </div>
+       </div>
+      </div>
+     </div><!-- Answer & Explanation Section -->
+     <div class="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+      <h4 class="text-lg font-semibold text-yellow-800 mb-3">✅ Jawaban &amp; Pembahasan</h4>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Jawaban Benar</label>
+        <div id="view-correct-answer" class="text-green-600 font-semibold bg-green-100 p-2 rounded text-center"></div>
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Kategori Soal</label>
+        <div id="view-question-category" class="text-gray-900 bg-white p-2 rounded border"></div>
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Mata Pelajaran</label>
+        <div id="view-question-subject" class="text-gray-900 bg-white p-2 rounded border"></div>
+       </div>
+      </div>
+      <div class="mb-3"><label class="block text-sm font-medium text-gray-700 mb-1">Pembahasan</label>
+       <div id="view-explanation" class="text-gray-900 bg-white p-3 rounded-lg border"></div>
+      </div>
+      <div id="view-explanation-image-container" class="hidden"><label class="block text-sm font-medium text-gray-700 mb-1">Gambar Pembahasan</label> <img id="view-explanation-image" class="max-w-full h-auto rounded-lg border" alt="Gambar Pembahasan">
+      </div>
+     </div>
+    </div>
+    <div class="mt-6"><button onclick="closeViewModal()" class="w-full bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors"> Tutup </button>
+    </div>
+   </div>
+  </div><!-- Modal Delete Confirmation -->
+  <div id="delete-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden flex items-center justify-center z-50">
+   <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+    <div class="text-center">
+     <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4"><span class="text-red-600 text-2xl">⚠️</span>
+     </div>
+     <h3 class="text-xl font-bold text-gray-800 mb-2">Konfirmasi Hapus</h3>
+     <p class="text-gray-600 mb-6">Apakah Anda yakin ingin menghapus soal ini?</p>
+     <div class="flex space-x-3"><button onclick="closeDeleteModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors"> Batal </button> <button onclick="confirmDelete()" id="confirm-delete-btn" class="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors"> Hapus </button>
+     </div>
+    </div>
+   </div>
+  </div><!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300"><span id="toast-message"></span>
+  </div>
+  <script>
+        let currentEditId = null;
+        let currentDeleteId = null;
+        let questions = [
+            {
+                id: 1,
+                question: "Berapakah hasil dari 15 + 25 × 2?",
+                questionImage: "",
+                optionA: "55",
+                optionAImage: "",
+                optionAPoints: 0,
+                optionB: "65",
+                optionBImage: "",
+                optionBPoints: 1,
+                optionC: "80",
+                optionCImage: "",
+                optionCPoints: 0,
+                optionD: "70",
+                optionDImage: "",
+                optionDPoints: 0,
+                optionE: "75",
+                optionEImage: "",
+                optionEPoints: 0,
+                correctAnswer: "B",
+                explanation: "Menggunakan aturan operasi matematika, perkalian dikerjakan terlebih dahulu: 25 × 2 = 50, kemudian 15 + 50 = 65",
+                explanationImage: "",
+                category: "CPNS",
+                subject: "Matematika"
+            },
+            {
+                id: 2,
+                question: "Siapakah presiden pertama Indonesia?",
+                questionImage: "",
+                optionA: "Soekarno",
+                optionAImage: "",
+                optionAPoints: 1,
+                optionB: "Soeharto",
+                optionBImage: "",
+                optionBPoints: 0,
+                optionC: "B.J. Habibie",
+                optionCImage: "",
+                optionCPoints: 0,
+                optionD: "Megawati",
+                optionDImage: "",
+                optionDPoints: 0,
+                optionE: "Joko Widodo",
+                optionEImage: "",
+                optionEPoints: 0,
+                correctAnswer: "A",
+                explanation: "Soekarno adalah presiden pertama Republik Indonesia yang menjabat dari tahun 1945-1967",
+                explanationImage: "",
+                category: "PPPK",
+                subject: "Ilmu Pengetahuan Sosial"
+            },
+            {
+                id: 3,
+                question: "What is the capital city of Australia?",
+                questionImage: "",
+                optionA: "Sydney",
+                optionAImage: "",
+                optionAPoints: 0,
+                optionB: "Melbourne",
+                optionBImage: "",
+                optionBPoints: 0,
+                optionC: "Canberra",
+                optionCImage: "",
+                optionCPoints: 1,
+                optionD: "Perth",
+                optionDImage: "",
+                optionDPoints: 0,
+                optionE: "Brisbane",
+                optionEImage: "",
+                optionEPoints: 0,
+                correctAnswer: "C",
+                explanation: "Canberra is the capital city of Australia, located in the Australian Capital Territory (ACT)",
+                explanationImage: "",
+                category: "Kedinasan",
+                subject: "Bahasa Inggris"
+            }
+        ];
+
+        let filteredQuestions = [...questions];
+
+        // Get category badge color
+        function getCategoryBadgeColor(category) {
+            const colors = {
+                'CPNS': 'bg-blue-100 text-blue-800',
+                'PPPK': 'bg-green-100 text-green-800',
+                'Kedinasan': 'bg-purple-100 text-purple-800',
+                'TNI/Polri': 'bg-red-100 text-red-800',
+                'BUMN': 'bg-yellow-100 text-yellow-800'
+            };
+            return colors[category] || 'bg-gray-100 text-gray-800';
+        }
+
+        // Filter questions
+        function filterQuestions() {
+            const categoryFilter = document.getElementById('filter-category').value;
+            const subjectFilter = document.getElementById('filter-subject').value;
+            
+            filteredQuestions = questions.filter(question => {
+                const categoryMatch = !categoryFilter || question.category === categoryFilter;
+                const subjectMatch = !subjectFilter || question.subject === subjectFilter;
+                return categoryMatch && subjectMatch;
+            });
+            
+            refreshTable();
+        }
+
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('filter-category').value = '';
+            document.getElementById('filter-subject').value = '';
+            filteredQuestions = [...questions];
+            refreshTable();
+        }
+
+        // Open Excel modal
+        function openExcelModal() {
+            document.getElementById('excel-modal').classList.remove('hidden');
+        }
+
+        // Close Excel modal
+        function closeExcelModal() {
+            document.getElementById('excel-modal').classList.add('hidden');
+            document.getElementById('excel-form').reset();
+        }
+
+        // Submit Excel form
+        function submitExcelForm(event) {
+            event.preventDefault();
+            
+            const fileInput = document.getElementById('excel-file');
+            const file = fileInput.files[0];
+            
+            if (file) {
+                // Simulate file processing
+                showToast('File Excel berhasil diimport! (Demo)', 'success');
+                closeExcelModal();
+                
+                // In real implementation, you would process the Excel file here
+                // and add the questions to the questions array
+            }
+        }
+
+        // Open modal for add/edit
+        function openModal(mode, id = null) {
+            const modal = document.getElementById('form-modal');
+            const title = document.getElementById('modal-title');
+            const submitBtn = document.getElementById('submit-btn');
+            
+            if (mode === 'add') {
+                title.textContent = 'Tambah Soal Baru';
+                submitBtn.textContent = 'Simpan';
+                document.getElementById('question-form').reset();
+                document.getElementById('question-id').value = '';
+                // Reset points to 0
+                document.getElementById('option-a-points').value = '0';
+                document.getElementById('option-b-points').value = '0';
+                document.getElementById('option-c-points').value = '0';
+                document.getElementById('option-d-points').value = '0';
+                document.getElementById('option-e-points').value = '0';
+                currentEditId = null;
+            } else if (mode === 'edit') {
+                const question = questions.find(q => q.id === id);
+                if (question) {
+                    title.textContent = 'Edit Soal';
+                    submitBtn.textContent = 'Update';
+                    document.getElementById('question-id').value = question.id;
+                    document.getElementById('question-text').value = question.question;
+                    // Note: File inputs cannot be pre-filled for security reasons
+                    document.getElementById('option-a').value = question.optionA;
+                    document.getElementById('option-a-points').value = question.optionAPoints || 0;
+                    document.getElementById('option-b').value = question.optionB;
+                    document.getElementById('option-b-points').value = question.optionBPoints || 0;
+                    document.getElementById('option-c').value = question.optionC;
+                    document.getElementById('option-c-points').value = question.optionCPoints || 0;
+                    document.getElementById('option-d').value = question.optionD;
+                    document.getElementById('option-d-points').value = question.optionDPoints || 0;
+                    document.getElementById('option-e').value = question.optionE;
+                    document.getElementById('option-e-points').value = question.optionEPoints || 0;
+                    document.getElementById('correct-answer').value = question.correctAnswer;
+                    document.getElementById('question-category').value = question.category;
+                    document.getElementById('question-subject').value = question.subject;
+                    document.getElementById('explanation').value = question.explanation || '';
+                    
+                    // Show existing images as previews if they exist
+                    if (question.questionImage) {
+                        const questionPreview = document.getElementById('question-image-preview');
+                        questionPreview.querySelector('img').src = question.questionImage;
+                        questionPreview.classList.remove('hidden');
+                    }
+                    if (question.optionAImage) {
+                        const optionAPreview = document.getElementById('option-a-image-preview');
+                        optionAPreview.querySelector('img').src = question.optionAImage;
+                        optionAPreview.classList.remove('hidden');
+                    }
+                    if (question.optionBImage) {
+                        const optionBPreview = document.getElementById('option-b-image-preview');
+                        optionBPreview.querySelector('img').src = question.optionBImage;
+                        optionBPreview.classList.remove('hidden');
+                    }
+                    if (question.optionCImage) {
+                        const optionCPreview = document.getElementById('option-c-image-preview');
+                        optionCPreview.querySelector('img').src = question.optionCImage;
+                        optionCPreview.classList.remove('hidden');
+                    }
+                    if (question.optionDImage) {
+                        const optionDPreview = document.getElementById('option-d-image-preview');
+                        optionDPreview.querySelector('img').src = question.optionDImage;
+                        optionDPreview.classList.remove('hidden');
+                    }
+                    if (question.optionEImage) {
+                        const optionEPreview = document.getElementById('option-e-image-preview');
+                        optionEPreview.querySelector('img').src = question.optionEImage;
+                        optionEPreview.classList.remove('hidden');
+                    }
+                    if (question.explanationImage) {
+                        const explanationPreview = document.getElementById('explanation-image-preview');
+                        explanationPreview.querySelector('img').src = question.explanationImage;
+                        explanationPreview.classList.remove('hidden');
+                    }
+                    currentEditId = id;
+                }
+            }
+            
+            modal.classList.remove('hidden');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('form-modal').classList.add('hidden');
+            // Reset all image previews
+            const previews = ['question-image-preview', 'option-a-image-preview', 'option-b-image-preview', 
+                             'option-c-image-preview', 'option-d-image-preview', 'option-e-image-preview', 
+                             'explanation-image-preview'];
+            previews.forEach(previewId => {
+                document.getElementById(previewId).classList.add('hidden');
+            });
+        }
+
+        // Edit data
+        function editData(id) {
+            openModal('edit', id);
+        }
+
+        // View data
+        function viewData(id) {
+            const question = questions.find(q => q.id === id);
+            if (question) {
+                // Question
+                document.getElementById('view-question-text').textContent = question.question;
+                
+                // Question image
+                const questionImageContainer = document.getElementById('view-question-image-container');
+                const questionImage = document.getElementById('view-question-image');
+                if (question.questionImage) {
+                    questionImage.src = question.questionImage;
+                    questionImageContainer.classList.remove('hidden');
+                } else {
+                    questionImageContainer.classList.add('hidden');
+                }
+                
+                // Options
+                document.getElementById('view-option-a').textContent = question.optionA;
+                document.getElementById('view-option-a-points').textContent = `${question.optionAPoints || 0} poin`;
+                const optionAImageContainer = document.getElementById('view-option-a-image-container');
+                const optionAImage = document.getElementById('view-option-a-image');
+                if (question.optionAImage) {
+                    optionAImage.src = question.optionAImage;
+                    optionAImageContainer.classList.remove('hidden');
+                } else {
+                    optionAImageContainer.classList.add('hidden');
+                }
+                
+                document.getElementById('view-option-b').textContent = question.optionB;
+                document.getElementById('view-option-b-points').textContent = `${question.optionBPoints || 0} poin`;
+                const optionBImageContainer = document.getElementById('view-option-b-image-container');
+                const optionBImage = document.getElementById('view-option-b-image');
+                if (question.optionBImage) {
+                    optionBImage.src = question.optionBImage;
+                    optionBImageContainer.classList.remove('hidden');
+                } else {
+                    optionBImageContainer.classList.add('hidden');
+                }
+                
+                document.getElementById('view-option-c').textContent = question.optionC;
+                document.getElementById('view-option-c-points').textContent = `${question.optionCPoints || 0} poin`;
+                const optionCImageContainer = document.getElementById('view-option-c-image-container');
+                const optionCImage = document.getElementById('view-option-c-image');
+                if (question.optionCImage) {
+                    optionCImage.src = question.optionCImage;
+                    optionCImageContainer.classList.remove('hidden');
+                } else {
+                    optionCImageContainer.classList.add('hidden');
+                }
+                
+                document.getElementById('view-option-d').textContent = question.optionD;
+                document.getElementById('view-option-d-points').textContent = `${question.optionDPoints || 0} poin`;
+                const optionDImageContainer = document.getElementById('view-option-d-image-container');
+                const optionDImage = document.getElementById('view-option-d-image');
+                if (question.optionDImage) {
+                    optionDImage.src = question.optionDImage;
+                    optionDImageContainer.classList.remove('hidden');
+                } else {
+                    optionDImageContainer.classList.add('hidden');
+                }
+                
+                document.getElementById('view-option-e').textContent = question.optionE;
+                document.getElementById('view-option-e-points').textContent = `${question.optionEPoints || 0} poin`;
+                const optionEImageContainer = document.getElementById('view-option-e-image-container');
+                const optionEImage = document.getElementById('view-option-e-image');
+                if (question.optionEImage) {
+                    optionEImage.src = question.optionEImage;
+                    optionEImageContainer.classList.remove('hidden');
+                } else {
+                    optionEImageContainer.classList.add('hidden');
+                }
+                
+                // Answer and explanation
+                document.getElementById('view-correct-answer').textContent = `Pilihan ${question.correctAnswer}`;
+                document.getElementById('view-question-category').textContent = question.category;
+                document.getElementById('view-question-subject').textContent = question.subject;
+                document.getElementById('view-explanation').textContent = question.explanation || 'Tidak ada pembahasan';
+                
+                // Explanation image
+                const explanationImageContainer = document.getElementById('view-explanation-image-container');
+                const explanationImage = document.getElementById('view-explanation-image');
+                if (question.explanationImage) {
+                    explanationImage.src = question.explanationImage;
+                    explanationImageContainer.classList.remove('hidden');
+                } else {
+                    explanationImageContainer.classList.add('hidden');
+                }
+                
+                document.getElementById('view-modal').classList.remove('hidden');
+            }
+        }
+
+        // Close view modal
+        function closeViewModal() {
+            document.getElementById('view-modal').classList.add('hidden');
+        }
+
+        // Delete data
+        function deleteData(id) {
+            currentDeleteId = id;
+            document.getElementById('delete-modal').classList.remove('hidden');
+        }
+
+        // Close delete modal
+        function closeDeleteModal() {
+            document.getElementById('delete-modal').classList.add('hidden');
+            currentDeleteId = null;
+        }
+
+        // Confirm delete
+        function confirmDelete() {
+            if (currentDeleteId) {
+                questions = questions.filter(question => question.id !== currentDeleteId);
+                filteredQuestions = filteredQuestions.filter(question => question.id !== currentDeleteId);
+                refreshTable();
+                closeDeleteModal();
+                showToast('Soal berhasil dihapus!', 'success');
+            }
+        }
+
+        // Submit form
+        function submitForm(event) {
+            event.preventDefault();
+            
+            const questionText = document.getElementById('question-text').value;
+            const questionImageFile = document.getElementById('question-image').files[0];
+            const optionA = document.getElementById('option-a').value;
+            const optionAImageFile = document.getElementById('option-a-image').files[0];
+            const optionAPoints = parseInt(document.getElementById('option-a-points').value) || 0;
+            const optionB = document.getElementById('option-b').value;
+            const optionBImageFile = document.getElementById('option-b-image').files[0];
+            const optionBPoints = parseInt(document.getElementById('option-b-points').value) || 0;
+            const optionC = document.getElementById('option-c').value;
+            const optionCImageFile = document.getElementById('option-c-image').files[0];
+            const optionCPoints = parseInt(document.getElementById('option-c-points').value) || 0;
+            const optionD = document.getElementById('option-d').value;
+            const optionDImageFile = document.getElementById('option-d-image').files[0];
+            const optionDPoints = parseInt(document.getElementById('option-d-points').value) || 0;
+            const optionE = document.getElementById('option-e').value;
+            const optionEImageFile = document.getElementById('option-e-image').files[0];
+            const optionEPoints = parseInt(document.getElementById('option-e-points').value) || 0;
+            const correctAnswer = document.getElementById('correct-answer').value;
+            const category = document.getElementById('question-category').value;
+            const subject = document.getElementById('question-subject').value;
+            const explanation = document.getElementById('explanation').value;
+            const explanationImageFile = document.getElementById('explanation-image').files[0];
+            
+            // Convert files to base64 URLs for demo purposes
+            const questionImage = questionImageFile ? URL.createObjectURL(questionImageFile) : '';
+            const optionAImage = optionAImageFile ? URL.createObjectURL(optionAImageFile) : '';
+            const optionBImage = optionBImageFile ? URL.createObjectURL(optionBImageFile) : '';
+            const optionCImage = optionCImageFile ? URL.createObjectURL(optionCImageFile) : '';
+            const optionDImage = optionDImageFile ? URL.createObjectURL(optionDImageFile) : '';
+            const optionEImage = optionEImageFile ? URL.createObjectURL(optionEImageFile) : '';
+            const explanationImage = explanationImageFile ? URL.createObjectURL(explanationImageFile) : '';
+            
+            if (currentEditId) {
+                // Update existing question
+                const questionIndex = questions.findIndex(q => q.id === currentEditId);
+                if (questionIndex !== -1) {
+                    questions[questionIndex] = {
+                        ...questions[questionIndex],
+                        question: questionText,
+                        questionImage: questionImage,
+                        optionA: optionA,
+                        optionAImage: optionAImage,
+                        optionAPoints: optionAPoints,
+                        optionB: optionB,
+                        optionBImage: optionBImage,
+                        optionBPoints: optionBPoints,
+                        optionC: optionC,
+                        optionCImage: optionCImage,
+                        optionCPoints: optionCPoints,
+                        optionD: optionD,
+                        optionDImage: optionDImage,
+                        optionDPoints: optionDPoints,
+                        optionE: optionE,
+                        optionEImage: optionEImage,
+                        optionEPoints: optionEPoints,
+                        correctAnswer: correctAnswer,
+                        category: category,
+                        subject: subject,
+                        explanation: explanation,
+                        explanationImage: explanationImage
+                    };
+                }
+                showToast('Soal berhasil diupdate!', 'success');
+            } else {
+                // Add new question
+                const newId = Math.max(...questions.map(q => q.id)) + 1;
+                questions.push({
+                    id: newId,
+                    question: questionText,
+                    questionImage: questionImage,
+                    optionA: optionA,
+                    optionAImage: optionAImage,
+                    optionAPoints: optionAPoints,
+                    optionB: optionB,
+                    optionBImage: optionBImage,
+                    optionBPoints: optionBPoints,
+                    optionC: optionC,
+                    optionCImage: optionCImage,
+                    optionCPoints: optionCPoints,
+                    optionD: optionD,
+                    optionDImage: optionDImage,
+                    optionDPoints: optionDPoints,
+                    optionE: optionE,
+                    optionEImage: optionEImage,
+                    optionEPoints: optionEPoints,
+                    correctAnswer: correctAnswer,
+                    category: category,
+                    subject: subject,
+                    explanation: explanation,
+                    explanationImage: explanationImage
+                });
+                showToast('Soal berhasil ditambahkan!', 'success');
+            }
+            
+            // Refresh filtered questions and table
+            filterQuestions();
+            closeModal();
+        }
+
+        // Refresh table
+        function refreshTable() {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+            
+            if (filteredQuestions.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td colspan="5" class="px-6 py-8 text-center text-gray-500">
+                        <div class="flex flex-col items-center">
+                            <svg class="w-12 h-12 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            <p>Tidak ada soal yang ditemukan</p>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+                return;
+            }
+            
+            filteredQuestions.forEach((question, index) => {
+                const row = document.createElement('tr');
+                row.className = 'table-row';
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${index + 1}</td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm text-gray-900 question-text" title="${question.question}">${question.question}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getCategoryBadgeColor(question.category)}">${question.category}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${question.subject}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <div class="flex space-x-2">
+                            <button onclick="viewData(${question.id})" 
+                                    class="action-btn bg-green-100 text-green-600 p-2 rounded-lg hover:bg-green-200 transition-colors" 
+                                    title="Lihat Detail">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                            </button>
+                            <button onclick="editData(${question.id})" 
+                                    class="action-btn bg-blue-100 text-blue-600 p-2 rounded-lg hover:bg-blue-200 transition-colors" 
+                                    title="Edit">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                </svg>
+                            </button>
+                            <button onclick="deleteData(${question.id})" 
+                                    class="action-btn bg-red-100 text-red-600 p-2 rounded-lg hover:bg-red-200 transition-colors" 
+                                    title="Hapus">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Preview image function
+        function previewImage(input, previewId) {
+            const previewContainer = document.getElementById(previewId);
+            const previewImg = previewContainer.querySelector('img');
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    previewContainer.classList.remove('hidden');
+                };
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                previewContainer.classList.add('hidden');
+            }
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            
+            toast.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300 ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'
+            } text-white`;
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full');
+            }, 100);
+            
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+            }, 3000);
+        }
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(event) {
+            const modals = ['form-modal', 'view-modal', 'delete-modal', 'excel-modal'];
+            modals.forEach(modalId => {
+                const modal = document.getElementById(modalId);
+                if (event.target === modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+        });
+
+        // Initialize table on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            refreshTable();
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'995db92d26e04ac3',t:'MTc2MTY4OTAwOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

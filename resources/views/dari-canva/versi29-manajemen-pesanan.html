@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Pesanan - Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        .table-row {
+            transition: all 0.2s ease;
+        }
+        .table-row:hover {
+            background-color: #f8fafc;
+        }
+        .action-btn {
+            transition: all 0.2s ease;
+        }
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+        .modal {
+            backdrop-filter: blur(4px);
+        }
+        .status-badge {
+            transition: all 0.2s ease;
+        }
+        .payment-proof-img {
+            max-width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="bg-gray-50 p-6"><!-- Main Content -->
+  <div class="max-w-7xl mx-auto"><!-- Header Section -->
+   <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-800 mb-2">💳 Manajemen Pesanan</h1>
+    <p class="text-gray-600">Kelola invoice pesanan dan verifikasi pembayaran</p>
+   </div><!-- Statistics Cards -->
+   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6"><!-- Total Pesanan -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+     <div class="flex items-center">
+      <div class="flex-shrink-0">
+       <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center"><span class="text-2xl">📋</span>
+       </div>
+      </div>
+      <div class="ml-4">
+       <p class="text-sm font-medium text-gray-600">Total Pesanan</p>
+       <p id="total-orders" class="text-2xl font-bold text-gray-900">0</p>
+      </div>
+     </div>
+    </div><!-- Sudah Bayar -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+     <div class="flex items-center">
+      <div class="flex-shrink-0">
+       <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center"><span class="text-2xl">✅</span>
+       </div>
+      </div>
+      <div class="ml-4">
+       <p class="text-sm font-medium text-gray-600">Sudah Bayar</p>
+       <p id="paid-orders" class="text-2xl font-bold text-green-600">0</p>
+      </div>
+     </div>
+    </div><!-- Menunggu Pembayaran -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+     <div class="flex items-center">
+      <div class="flex-shrink-0">
+       <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center"><span class="text-2xl">⏳</span>
+       </div>
+      </div>
+      <div class="ml-4">
+       <p class="text-sm font-medium text-gray-600">Menunggu Bayar</p>
+       <p id="waiting-payment" class="text-2xl font-bold text-yellow-600">0</p>
+      </div>
+     </div>
+    </div><!-- Menunggu Konfirmasi -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+     <div class="flex items-center">
+      <div class="flex-shrink-0">
+       <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center"><span class="text-2xl">🔍</span>
+       </div>
+      </div>
+      <div class="ml-4">
+       <p class="text-sm font-medium text-gray-600">Menunggu Konfirmasi</p>
+       <p id="waiting-confirmation" class="text-2xl font-bold text-orange-600">0</p>
+      </div>
+     </div>
+    </div>
+   </div><!-- Filter Section -->
+   <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
+    <div class="flex flex-wrap gap-4">
+     <div class="flex-1 min-w-48"><label for="filter-status" class="block text-sm font-medium text-gray-700 mb-2">Filter Status</label> <select id="filter-status" onchange="filterOrders()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"> <option value="">Semua Status</option> <option value="Sudah Bayar">Sudah Bayar</option> <option value="Waiting Payment">Waiting Payment</option> <option value="Waiting Confirmation">Waiting Confirmation</option> </select>
+     </div>
+     <div class="flex-1 min-w-48"><label for="filter-date" class="block text-sm font-medium text-gray-700 mb-2">Filter Tanggal</label> <input type="date" id="filter-date" onchange="filterOrders()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+     </div>
+     <div class="flex-1 min-w-48"><label for="search-order" class="block text-sm font-medium text-gray-700 mb-2">Cari Pesanan</label> <input type="text" id="search-order" onkeyup="filterOrders()" placeholder="Cari invoice atau nama user..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+     </div>
+     <div class="flex items-end"><button onclick="resetFilters()" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors"> Reset Filter </button>
+     </div>
+    </div>
+   </div><!-- Orders Table -->
+   <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <div class="overflow-x-auto">
+     <table class="w-full">
+      <thead class="bg-gray-50">
+       <tr>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Invoice</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Produk</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal Pesan</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+       </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200" id="orders-table-body"><!-- Data will be populated by JavaScript -->
+      </tbody>
+     </table>
+    </div>
+   </div>
+  </div><!-- Modal Payment Proof -->
+  <div id="payment-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden flex items-center justify-center z-50">
+   <div class="bg-white rounded-xl p-6 max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-4">
+     <h3 class="text-xl font-bold text-gray-800">🧾 Bukti Pembayaran</h3><button onclick="closePaymentModal()" class="text-gray-400 hover:text-gray-600"> <span class="text-2xl">×</span> </button>
+    </div><!-- Order Details -->
+    <div class="bg-gray-50 rounded-lg p-4 mb-6">
+     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div><label class="block text-sm font-medium text-gray-700 mb-1">Invoice</label>
+       <div id="modal-invoice" class="text-gray-900 font-semibold"></div>
+      </div>
+      <div><label class="block text-sm font-medium text-gray-700 mb-1">User</label>
+       <div id="modal-user" class="text-gray-900"></div>
+      </div>
+      <div><label class="block text-sm font-medium text-gray-700 mb-1">Total</label>
+       <div id="modal-total" class="text-gray-900 font-semibold"></div>
+      </div>
+     </div>
+    </div><!-- Payment Proof Image -->
+    <div class="mb-6"><label class="block text-sm font-medium text-gray-700 mb-2">Bukti Transfer</label>
+     <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center"><img id="payment-proof-image" src="" alt="Bukti Pembayaran" class="payment-proof-img mx-auto hidden">
+      <div id="no-proof-message" class="text-gray-500"><span class="text-4xl mb-2 block">📄</span>
+       <p>Belum ada bukti pembayaran</p>
+      </div>
+     </div>
+    </div><!-- Payment Details -->
+    <div class="bg-blue-50 rounded-lg p-4 mb-6">
+     <h4 class="text-lg font-semibold text-blue-800 mb-3">💳 Detail Pembayaran</h4>
+     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div><label class="block text-sm font-medium text-gray-700 mb-1">Metode Pembayaran</label>
+       <div id="modal-payment-method" class="text-gray-900"></div>
+      </div>
+      <div><label class="block text-sm font-medium text-gray-700 mb-1">Tanggal Upload</label>
+       <div id="modal-upload-date" class="text-gray-900"></div>
+      </div>
+      <div><label class="block text-sm font-medium text-gray-700 mb-1">Nama Pengirim</label>
+       <div id="modal-sender-name" class="text-gray-900"></div>
+      </div>
+      <div><label class="block text-sm font-medium text-gray-700 mb-1">Nomor Rekening</label>
+       <div id="modal-account-number" class="text-gray-900"></div>
+      </div>
+     </div>
+    </div><!-- Action Buttons -->
+    <div id="verification-buttons" class="flex space-x-3"><button onclick="closePaymentModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors"> Tutup </button> <button onclick="rejectPayment()" id="reject-btn" class="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors"> ❌ Tolak </button> <button onclick="approvePayment()" id="approve-btn" class="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors"> ✅ Setujui </button>
+    </div>
+   </div>
+  </div><!-- Modal Rejection Reason -->
+  <div id="rejection-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden flex items-center justify-center z-50">
+   <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+    <div class="text-center mb-4">
+     <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4"><span class="text-red-600 text-2xl">❌</span>
+     </div>
+     <h3 class="text-xl font-bold text-gray-800 mb-2">Tolak Pembayaran</h3>
+     <p class="text-gray-600 mb-4">Berikan alasan penolakan pembayaran</p>
+    </div>
+    <div class="mb-4"><label for="rejection-reason" class="block text-sm font-medium text-gray-700 mb-2">Alasan Penolakan</label> <textarea id="rejection-reason" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent" placeholder="Contoh: Bukti transfer tidak jelas, nominal tidak sesuai, dll."></textarea>
+    </div>
+    <div class="flex space-x-3"><button onclick="closeRejectionModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors"> Batal </button> <button onclick="confirmRejection()" class="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors"> Tolak Pembayaran </button>
+    </div>
+   </div>
+  </div><!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300"><span id="toast-message"></span>
+  </div>
+  <script>
+        let currentOrderId = null;
+        let filteredOrders = [];
+
+        // Sample orders data
+        let orders = [
+            {
+                id: 1,
+                invoice: "INV-2024-001",
+                user: "Ahmad Rizki",
+                email: "ahmad.rizki@email.com",
+                product: "Paket Ujian CPNS Premium",
+                total: 299000,
+                orderDate: "2024-02-15",
+                status: "Waiting Confirmation",
+                paymentMethod: "Transfer Bank BCA",
+                senderName: "Ahmad Rizki",
+                accountNumber: "1234567890",
+                uploadDate: "2024-02-15 14:30",
+                paymentProof: "https://via.placeholder.com/400x600/4CAF50/FFFFFF?text=Bukti+Transfer+BCA"
+            },
+            {
+                id: 2,
+                invoice: "INV-2024-002",
+                user: "Siti Nurhaliza",
+                email: "siti.nur@email.com",
+                product: "Paket Ujian PPPK Guru",
+                total: 199000,
+                orderDate: "2024-02-14",
+                status: "Sudah Bayar",
+                paymentMethod: "Transfer Bank Mandiri",
+                senderName: "Siti Nurhaliza",
+                accountNumber: "9876543210",
+                uploadDate: "2024-02-14 16:45",
+                paymentProof: "https://via.placeholder.com/400x600/2196F3/FFFFFF?text=Bukti+Transfer+Mandiri"
+            },
+            {
+                id: 3,
+                invoice: "INV-2024-003",
+                user: "Budi Santoso",
+                email: "budi.santoso@email.com",
+                product: "Paket Ujian TNI/Polri",
+                total: 349000,
+                orderDate: "2024-02-13",
+                status: "Waiting Payment",
+                paymentMethod: null,
+                senderName: null,
+                accountNumber: null,
+                uploadDate: null,
+                paymentProof: null
+            },
+            {
+                id: 4,
+                invoice: "INV-2024-004",
+                user: "Maya Sari",
+                email: "maya.sari@email.com",
+                product: "Paket Ujian STAN",
+                total: 399000,
+                orderDate: "2024-02-12",
+                status: "Waiting Confirmation",
+                paymentMethod: "Transfer Bank BRI",
+                senderName: "Maya Sari",
+                accountNumber: "5555666677",
+                uploadDate: "2024-02-12 10:15",
+                paymentProof: "https://via.placeholder.com/400x600/FF9800/FFFFFF?text=Bukti+Transfer+BRI"
+            },
+            {
+                id: 5,
+                invoice: "INV-2024-005",
+                user: "Dedi Kurniawan",
+                email: "dedi.k@email.com",
+                product: "Paket Ujian CPNS Basic",
+                total: 149000,
+                orderDate: "2024-02-11",
+                status: "Sudah Bayar",
+                paymentMethod: "Transfer Bank BNI",
+                senderName: "Dedi Kurniawan",
+                accountNumber: "1111222233",
+                uploadDate: "2024-02-11 09:20",
+                paymentProof: "https://via.placeholder.com/400x600/9C27B0/FFFFFF?text=Bukti+Transfer+BNI"
+            }
+        ];
+
+        // Get status badge color
+        function getStatusBadgeColor(status) {
+            const colors = {
+                'Sudah Bayar': 'bg-green-100 text-green-800',
+                'Waiting Payment': 'bg-yellow-100 text-yellow-800',
+                'Waiting Confirmation': 'bg-orange-100 text-orange-800'
+            };
+            return colors[status] || 'bg-gray-100 text-gray-800';
+        }
+
+        // Format currency
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(amount);
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+        }
+
+        // Filter orders
+        function filterOrders() {
+            const statusFilter = document.getElementById('filter-status').value;
+            const dateFilter = document.getElementById('filter-date').value;
+            const searchFilter = document.getElementById('search-order').value.toLowerCase();
+            
+            filteredOrders = orders.filter(order => {
+                const statusMatch = !statusFilter || order.status === statusFilter;
+                const dateMatch = !dateFilter || order.orderDate === dateFilter;
+                const searchMatch = !searchFilter || 
+                    order.invoice.toLowerCase().includes(searchFilter) || 
+                    order.user.toLowerCase().includes(searchFilter) ||
+                    order.product.toLowerCase().includes(searchFilter);
+                return statusMatch && dateMatch && searchMatch;
+            });
+            
+            refreshOrdersTable();
+        }
+
+        // Reset filters
+        function resetFilters() {
+            document.getElementById('filter-status').value = '';
+            document.getElementById('filter-date').value = '';
+            document.getElementById('search-order').value = '';
+            filteredOrders = [...orders];
+            refreshOrdersTable();
+        }
+
+        // View payment proof
+        function viewPaymentProof(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+            
+            currentOrderId = orderId;
+            
+            // Update modal content
+            document.getElementById('modal-invoice').textContent = order.invoice;
+            document.getElementById('modal-user').textContent = `${order.user} (${order.email})`;
+            document.getElementById('modal-total').textContent = formatCurrency(order.total);
+            
+            // Payment details
+            document.getElementById('modal-payment-method').textContent = order.paymentMethod || '-';
+            document.getElementById('modal-upload-date').textContent = order.uploadDate || '-';
+            document.getElementById('modal-sender-name').textContent = order.senderName || '-';
+            document.getElementById('modal-account-number').textContent = order.accountNumber || '-';
+            
+            // Payment proof image
+            const proofImage = document.getElementById('payment-proof-image');
+            const noProofMessage = document.getElementById('no-proof-message');
+            
+            if (order.paymentProof) {
+                proofImage.src = order.paymentProof;
+                proofImage.classList.remove('hidden');
+                noProofMessage.classList.add('hidden');
+            } else {
+                proofImage.classList.add('hidden');
+                noProofMessage.classList.remove('hidden');
+            }
+            
+            // Show/hide verification buttons based on status
+            const verificationButtons = document.getElementById('verification-buttons');
+            const rejectBtn = document.getElementById('reject-btn');
+            const approveBtn = document.getElementById('approve-btn');
+            
+            if (order.status === 'Waiting Confirmation') {
+                rejectBtn.classList.remove('hidden');
+                approveBtn.classList.remove('hidden');
+            } else {
+                rejectBtn.classList.add('hidden');
+                approveBtn.classList.add('hidden');
+            }
+            
+            document.getElementById('payment-modal').classList.remove('hidden');
+        }
+
+        // Close payment modal
+        function closePaymentModal() {
+            document.getElementById('payment-modal').classList.add('hidden');
+            currentOrderId = null;
+        }
+
+        // Approve payment
+        function approvePayment() {
+            if (currentOrderId) {
+                const orderIndex = orders.findIndex(o => o.id === currentOrderId);
+                if (orderIndex !== -1) {
+                    orders[orderIndex].status = 'Sudah Bayar';
+                    refreshOrdersTable();
+                    updateStats();
+                    closePaymentModal();
+                    showToast('Pembayaran berhasil disetujui!', 'success');
+                }
+            }
+        }
+
+        // Reject payment
+        function rejectPayment() {
+            document.getElementById('rejection-modal').classList.remove('hidden');
+        }
+
+        // Close rejection modal
+        function closeRejectionModal() {
+            document.getElementById('rejection-modal').classList.add('hidden');
+            document.getElementById('rejection-reason').value = '';
+        }
+
+        // Confirm rejection
+        function confirmRejection() {
+            const reason = document.getElementById('rejection-reason').value.trim();
+            
+            if (!reason) {
+                showToast('Harap masukkan alasan penolakan!', 'warning');
+                return;
+            }
+            
+            if (currentOrderId) {
+                const orderIndex = orders.findIndex(o => o.id === currentOrderId);
+                if (orderIndex !== -1) {
+                    orders[orderIndex].status = 'Waiting Payment';
+                    orders[orderIndex].paymentProof = null;
+                    orders[orderIndex].paymentMethod = null;
+                    orders[orderIndex].senderName = null;
+                    orders[orderIndex].accountNumber = null;
+                    orders[orderIndex].uploadDate = null;
+                    orders[orderIndex].rejectionReason = reason;
+                    
+                    refreshOrdersTable();
+                    updateStats();
+                    closeRejectionModal();
+                    closePaymentModal();
+                    showToast('Pembayaran ditolak. User akan diberitahu untuk upload ulang.', 'success');
+                }
+            }
+        }
+
+        // Update statistics
+        function updateStats() {
+            const totalOrders = orders.length;
+            const paidOrders = orders.filter(order => order.status === 'Sudah Bayar').length;
+            const waitingPayment = orders.filter(order => order.status === 'Waiting Payment').length;
+            const waitingConfirmation = orders.filter(order => order.status === 'Waiting Confirmation').length;
+            
+            document.getElementById('total-orders').textContent = totalOrders;
+            document.getElementById('paid-orders').textContent = paidOrders;
+            document.getElementById('waiting-payment').textContent = waitingPayment;
+            document.getElementById('waiting-confirmation').textContent = waitingConfirmation;
+        }
+
+        // Refresh orders table
+        function refreshOrdersTable() {
+            const tbody = document.getElementById('orders-table-body');
+            tbody.innerHTML = '';
+            
+            if (filteredOrders.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td colspan="8" class="px-6 py-8 text-center text-gray-500">
+                        <div class="flex flex-col items-center">
+                            <svg class="w-12 h-12 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            <p>Tidak ada pesanan yang ditemukan</p>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+                return;
+            }
+            
+            filteredOrders.forEach((order, index) => {
+                const row = document.createElement('tr');
+                row.className = 'table-row';
+                
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${index + 1}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${order.invoice}</div>
+                        <div class="text-sm text-gray-500">${formatDate(order.orderDate)}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-medium text-gray-900">${order.user}</div>
+                        <div class="text-sm text-gray-500">${order.email}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm text-gray-900">${order.product}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-bold text-blue-600">${formatCurrency(order.total)}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${formatDate(order.orderDate)}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full status-badge ${getStatusBadgeColor(order.status)}">${order.status}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="viewPaymentProof(${order.id})" 
+                                class="action-btn bg-blue-100 text-blue-600 px-3 py-2 rounded-lg hover:bg-blue-200 transition-colors flex items-center space-x-1" 
+                                title="Lihat Bukti Bayar">
+                            <span>🧾</span>
+                            <span>Lihat Bukti</span>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            
+            toast.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300 ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'
+            } text-white`;
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full');
+            }, 100);
+            
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+            }, 3000);
+        }
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(event) {
+            const modals = ['payment-modal', 'rejection-modal'];
+            modals.forEach(modalId => {
+                const modal = document.getElementById(modalId);
+                if (event.target === modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+        });
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            filteredOrders = [...orders];
+            updateStats();
+            refreshOrdersTable();
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9967046582026d04',t:'MTc2MTc4NjQ2MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

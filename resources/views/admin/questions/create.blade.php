@@ -1,0 +1,108 @@
+@extends('layouts.admin')
+@section('title', 'Tambah Soal Baru')
+
+@section('content')
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-2xl font-bold text-gray-800 mb-4">Tambah Soal Baru</h1>
+
+    @if (session('error')) <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4" role="alert"><p>{{ session('error') }}</p></div> @endif
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+        <div class="p-6">
+            <form action="{{ route('admin.questions.store') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                {{-- Dropdown Mata Pelajaran --}}
+                <div class="mb-4">
+                    <label for="subject_id" class="block text-sm font-medium text-gray-700 mb-2">Mata Pelajaran <span class="text-red-500">*</span></label>
+                    <select id="subject_id" name="subject_id" required class="w-full px-3 py-2 border {{ $errors->has('subject_id') ? 'border-red-500 ring-1 ring-red-500' : 'border-gray-300' }} rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">-- Pilih Mata Pelajaran --</option>
+                        @foreach($subjects as $subject) <option value="{{ $subject->id }}" {{ old('subject_id') == $subject->id ? 'selected' : '' }}> {{ $subject->examCategory->name ?? '' }} - {{ $subject->name }} </option> @endforeach
+                    </select>
+                    @error('subject_id') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
+                </div>
+                {{-- Isi Pertanyaan --}}
+                <div class="mb-4">
+                    <label for="content" class="block text-sm font-medium text-gray-700 mb-2">Isi Pertanyaan <span class="text-red-500">*</span></label>
+                    <textarea name="content" id="content" rows="5" required class="w-full px-3 py-2 border {{ $errors->has('content') ? 'border-red-500 ring-1 ring-red-500' : 'border-gray-300' }} rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">{{ old('content') }}</textarea>
+                    @error('content') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
+                </div>
+                {{-- Gambar Pertanyaan --}}
+                <div class="mb-6">
+                    <label for="question_image" class="block text-sm font-medium text-gray-700 mb-2">Gambar Pertanyaan (Opsional, maks 2MB)</label>
+                    <input type="file" name="question_image" id="question_image" accept="image/*" onchange="previewImage(this, 'question_image_preview')" class="w-full px-3 py-2 border {{ $errors->has('question_image') ? 'border-red-500 ring-1 ring-red-500' : 'border-gray-300' }} rounded-lg file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                    @error('question_image') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
+                    <div id="question_image_preview" class="mt-2 hidden"><img class="max-w-xs h-auto rounded border" alt="Preview"></div>
+                </div>
+                <hr class="my-6">
+                <h2 class="text-lg font-semibold text-gray-800 mb-2">Pilihan Jawaban & Skor <span class="text-red-500">*</span></h2>
+                <p class="text-gray-600 text-sm mb-4">Masukkan minimal 2 pilihan jawaban. Beri skor > 0 untuk jawaban benar.</p>
+                @error('options') <p class="text-red-500 text-sm mb-3">{{ $message }}</p> @enderror
+                {{-- Loop Pilihan Jawaban --}}
+                @for ($i = 0; $i < 5; $i++)
+                <div class="mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                    <label class="block text-md font-semibold text-gray-700 mb-3">Pilihan {{ chr(65 + $i) }}</label>
+                    <div class="grid grid-cols-1 md:grid-cols-6 gap-4 mb-3">
+                        <div class="md:col-span-5"> {{-- Teks Opsi --}}
+                             <label for="option_{{ $i }}_text" class="sr-only">Teks Pilihan {{ chr(65 + $i) }}</label>
+                             <input type="text" id="option_{{ $i }}_text" name="options[{{ $i }}][text]" value="{{ old('options.'.$i.'.text') }}" class="w-full px-3 py-2 border {{ $errors->has('options.'.$i.'.text') ? 'border-red-500 ring-1 ring-red-500' : 'border-gray-300' }} rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Isi Pilihan Jawaban {{ chr(65 + $i) }}">
+                             @error('options.'.$i.'.text') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div class="md:col-span-1"> {{-- Skor Opsi --}}
+                             <label for="option_{{ $i }}_score" class="block text-sm font-medium text-gray-700 mb-1">Skor</label>
+                             <input type="number" id="option_{{ $i }}_score" name="options[{{ $i }}][score]" value="{{ old('options.'.$i.'.score', 0) }}" min="0" required class="w-full px-3 py-2 border {{ $errors->has('options.'.$i.'.score') ? 'border-red-500 ring-1 ring-red-500' : 'border-gray-300' }} rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                             @error('options.'.$i.'.score') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                     <div> {{-- Gambar Opsi --}}
+                         <label for="option_{{ $i }}_image" class="block text-sm font-medium text-gray-700 mb-1">Gambar (Opsional, maks 2MB)</label>
+                         <input type="file" id="option_{{ $i }}_image" name="options[{{ $i }}][image]" accept="image/*" onchange="previewImage(this, 'option_{{ $i }}_image_preview')" class="w-full px-3 py-2 border {{ $errors->has('options.'.$i.'.image') ? 'border-red-500 ring-1 ring-red-500' : 'border-gray-300' }} rounded-lg file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-green-50 file:text-green-700 hover:file:bg-green-100">
+                         @error('options.'.$i.'.image') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
+                         <div id="option_{{ $i }}_image_preview" class="mt-2 hidden"><img class="max-w-[100px] h-auto rounded border" alt="Preview"></div>
+                     </div>
+                </div>
+                @endfor
+                <hr class="my-6">
+                <h2 class="text-lg font-semibold text-gray-800 mb-2">Pembahasan (Opsional)</h2>
+                {{-- Pembahasan Teks --}}
+                <div class="mb-4">
+                    <label for="explanation" class="sr-only">Teks Pembahasan</label>
+                    <textarea name="explanation" id="explanation" rows="5" class="w-full px-3 py-2 border {{ $errors->has('explanation') ? 'border-red-500 ring-1 ring-red-500' : 'border-gray-300' }} rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Masukkan teks pembahasan">{{ old('explanation') }}</textarea>
+                    @error('explanation') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
+                </div>
+                 {{-- Gambar Pembahasan --}}
+                 <div class="mb-6">
+                    <label for="explanation_image" class="block text-sm font-medium text-gray-700 mb-2">Gambar Pembahasan (Opsional, maks 2MB)</label>
+                    <input type="file" name="explanation_image" id="explanation_image" accept="image/*" onchange="previewImage(this, 'explanation_image_preview')" class="w-full px-3 py-2 border {{ $errors->has('explanation_image') ? 'border-red-500 ring-1 ring-red-500' : 'border-gray-300' }} rounded-lg file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-yellow-50 file:text-yellow-700 hover:file:bg-yellow-100">
+                    @error('explanation_image') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
+                     <div id="explanation_image_preview" class="mt-2 hidden"><img class="max-w-xs h-auto rounded border" alt="Preview"></div>
+                 </div>
+                {{-- Tombol Aksi --}}
+                <div class="flex items-center space-x-3 mt-6 border-t pt-4">
+                    <button type="submit" class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 transition-colors"> Simpan Soal </button>
+                    <a href="{{ route('admin.questions.index') }}" class="bg-gray-200 text-gray-800 px-5 py-2 rounded-lg hover:bg-gray-300 transition-colors"> Batal </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+{{-- Script Preview Gambar untuk halaman create --}}
+<script>
+    function previewImage(input, previewId) {
+        const previewContainer = document.getElementById(previewId);
+        const previewImg = previewContainer ? previewContainer.querySelector('img') : null;
+        if (!previewContainer || !previewImg) return;
+
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) { previewImg.src = e.target.result; previewContainer.classList.remove('hidden'); }
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            previewImg.src = ''; // Clear src
+            previewContainer.classList.add('hidden');
+        }
+    }
+</script>
+@endpush

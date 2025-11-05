@@ -1,0 +1,15 @@
+[90m= [39m[34;4mApp\Models\TestResult[39;24m {#6181
+    [34mid[39m: [35m28[39m,
+    [34muser_id[39m: [35m2[39m,
+    [34mexam_id[39m: [35m4[39m,
+    [34mscheduled_exam_id[39m: [35m1[39m,
+    [34mstarted_at[39m: "[32m2025-10-24 09:57:34[39m",
+    [34mfinished_at[39m: [36mnull[39m,
+    [34mscore[39m: "[32m0.00[39m",
+    [34mscore_breakdown[39m: "[32m[][39m",
+    [34mstatus[39m: "[32mongoing[39m",
+    [34manswers[39m: "[32m{"1":null,"2":null}[39m",
+    [34mcreated_at[39m: "[32m2025-10-24 09:57:34[39m",
+    [34mupdated_at[39m: "[32m2025-10-24 09:57:34[39m",
+  }
+

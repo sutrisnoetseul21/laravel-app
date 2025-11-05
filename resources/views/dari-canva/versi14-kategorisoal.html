@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kategori Soal - Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        .table-row {
+            transition: all 0.2s ease;
+        }
+        .table-row:hover {
+            background-color: #f8fafc;
+        }
+        .action-btn {
+            transition: all 0.2s ease;
+        }
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+        .modal {
+            backdrop-filter: blur(4px);
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="bg-gray-50 p-6"><!-- Main Content -->
+  <div class="max-w-7xl mx-auto"><!-- Header Section -->
+   <div class="flex items-center justify-between mb-6">
+    <div>
+     <h1 class="text-2xl font-bold text-gray-800 mb-2">Kategori Soal</h1>
+     <p class="text-gray-600">Kelola kategori soal untuk mengorganisir bank soal</p>
+    </div><button onclick="openModal('add')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"> <span>➕</span> <span>Tambah Kategori</span> </button>
+   </div><!-- Table -->
+   <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <table class="w-full">
+     <thead class="bg-gray-50">
+      <tr>
+       <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
+       <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kategori Soal</th>
+       <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Deskripsi Kategori</th>
+       <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+      </tr>
+     </thead>
+     <tbody class="bg-white divide-y divide-gray-200" id="table-body">
+      <tr class="table-row">
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">1</td>
+       <td class="px-6 py-4 whitespace-nowrap">
+        <div class="text-sm font-medium text-gray-900">
+         CPNS
+        </div></td>
+       <td class="px-6 py-4">
+        <div class="text-sm text-gray-900">
+         Soal untuk persiapan seleksi Calon Pegawai Negeri Sipil
+        </div></td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+        <div class="flex space-x-2"><button onclick="viewData(1, 'CPNS', 'Soal untuk persiapan seleksi Calon Pegawai Negeri Sipil')" class="action-btn bg-green-100 text-green-600 px-3 py-1 rounded text-xs hover:bg-green-200">View</button> <button onclick="editData(1, 'CPNS', 'Soal untuk persiapan seleksi Calon Pegawai Negeri Sipil')" class="action-btn bg-blue-100 text-blue-600 px-3 py-1 rounded text-xs hover:bg-blue-200">Edit</button> <button onclick="deleteData(1, 'CPNS')" class="action-btn bg-red-100 text-red-600 px-3 py-1 rounded text-xs hover:bg-red-200">Hapus</button>
+        </div></td>
+      </tr>
+      <tr class="table-row">
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">2</td>
+       <td class="px-6 py-4 whitespace-nowrap">
+        <div class="text-sm font-medium text-gray-900">
+         PPPK
+        </div></td>
+       <td class="px-6 py-4">
+        <div class="text-sm text-gray-900">
+         Soal untuk persiapan seleksi Pegawai Pemerintah dengan Perjanjian Kerja
+        </div></td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+        <div class="flex space-x-2"><button onclick="viewData(2, 'PPPK', 'Soal untuk persiapan seleksi Pegawai Pemerintah dengan Perjanjian Kerja')" class="action-btn bg-green-100 text-green-600 px-3 py-1 rounded text-xs hover:bg-green-200">View</button> <button onclick="editData(2, 'PPPK', 'Soal untuk persiapan seleksi Pegawai Pemerintah dengan Perjanjian Kerja')" class="action-btn bg-blue-100 text-blue-600 px-3 py-1 rounded text-xs hover:bg-blue-200">Edit</button> <button onclick="deleteData(2, 'PPPK')" class="action-btn bg-red-100 text-red-600 px-3 py-1 rounded text-xs hover:bg-red-200">Hapus</button>
+        </div></td>
+      </tr>
+      <tr class="table-row">
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">3</td>
+       <td class="px-6 py-4 whitespace-nowrap">
+        <div class="text-sm font-medium text-gray-900">
+         Kedinasan
+        </div></td>
+       <td class="px-6 py-4">
+        <div class="text-sm text-gray-900">
+         Soal untuk persiapan masuk sekolah kedinasan seperti STAN, STIS, IPDN
+        </div></td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+        <div class="flex space-x-2"><button onclick="viewData(3, 'Kedinasan', 'Soal untuk persiapan masuk sekolah kedinasan seperti STAN, STIS, IPDN')" class="action-btn bg-green-100 text-green-600 px-3 py-1 rounded text-xs hover:bg-green-200">View</button> <button onclick="editData(3, 'Kedinasan', 'Soal untuk persiapan masuk sekolah kedinasan seperti STAN, STIS, IPDN')" class="action-btn bg-blue-100 text-blue-600 px-3 py-1 rounded text-xs hover:bg-blue-200">Edit</button> <button onclick="deleteData(3, 'Kedinasan')" class="action-btn bg-red-100 text-red-600 px-3 py-1 rounded text-xs hover:bg-red-200">Hapus</button>
+        </div></td>
+      </tr>
+      <tr class="table-row">
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">4</td>
+       <td class="px-6 py-4 whitespace-nowrap">
+        <div class="text-sm font-medium text-gray-900">
+         TNI/Polri
+        </div></td>
+       <td class="px-6 py-4">
+        <div class="text-sm text-gray-900">
+         Soal untuk persiapan masuk TNI dan Polri berbagai tingkatan
+        </div></td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+        <div class="flex space-x-2"><button onclick="viewData(4, 'TNI/Polri', 'Soal untuk persiapan masuk TNI dan Polri berbagai tingkatan')" class="action-btn bg-green-100 text-green-600 px-3 py-1 rounded text-xs hover:bg-green-200">View</button> <button onclick="editData(4, 'TNI/Polri', 'Soal untuk persiapan masuk TNI dan Polri berbagai tingkatan')" class="action-btn bg-blue-100 text-blue-600 px-3 py-1 rounded text-xs hover:bg-blue-200">Edit</button> <button onclick="deleteData(4, 'TNI/Polri')" class="action-btn bg-red-100 text-red-600 px-3 py-1 rounded text-xs hover:bg-red-200">Hapus</button>
+        </div></td>
+      </tr>
+      <tr class="table-row">
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">5</td>
+       <td class="px-6 py-4 whitespace-nowrap">
+        <div class="text-sm font-medium text-gray-900">
+         BUMN
+        </div></td>
+       <td class="px-6 py-4">
+        <div class="text-sm text-gray-900">
+         Soal untuk seleksi masuk BUMN dan BUMD berbagai bidang
+        </div></td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+        <div class="flex space-x-2"><button onclick="viewData(5, 'BUMN', 'Soal untuk seleksi masuk BUMN dan BUMD berbagai bidang')" class="action-btn bg-green-100 text-green-600 px-3 py-1 rounded text-xs hover:bg-green-200">View</button> <button onclick="editData(5, 'BUMN', 'Soal untuk seleksi masuk BUMN dan BUMD berbagai bidang')" class="action-btn bg-blue-100 text-blue-600 px-3 py-1 rounded text-xs hover:bg-blue-200">Edit</button> <button onclick="deleteData(5, 'BUMN')" class="action-btn bg-red-100 text-red-600 px-3 py-1 rounded text-xs hover:bg-red-200">Hapus</button>
+        </div></td>
+      </tr>
+     </tbody>
+    </table>
+   </div>
+  </div><!-- Modal Add/Edit -->
+  <div id="form-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden flex items-center justify-center z-50">
+   <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+    <div class="flex items-center justify-between mb-4">
+     <h3 id="modal-title" class="text-xl font-bold text-gray-800">Tambah Kategori Soal</h3><button onclick="closeModal()" class="text-gray-400 hover:text-gray-600"> <span class="text-2xl">×</span> </button>
+    </div>
+    <form id="category-form" onsubmit="submitForm(event)"><input type="hidden" id="category-id" value="">
+     <div class="mb-4"><label for="category-name" class="block text-sm font-medium text-gray-700 mb-2">Kategori Soal</label> <input type="text" id="category-name" name="category-name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Masukkan nama kategori soal">
+     </div>
+     <div class="mb-6"><label for="category-description" class="block text-sm font-medium text-gray-700 mb-2">Deskripsi Kategori</label> <textarea id="category-description" name="category-description" rows="4" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Masukkan deskripsi kategori soal"></textarea>
+     </div>
+     <div class="flex space-x-3"><button type="button" onclick="closeModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors"> Batal </button> <button type="submit" id="submit-btn" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors"> Simpan </button>
+     </div>
+    </form>
+   </div>
+  </div><!-- Modal View -->
+  <div id="view-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden flex items-center justify-center z-50">
+   <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+    <div class="flex items-center justify-between mb-4">
+     <h3 class="text-xl font-bold text-gray-800">Detail Kategori Soal</h3><button onclick="closeViewModal()" class="text-gray-400 hover:text-gray-600"> <span class="text-2xl">×</span> </button>
+    </div>
+    <div class="space-y-4">
+     <div><label class="block text-sm font-medium text-gray-700 mb-1">Kategori Soal</label>
+      <div id="view-category-name" class="text-gray-900 font-semibold"></div>
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi Kategori</label>
+      <div id="view-category-description" class="text-gray-900"></div>
+     </div>
+    </div>
+    <div class="mt-6"><button onclick="closeViewModal()" class="w-full bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors"> Tutup </button>
+    </div>
+   </div>
+  </div><!-- Modal Delete Confirmation -->
+  <div id="delete-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden flex items-center justify-center z-50">
+   <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+    <div class="text-center">
+     <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4"><span class="text-red-600 text-2xl">⚠️</span>
+     </div>
+     <h3 class="text-xl font-bold text-gray-800 mb-2">Konfirmasi Hapus</h3>
+     <p class="text-gray-600 mb-6">Apakah Anda yakin ingin menghapus kategori "<span id="delete-category-name" class="font-semibold"></span>"?</p>
+     <div class="flex space-x-3"><button onclick="closeDeleteModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors"> Batal </button> <button onclick="confirmDelete()" id="confirm-delete-btn" class="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors"> Hapus </button>
+     </div>
+    </div>
+   </div>
+  </div><!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300"><span id="toast-message"></span>
+  </div>
+  <script>
+        let currentEditId = null;
+        let currentDeleteId = null;
+        let categories = [
+            { id: 1, name: 'CPNS', description: 'Soal untuk persiapan seleksi Calon Pegawai Negeri Sipil' },
+            { id: 2, name: 'PPPK', description: 'Soal untuk persiapan seleksi Pegawai Pemerintah dengan Perjanjian Kerja' },
+            { id: 3, name: 'Kedinasan', description: 'Soal untuk persiapan masuk sekolah kedinasan seperti STAN, STIS, IPDN' },
+            { id: 4, name: 'TNI/Polri', description: 'Soal untuk persiapan masuk TNI dan Polri berbagai tingkatan' },
+            { id: 5, name: 'BUMN', description: 'Soal untuk seleksi masuk BUMN dan BUMD berbagai bidang' }
+        ];
+
+        // Open modal for add/edit
+        function openModal(mode, id = null, name = '', description = '') {
+            const modal = document.getElementById('form-modal');
+            const title = document.getElementById('modal-title');
+            const submitBtn = document.getElementById('submit-btn');
+            
+            if (mode === 'add') {
+                title.textContent = 'Tambah Kategori Soal';
+                submitBtn.textContent = 'Simpan';
+                document.getElementById('category-id').value = '';
+                document.getElementById('category-name').value = '';
+                document.getElementById('category-description').value = '';
+                currentEditId = null;
+            } else if (mode === 'edit') {
+                title.textContent = 'Edit Kategori Soal';
+                submitBtn.textContent = 'Update';
+                document.getElementById('category-id').value = id;
+                document.getElementById('category-name').value = name;
+                document.getElementById('category-description').value = description;
+                currentEditId = id;
+            }
+            
+            modal.classList.remove('hidden');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('form-modal').classList.add('hidden');
+        }
+
+        // Edit data
+        function editData(id, name, description) {
+            openModal('edit', id, name, description);
+        }
+
+        // View data
+        function viewData(id, name, description) {
+            document.getElementById('view-category-name').textContent = name;
+            document.getElementById('view-category-description').textContent = description;
+            document.getElementById('view-modal').classList.remove('hidden');
+        }
+
+        // Close view modal
+        function closeViewModal() {
+            document.getElementById('view-modal').classList.add('hidden');
+        }
+
+        // Delete data
+        function deleteData(id, name) {
+            currentDeleteId = id;
+            document.getElementById('delete-category-name').textContent = name;
+            document.getElementById('delete-modal').classList.remove('hidden');
+        }
+
+        // Close delete modal
+        function closeDeleteModal() {
+            document.getElementById('delete-modal').classList.add('hidden');
+            currentDeleteId = null;
+        }
+
+        // Confirm delete
+        function confirmDelete() {
+            if (currentDeleteId) {
+                // Remove from categories array
+                categories = categories.filter(cat => cat.id !== currentDeleteId);
+                
+                // Refresh table
+                refreshTable();
+                
+                // Close modal
+                closeDeleteModal();
+                
+                // Show success message
+                showToast('Kategori berhasil dihapus!', 'success');
+            }
+        }
+
+        // Submit form
+        function submitForm(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('category-name').value;
+            const description = document.getElementById('category-description').value;
+            
+            if (currentEditId) {
+                // Update existing category
+                const categoryIndex = categories.findIndex(cat => cat.id === currentEditId);
+                if (categoryIndex !== -1) {
+                    categories[categoryIndex].name = name;
+                    categories[categoryIndex].description = description;
+                }
+                showToast('Kategori berhasil diupdate!', 'success');
+            } else {
+                // Add new category
+                const newId = Math.max(...categories.map(cat => cat.id)) + 1;
+                categories.push({
+                    id: newId,
+                    name: name,
+                    description: description
+                });
+                showToast('Kategori berhasil ditambahkan!', 'success');
+            }
+            
+            // Refresh table
+            refreshTable();
+            
+            // Close modal
+            closeModal();
+        }
+
+        // Refresh table
+        function refreshTable() {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+            
+            categories.forEach((category, index) => {
+                const row = document.createElement('tr');
+                row.className = 'table-row';
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${index + 1}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${category.name}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm text-gray-900">${category.description}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <div class="flex space-x-2">
+                            <button onclick="viewData(${category.id}, '${category.name}', '${category.description}')" class="action-btn bg-green-100 text-green-600 px-3 py-1 rounded text-xs hover:bg-green-200">View</button>
+                            <button onclick="editData(${category.id}, '${category.name}', '${category.description}')" class="action-btn bg-blue-100 text-blue-600 px-3 py-1 rounded text-xs hover:bg-blue-200">Edit</button>
+                            <button onclick="deleteData(${category.id}, '${category.name}')" class="action-btn bg-red-100 text-red-600 px-3 py-1 rounded text-xs hover:bg-red-200">Hapus</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            // Set message
+            toastMessage.textContent = message;
+            
+            // Set color based on type
+            toast.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300 ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'
+            } text-white`;
+            
+            // Show toast
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full');
+            }, 100);
+            
+            // Hide toast after 3 seconds
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+            }, 3000);
+        }
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(event) {
+            const formModal = document.getElementById('form-modal');
+            const viewModal = document.getElementById('view-modal');
+            const deleteModal = document.getElementById('delete-modal');
+            
+            if (event.target === formModal) {
+                closeModal();
+            }
+            if (event.target === viewModal) {
+                closeViewModal();
+            }
+            if (event.target === deleteModal) {
+                closeDeleteModal();
+            }
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99587c67f29e8746',t:'MTc2MTYzNDA5MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

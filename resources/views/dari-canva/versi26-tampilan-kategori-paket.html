@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Paket - Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        .table-row {
+            transition: all 0.2s ease;
+        }
+        .table-row:hover {
+            background-color: #f8fafc;
+        }
+        .action-btn {
+            transition: all 0.2s ease;
+        }
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+        .modal {
+            backdrop-filter: blur(4px);
+        }
+        .package-description {
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .nav-tab {
+            transition: all 0.2s ease;
+        }
+        .nav-tab.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .nav-tab:not(.active) {
+            background-color: #f3f4f6;
+            color: #6b7280;
+        }
+        .nav-tab:not(.active):hover {
+            background-color: #e5e7eb;
+            color: #374151;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="bg-gray-50 p-6"><!-- Main Content -->
+  <div class="max-w-7xl mx-auto"><!-- Header Section -->
+   <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-800 mb-2">Manajemen Paket</h1>
+    <p class="text-gray-600">Kelola semua paket soal dan kategori paket</p>
+   </div><!-- Statistics Cards -->
+   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6"><!-- Total Paket -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+     <div class="flex items-center">
+      <div class="flex-shrink-0">
+       <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center"><span class="text-2xl">📦</span>
+       </div>
+      </div>
+      <div class="ml-4">
+       <p class="text-sm font-medium text-gray-600">Total Paket</p>
+       <p id="total-packages" class="text-2xl font-bold text-gray-900">0</p>
+      </div>
+     </div>
+    </div><!-- Paket Aktif -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+     <div class="flex items-center">
+      <div class="flex-shrink-0">
+       <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center"><span class="text-2xl">✅</span>
+       </div>
+      </div>
+      <div class="ml-4">
+       <p class="text-sm font-medium text-gray-600">Paket Aktif</p>
+       <p id="active-packages" class="text-2xl font-bold text-green-600">0</p>
+      </div>
+     </div>
+    </div><!-- Draft -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+     <div class="flex items-center">
+      <div class="flex-shrink-0">
+       <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center"><span class="text-2xl">⏳</span>
+       </div>
+      </div>
+      <div class="ml-4">
+       <p class="text-sm font-medium text-gray-600">Draft</p>
+       <p id="draft-packages" class="text-2xl font-bold text-yellow-600">0</p>
+      </div>
+     </div>
+    </div><!-- Kategori -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+     <div class="flex items-center">
+      <div class="flex-shrink-0">
+       <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center"><span class="text-2xl">🎯</span>
+       </div>
+      </div>
+      <div class="ml-4">
+       <p class="text-sm font-medium text-gray-600">Kategori</p>
+       <p id="total-categories" class="text-2xl font-bold text-purple-600">0</p>
+      </div>
+     </div>
+    </div>
+   </div><!-- Navigation Tabs -->
+   <div class="mb-6">
+    <div class="flex space-x-1 bg-gray-100 p-1 rounded-lg w-fit"><button onclick="switchTab('kategori')" id="tab-kategori" class="nav-tab active px-4 py-2 rounded-md font-medium text-sm"> 📂 Kategori Paket </button> <button onclick="switchTab('semua')" id="tab-semua" class="nav-tab px-4 py-2 rounded-md font-medium text-sm"> 📋 Semua Paket </button>
+    </div>
+   </div><!-- Action Button -->
+   <div class="flex justify-end mb-6"><button onclick="openModal('add')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"> <span>➕</span> <span id="add-button-text">Tambah Paket</span> </button>
+   </div><!-- Filter Section (Only for Semua Paket) -->
+   <div id="filter-section" class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6 hidden">
+    <div class="flex flex-wrap gap-4">
+     <div class="flex-1 min-w-48"><label for="filter-category" class="block text-sm font-medium text-gray-700 mb-2">Filter Kategori</label> <select id="filter-category" onchange="filterPackages()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"> <option value="">Semua Kategori</option> <option value="CPNS">CPNS</option> <option value="PPPK">PPPK</option> <option value="Kedinasan">Kedinasan</option> <option value="TNI/Polri">TNI/Polri</option> <option value="BUMN">BUMN</option> </select>
+     </div>
+     <div class="flex-1 min-w-48"><label for="filter-status" class="block text-sm font-medium text-gray-700 mb-2">Filter Status</label> <select id="filter-status" onchange="filterPackages()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"> <option value="">Semua Status</option> <option value="Aktif">Aktif</option> <option value="Draft">Draft</option> <option value="Nonaktif">Nonaktif</option> </select>
+     </div>
+     <div class="flex-1 min-w-48"><label for="search-package" class="block text-sm font-medium text-gray-700 mb-2">Cari Paket</label> <input type="text" id="search-package" onkeyup="filterPackages()" placeholder="Cari nama paket..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+     </div>
+     <div class="flex items-end"><button onclick="resetFilters()" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors"> Reset Filter </button>
+     </div>
+    </div>
+   </div><!-- Table -->
+   <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <table class="w-full">
+     <thead class="bg-gray-50" id="table-header"><!-- Header will be populated by JavaScript based on active tab -->
+     </thead>
+     <tbody class="bg-white divide-y divide-gray-200" id="table-body"><!-- Data will be populated by JavaScript -->
+     </tbody>
+    </table>
+   </div>
+  </div><!-- Modal Add/Edit -->
+  <div id="form-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden flex items-center justify-center z-50">
+   <div class="bg-white rounded-xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-4">
+     <h3 id="modal-title" class="text-xl font-bold text-gray-800">Tambah Paket Baru</h3><button onclick="closeModal()" class="text-gray-400 hover:text-gray-600"> <span class="text-2xl">×</span> </button>
+    </div>
+    <form id="package-form" onsubmit="submitForm(event)"><input type="hidden" id="package-id" value=""> <!-- Basic Information -->
+     <div class="mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+      <h4 class="text-lg font-semibold text-blue-800 mb-3">📋 Informasi Dasar</h4>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+       <div><label for="package-title" class="block text-sm font-medium text-gray-700 mb-2">Judul Paket *</label> <input type="text" id="package-title" name="package-title" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Contoh: Paket CPNS 2024">
+       </div>
+       <div><label for="package-category" class="block text-sm font-medium text-gray-700 mb-2">Kategori Paket *</label> <select id="package-category" name="package-category" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"> <option value="">Pilih Kategori</option> <option value="CPNS">CPNS</option> <option value="PPPK">PPPK</option> <option value="Kedinasan">Kedinasan</option> <option value="TNI/Polri">TNI/Polri</option> <option value="BUMN">BUMN</option> </select>
+       </div>
+      </div>
+      <div class="mb-4"><label for="package-short-description" class="block text-sm font-medium text-gray-700 mb-2">Deskripsi Singkat *</label> <textarea id="package-short-description" name="package-short-description" rows="2" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Deskripsi singkat paket (maksimal 150 karakter)"></textarea>
+      </div>
+      <div class="mb-4"><label for="package-long-description" class="block text-sm font-medium text-gray-700 mb-2">Deskripsi Panjang</label> <textarea id="package-long-description" name="package-long-description" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Deskripsi detail paket soal ini..."></textarea>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <div><label for="package-status" class="block text-sm font-medium text-gray-700 mb-2">Status *</label> <select id="package-status" name="package-status" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"> <option value="Draft">Draft</option> <option value="Aktif">Aktif</option> <option value="Nonaktif">Nonaktif</option> </select>
+       </div>
+       <div><label for="package-validity" class="block text-sm font-medium text-gray-700 mb-2">Masa Berlaku (Hari)</label> <input type="number" id="package-validity" name="package-validity" min="1" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="30">
+       </div>
+      </div>
+     </div><!-- Pricing Information -->
+     <div class="mb-6 p-4 bg-green-50 rounded-lg border border-green-200">
+      <h4 class="text-lg font-semibold text-green-800 mb-3">💰 Informasi Harga</h4>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <div><label for="original-price" class="block text-sm font-medium text-gray-700 mb-2">Harga Asli (Rp) *</label> <input type="number" id="original-price" name="original-price" min="0" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="150000">
+       </div>
+       <div><label for="selling-price" class="block text-sm font-medium text-gray-700 mb-2">Harga Jual (Rp) *</label> <input type="number" id="selling-price" name="selling-price" min="0" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="120000">
+       </div>
+      </div>
+     </div><!-- Package Image -->
+     <div class="mb-6 p-4 bg-purple-50 rounded-lg border border-purple-200">
+      <h4 class="text-lg font-semibold text-purple-800 mb-3">🖼️ Gambar Paket</h4>
+      <div><label for="package-image" class="block text-sm font-medium text-gray-700 mb-2">Upload Gambar</label> <input type="file" id="package-image" name="package-image" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+       <p class="text-xs text-gray-500 mt-1">Format: JPG, PNG, GIF. Maksimal 2MB</p>
+      </div>
+     </div>
+     <div class="flex space-x-3"><button type="button" onclick="closeModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors"> Batal </button> <button type="submit" id="submit-btn" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors"> Simpan </button>
+     </div>
+    </form>
+   </div>
+  </div><!-- Modal View -->
+  <div id="view-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden flex items-center justify-center z-50">
+   <div class="bg-white rounded-xl p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-4">
+     <h3 class="text-xl font-bold text-gray-800">Detail Paket</h3><button onclick="closeViewModal()" class="text-gray-400 hover:text-gray-600"> <span class="text-2xl">×</span> </button>
+    </div>
+    <div class="space-y-6"><!-- Basic Information -->
+     <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
+      <h4 class="text-lg font-semibold text-blue-800 mb-3">📋 Informasi Dasar</h4>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Nama Paket</label>
+        <div id="view-package-name" class="text-gray-900 bg-white p-3 rounded-lg border font-medium"></div>
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
+        <div id="view-package-category" class="text-gray-900 bg-white p-3 rounded-lg border"></div>
+       </div>
+      </div>
+      <div class="mb-4"><label class="block text-sm font-medium text-gray-700 mb-1">Deskripsi Paket</label>
+       <div id="view-package-description" class="text-gray-900 bg-white p-3 rounded-lg border"></div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+        <div id="view-package-status" class="inline-flex px-3 py-1 rounded-full text-sm font-medium"></div>
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Harga</label>
+        <div id="view-package-price" class="text-gray-900 bg-white p-3 rounded-lg border"></div>
+       </div>
+      </div>
+     </div><!-- Package Details -->
+     <div class="p-4 bg-green-50 rounded-lg border border-green-200">
+      <h4 class="text-lg font-semibold text-green-800 mb-3">📊 Detail Paket</h4>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Total Soal</label>
+        <div id="view-total-questions" class="text-gray-900 bg-white p-3 rounded-lg border text-center font-semibold"></div>
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Durasi</label>
+        <div id="view-duration" class="text-gray-900 bg-white p-3 rounded-lg border text-center font-semibold"></div>
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Nilai Lulus</label>
+        <div id="view-passing-score" class="text-gray-900 bg-white p-3 rounded-lg border text-center font-semibold"></div>
+       </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Tingkat Kesulitan</label>
+        <div id="view-difficulty-level" class="text-gray-900 bg-white p-3 rounded-lg border"></div>
+       </div>
+       <div><label class="block text-sm font-medium text-gray-700 mb-1">Maksimal Percobaan</label>
+        <div id="view-max-attempts" class="text-gray-900 bg-white p-3 rounded-lg border text-center"></div>
+       </div>
+      </div>
+     </div><!-- Additional Settings -->
+     <div class="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+      <h4 class="text-lg font-semibold text-yellow-800 mb-3">⚙️ Pengaturan Tambahan</h4>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <div class="space-y-2">
+        <div class="flex items-center"><span id="view-shuffle-questions" class="w-4 h-4 mr-2"></span> <span class="text-sm text-gray-900">Acak urutan soal</span>
+        </div>
+        <div class="flex items-center"><span id="view-show-result" class="w-4 h-4 mr-2"></span> <span class="text-sm text-gray-900">Tampilkan hasil setelah selesai</span>
+        </div>
+       </div>
+       <div class="space-y-2">
+        <div class="flex items-center"><span id="view-allow-review" class="w-4 h-4 mr-2"></span> <span class="text-sm text-gray-900">Izinkan review jawaban</span>
+        </div>
+        <div class="flex items-center"><span id="view-time-limit" class="w-4 h-4 mr-2"></span> <span class="text-sm text-gray-900">Aktifkan batas waktu</span>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+    <div class="mt-6"><button onclick="closeViewModal()" class="w-full bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors"> Tutup </button>
+    </div>
+   </div>
+  </div><!-- Modal Delete Confirmation -->
+  <div id="delete-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden flex items-center justify-center z-50">
+   <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+    <div class="text-center">
+     <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4"><span class="text-red-600 text-2xl">⚠️</span>
+     </div>
+     <h3 class="text-xl font-bold text-gray-800 mb-2">Konfirmasi Hapus</h3>
+     <p class="text-gray-600 mb-6">Apakah Anda yakin ingin menghapus paket ini?</p>
+     <div class="flex space-x-3"><button onclick="closeDeleteModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors"> Batal </button> <button onclick="confirmDelete()" id="confirm-delete-btn" class="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors"> Hapus </button>
+     </div>
+    </div>
+   </div>
+  </div><!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300"><span id="toast-message"></span>
+  </div>
+  <script>
+        let currentEditId = null;
+        let currentDeleteId = null;
+        let currentTab = 'kategori';
+        let packages = [
+            {
+                id: 1,
+                title: "Paket CPNS 2024 - Lengkap",
+                shortDescription: "Paket soal CPNS 2024 yang mencakup semua materi ujian dengan tingkat kesulitan yang bervariasi.",
+                longDescription: "Paket soal CPNS 2024 yang mencakup semua materi ujian dengan tingkat kesulitan yang bervariasi. Cocok untuk persiapan ujian CPNS tahun 2024. Dilengkapi dengan pembahasan detail dan tips mengerjakan soal.",
+                category: "CPNS",
+                status: "Aktif",
+                originalPrice: 200000,
+                sellingPrice: 150000,
+                validity: 30,
+                image: "cpns-2024.jpg",
+                createdAt: "2024-01-15"
+            },
+            {
+                id: 2,
+                title: "Paket PPPK Guru 2024",
+                shortDescription: "Paket khusus untuk persiapan ujian PPPK Guru dengan fokus pada kompetensi pedagogik dan profesional.",
+                longDescription: "Paket khusus untuk persiapan ujian PPPK Guru dengan fokus pada kompetensi pedagogik dan profesional. Materi disusun berdasarkan kisi-kisi terbaru dan dilengkapi dengan simulasi ujian.",
+                category: "PPPK",
+                status: "Aktif",
+                originalPrice: 150000,
+                sellingPrice: 120000,
+                validity: 45,
+                image: "pppk-guru.jpg",
+                createdAt: "2024-01-10"
+            },
+            {
+                id: 3,
+                title: "Paket TNI/Polri - Akademi",
+                shortDescription: "Paket soal untuk persiapan masuk akademi TNI/Polri dengan materi yang komprehensif dan up-to-date.",
+                longDescription: "Paket soal untuk persiapan masuk akademi TNI/Polri dengan materi yang komprehensif dan up-to-date. Mencakup tes akademik, psikologi, dan jasmani dengan standar akademi militer.",
+                category: "TNI/Polri",
+                status: "Draft",
+                originalPrice: 250000,
+                sellingPrice: 200000,
+                validity: 60,
+                image: "tni-polri.jpg",
+                createdAt: "2024-01-05"
+            },
+            {
+                id: 4,
+                title: "Paket Kedinasan 2024",
+                shortDescription: "Paket lengkap untuk berbagai sekolah kedinasan dengan materi terkini.",
+                longDescription: "Paket lengkap untuk berbagai sekolah kedinasan dengan materi terkini. Cocok untuk STAN, STIS, STIN, dan sekolah kedinasan lainnya.",
+                category: "Kedinasan",
+                status: "Aktif",
+                originalPrice: 180000,
+                sellingPrice: 140000,
+                validity: 90,
+                image: "kedinasan.jpg",
+                createdAt: "2024-01-08"
+            },
+            {
+                id: 5,
+                title: "Paket BUMN Terlengkap",
+                shortDescription: "Paket soal untuk seleksi BUMN dengan berbagai posisi dan tingkatan.",
+                longDescription: "Paket soal untuk seleksi BUMN dengan berbagai posisi dan tingkatan. Mencakup tes potensi akademik, bahasa Inggris, dan pengetahuan umum.",
+                category: "BUMN",
+                status: "Nonaktif",
+                originalPrice: 160000,
+                sellingPrice: 130000,
+                validity: 30,
+                image: "bumn.jpg",
+                createdAt: "2024-01-12"
+            }
+        ];
+
+        let filteredPackages = [...packages];
+
+        // Switch tab function
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Update tab appearance
+            document.getElementById('tab-kategori').classList.remove('active');
+            document.getElementById('tab-semua').classList.remove('active');
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            
+            // Update button text
+            const addButtonText = document.getElementById('add-button-text');
+            addButtonText.textContent = tab === 'kategori' ? 'Tambah Paket' : 'Tambah Paket';
+            
+            // Show/hide filter section
+            const filterSection = document.getElementById('filter-section');
+            if (tab === 'semua') {
+                filterSection.classList.remove('hidden');
+            } else {
+                filterSection.classList.add('hidden');
+            }
+            
+            // Reset filters and refresh table
+            resetFilters();
+            refreshTable();
+        }
+
+        // Get status badge color
+        function getStatusBadgeColor(status) {
+            const colors = {
+                'Aktif': 'bg-green-100 text-green-800',
+                'Draft': 'bg-yellow-100 text-yellow-800',
+                'Nonaktif': 'bg-red-100 text-red-800'
+            };
+            return colors[status] || 'bg-gray-100 text-gray-800';
+        }
+
+        // Get category badge color
+        function getCategoryBadgeColor(category) {
+            const colors = {
+                'CPNS': 'bg-blue-100 text-blue-800',
+                'PPPK': 'bg-green-100 text-green-800',
+                'Kedinasan': 'bg-purple-100 text-purple-800',
+                'TNI/Polri': 'bg-red-100 text-red-800',
+                'BUMN': 'bg-yellow-100 text-yellow-800'
+            };
+            return colors[category] || 'bg-gray-100 text-gray-800';
+        }
+
+
+
+        // Filter packages
+        function filterPackages() {
+            if (currentTab === 'kategori') {
+                filteredPackages = [...packages];
+            } else {
+                const categoryFilter = document.getElementById('filter-category').value;
+                const statusFilter = document.getElementById('filter-status').value;
+                const searchFilter = document.getElementById('search-package').value.toLowerCase();
+                
+                filteredPackages = packages.filter(pkg => {
+                    const categoryMatch = !categoryFilter || pkg.category === categoryFilter;
+                    const statusMatch = !statusFilter || pkg.status === statusFilter;
+                    const searchMatch = !searchFilter || 
+                        pkg.title.toLowerCase().includes(searchFilter) || 
+                        pkg.shortDescription.toLowerCase().includes(searchFilter);
+                    return categoryMatch && statusMatch && searchMatch;
+                });
+            }
+            
+            refreshTable();
+        }
+
+        // Reset filters
+        function resetFilters() {
+            if (currentTab === 'semua') {
+                document.getElementById('filter-category').value = '';
+                document.getElementById('filter-status').value = '';
+                document.getElementById('search-package').value = '';
+            }
+            filteredPackages = [...packages];
+            refreshTable();
+        }
+
+        // Open modal for add/edit
+        function openModal(mode, id = null) {
+            const modal = document.getElementById('form-modal');
+            const title = document.getElementById('modal-title');
+            const submitBtn = document.getElementById('submit-btn');
+            
+            if (mode === 'add') {
+                title.textContent = 'Tambah Paket Baru';
+                submitBtn.textContent = 'Simpan';
+                document.getElementById('package-form').reset();
+                document.getElementById('package-id').value = '';
+                // Set default values
+                document.getElementById('package-status').value = 'Draft';
+                currentEditId = null;
+            } else if (mode === 'edit') {
+                const pkg = packages.find(p => p.id === id);
+                if (pkg) {
+                    title.textContent = 'Edit Paket';
+                    submitBtn.textContent = 'Update';
+                    document.getElementById('package-id').value = pkg.id;
+                    document.getElementById('package-title').value = pkg.title;
+                    document.getElementById('package-short-description').value = pkg.shortDescription;
+                    document.getElementById('package-long-description').value = pkg.longDescription || '';
+                    document.getElementById('package-category').value = pkg.category;
+                    document.getElementById('package-status').value = pkg.status;
+                    document.getElementById('package-validity').value = pkg.validity || '';
+                    document.getElementById('original-price').value = pkg.originalPrice || '';
+                    document.getElementById('selling-price').value = pkg.sellingPrice || '';
+                    currentEditId = id;
+                }
+            }
+            
+            modal.classList.remove('hidden');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('form-modal').classList.add('hidden');
+        }
+
+        // Edit data
+        function editData(id) {
+            openModal('edit', id);
+        }
+
+        // View data
+        function viewData(id) {
+            const pkg = packages.find(p => p.id === id);
+            if (pkg) {
+                // Basic Information
+                document.getElementById('view-package-name').textContent = pkg.title;
+                document.getElementById('view-package-category').textContent = pkg.category;
+                document.getElementById('view-package-description').textContent = pkg.longDescription || pkg.shortDescription;
+                
+                const statusElement = document.getElementById('view-package-status');
+                statusElement.textContent = pkg.status;
+                statusElement.className = `inline-flex px-3 py-1 rounded-full text-sm font-medium ${getStatusBadgeColor(pkg.status)}`;
+                
+                document.getElementById('view-package-price').innerHTML = `
+                    <div class="space-y-1">
+                        <div class="text-sm text-gray-500 line-through">Rp ${pkg.originalPrice.toLocaleString('id-ID')}</div>
+                        <div class="text-lg font-semibold text-green-600">Rp ${pkg.sellingPrice.toLocaleString('id-ID')}</div>
+                    </div>
+                `;
+                
+                // Package Details
+                document.getElementById('view-total-questions').textContent = '-';
+                document.getElementById('view-duration').textContent = '-';
+                document.getElementById('view-passing-score').textContent = '-';
+                document.getElementById('view-difficulty-level').textContent = '-';
+                document.getElementById('view-max-attempts').textContent = `${pkg.validity} hari`;
+                
+                // Additional Settings
+                document.getElementById('view-shuffle-questions').textContent = pkg.image ? '✅' : '❌';
+                document.getElementById('view-show-result').textContent = pkg.createdAt || '-';
+                document.getElementById('view-allow-review').textContent = '-';
+                document.getElementById('view-time-limit').textContent = '-';
+                
+                document.getElementById('view-modal').classList.remove('hidden');
+            }
+        }
+
+        // Close view modal
+        function closeViewModal() {
+            document.getElementById('view-modal').classList.add('hidden');
+        }
+
+        // Delete data
+        function deleteData(id) {
+            currentDeleteId = id;
+            document.getElementById('delete-modal').classList.remove('hidden');
+        }
+
+        // Close delete modal
+        function closeDeleteModal() {
+            document.getElementById('delete-modal').classList.add('hidden');
+            currentDeleteId = null;
+        }
+
+        // Confirm delete
+        function confirmDelete() {
+            if (currentDeleteId) {
+                packages = packages.filter(pkg => pkg.id !== currentDeleteId);
+                filteredPackages = filteredPackages.filter(pkg => pkg.id !== currentDeleteId);
+                refreshTable();
+                updateStats();
+                closeDeleteModal();
+                showToast('Paket berhasil dihapus!', 'success');
+            }
+        }
+
+        // Submit form
+        function submitForm(event) {
+            event.preventDefault();
+            
+            const title = document.getElementById('package-title').value;
+            const shortDescription = document.getElementById('package-short-description').value;
+            const longDescription = document.getElementById('package-long-description').value;
+            const category = document.getElementById('package-category').value;
+            const status = document.getElementById('package-status').value;
+            const validity = parseInt(document.getElementById('package-validity').value) || 30;
+            const originalPrice = parseInt(document.getElementById('original-price').value) || 0;
+            const sellingPrice = parseInt(document.getElementById('selling-price').value) || 0;
+            const imageFile = document.getElementById('package-image').files[0];
+            const image = imageFile ? imageFile.name : '';
+            
+            if (currentEditId) {
+                // Update existing package
+                const packageIndex = packages.findIndex(p => p.id === currentEditId);
+                if (packageIndex !== -1) {
+                    packages[packageIndex] = {
+                        ...packages[packageIndex],
+                        title,
+                        shortDescription,
+                        longDescription,
+                        category,
+                        status,
+                        validity,
+                        originalPrice,
+                        sellingPrice,
+                        image: image || packages[packageIndex].image
+                    };
+                }
+                showToast('Paket berhasil diupdate!', 'success');
+            } else {
+                // Add new package
+                const newId = Math.max(...packages.map(p => p.id)) + 1;
+                packages.push({
+                    id: newId,
+                    title,
+                    shortDescription,
+                    longDescription,
+                    category,
+                    status,
+                    validity,
+                    originalPrice,
+                    sellingPrice,
+                    image,
+                    createdAt: new Date().toISOString().split('T')[0]
+                });
+                showToast('Paket berhasil ditambahkan!', 'success');
+            }
+            
+            // Refresh filtered packages and table
+            filterPackages();
+            updateStats();
+            closeModal();
+        }
+
+        // Update statistics
+        function updateStats() {
+            const totalPackages = packages.length;
+            const activePackages = packages.filter(pkg => pkg.status === 'Aktif').length;
+            const draftPackages = packages.filter(pkg => pkg.status === 'Draft').length;
+            const uniqueCategories = [...new Set(packages.map(pkg => pkg.category))].length;
+            
+            document.getElementById('total-packages').textContent = totalPackages;
+            document.getElementById('active-packages').textContent = activePackages;
+            document.getElementById('draft-packages').textContent = draftPackages;
+            document.getElementById('total-categories').textContent = uniqueCategories;
+        }
+
+        // Refresh table
+        function refreshTable() {
+            const thead = document.getElementById('table-header');
+            const tbody = document.getElementById('table-body');
+            
+            // Set table header based on current tab
+            if (currentTab === 'kategori') {
+                thead.innerHTML = `
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Paket</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Deskripsi Paket</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                    </tr>
+                `;
+            } else {
+                thead.innerHTML = `
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Judul Paket</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Deskripsi Singkat</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kategori</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Harga Asli</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Harga Jual</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Masa Berlaku</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                    </tr>
+                `;
+            }
+            
+            tbody.innerHTML = '';
+            
+            if (filteredPackages.length === 0) {
+                const colSpan = currentTab === 'kategori' ? 4 : 9;
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td colspan="${colSpan}" class="px-6 py-8 text-center text-gray-500">
+                        <div class="flex flex-col items-center">
+                            <svg class="w-12 h-12 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                            </svg>
+                            <p>Tidak ada paket yang ditemukan</p>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+                return;
+            }
+            
+            filteredPackages.forEach((pkg, index) => {
+                const row = document.createElement('tr');
+                row.className = 'table-row';
+                
+                if (currentTab === 'kategori') {
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${index + 1}</td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm font-medium text-gray-900">${pkg.title}</div>
+                            <div class="text-sm text-gray-500">${pkg.category}</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm text-gray-900 package-description" title="${pkg.shortDescription}">${pkg.shortDescription}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <div class="flex space-x-2">
+                                <button onclick="viewData(${pkg.id})" 
+                                        class="action-btn bg-green-100 text-green-600 p-2 rounded-lg hover:bg-green-200 transition-colors" 
+                                        title="Lihat Detail">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                </button>
+                                <button onclick="editData(${pkg.id})" 
+                                        class="action-btn bg-blue-100 text-blue-600 p-2 rounded-lg hover:bg-blue-200 transition-colors" 
+                                        title="Edit">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                </button>
+                                <button onclick="deleteData(${pkg.id})" 
+                                        class="action-btn bg-red-100 text-red-600 p-2 rounded-lg hover:bg-red-200 transition-colors" 
+                                        title="Hapus">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                } else {
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${index + 1}</td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm font-medium text-gray-900">${pkg.title}</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm text-gray-900 package-description" title="${pkg.shortDescription}">${pkg.shortDescription}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getCategoryBadgeColor(pkg.category)}">${pkg.category}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            <span class="line-through text-gray-500">Rp ${pkg.originalPrice.toLocaleString('id-ID')}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-green-600">
+                            Rp ${pkg.sellingPrice.toLocaleString('id-ID')}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            ${pkg.validity} hari
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusBadgeColor(pkg.status)}">${pkg.status}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <div class="flex space-x-2">
+                                <button onclick="viewData(${pkg.id})" 
+                                        class="action-btn bg-green-100 text-green-600 p-2 rounded-lg hover:bg-green-200 transition-colors" 
+                                        title="Lihat Detail">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                </button>
+                                <button onclick="editData(${pkg.id})" 
+                                        class="action-btn bg-blue-100 text-blue-600 p-2 rounded-lg hover:bg-blue-200 transition-colors" 
+                                        title="Edit">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                </button>
+                                <button onclick="deleteData(${pkg.id})" 
+                                        class="action-btn bg-red-100 text-red-600 p-2 rounded-lg hover:bg-red-200 transition-colors" 
+                                        title="Hapus">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                }
+                tbody.appendChild(row);
+            });
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            
+            toast.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300 ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'
+            } text-white`;
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full');
+            }, 100);
+            
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+            }, 3000);
+        }
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(event) {
+            const modals = ['form-modal', 'view-modal', 'delete-modal'];
+            modals.forEach(modalId => {
+                const modal = document.getElementById(modalId);
+                if (event.target === modal) {
+                    modal.classList.add('hidden');
+                }
+            });
+        });
+
+        // Initialize table on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStats();
+            refreshTable();
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99630f2b4627b5ce',t:'MTc2MTc0NDk1OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

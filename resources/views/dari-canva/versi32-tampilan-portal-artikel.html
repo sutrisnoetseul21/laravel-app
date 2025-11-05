@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Artikel</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        .article-card {
+            transition: all 0.3s ease;
+        }
+        .article-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .status-badge {
+            transition: all 0.2s ease;
+        }
+        .editor-toolbar {
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .editor-btn {
+            transition: all 0.2s ease;
+        }
+        .editor-btn:hover {
+            background-color: #f3f4f6;
+        }
+        .editor-btn.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .modal {
+            backdrop-filter: blur(4px);
+        }
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="bg-gray-50">
+  <div class="min-h-full p-6"><!-- Header Section -->
+   <div class="max-w-7xl mx-auto mb-8">
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+     <div class="flex items-center justify-between">
+      <div>
+       <h1 id="site-title" class="text-3xl font-bold text-gray-800 mb-2">📰 Portal Berita Online</h1>
+       <p class="text-gray-600">Kelola artikel, berita, dan konten website Anda</p>
+      </div>
+      <div class="flex items-center space-x-4">
+       <div class="text-right">
+        <p class="text-sm text-gray-500">Total Artikel</p>
+        <p id="total-articles" class="text-2xl font-bold text-blue-600">0</p>
+       </div>
+       <div class="text-right">
+        <p class="text-sm text-gray-500">Published</p>
+        <p id="published-articles" class="text-2xl font-bold text-green-600">0</p>
+       </div>
+       <div class="text-right">
+        <p class="text-sm text-gray-500">Draft</p>
+        <p id="draft-articles" class="text-2xl font-bold text-yellow-600">0</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Action Bar -->
+   <div class="max-w-7xl mx-auto mb-6">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+     <div class="flex flex-wrap gap-3"><button onclick="openArticleModal('add')" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2 shadow-sm"> <span>✏️</span> <span>Tulis Artikel Baru</span> </button> <button onclick="filterArticles('all')" id="filter-all" class="filter-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors"> Semua (0) </button> <button onclick="filterArticles('published')" id="filter-published" class="filter-btn bg-green-100 text-green-700 px-4 py-2 rounded-lg hover:bg-green-200 transition-colors"> Published (0) </button> <button onclick="filterArticles('draft')" id="filter-draft" class="filter-btn bg-yellow-100 text-yellow-700 px-4 py-2 rounded-lg hover:bg-yellow-200 transition-colors"> Draft (0) </button>
+     </div>
+     <div class="flex items-center space-x-3"><input type="text" id="search-input" placeholder="Cari artikel..." onkeyup="searchArticles()" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 w-64"> <select id="sort-select" onchange="sortArticles()" class="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"> <option value="newest">Terbaru</option> <option value="oldest">Terlama</option> <option value="title">Judul A-Z</option> <option value="status">Status</option> </select>
+     </div>
+    </div>
+   </div><!-- Articles Grid -->
+   <div class="max-w-7xl mx-auto">
+    <div id="articles-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><!-- Articles will be populated here -->
+    </div><!-- Empty State -->
+    <div id="empty-state" class="text-center py-12 hidden">
+     <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4"><span class="text-4xl">📝</span>
+     </div>
+     <h3 class="text-xl font-semibold text-gray-800 mb-2">Belum Ada Artikel</h3>
+     <p class="text-gray-600 mb-6">Mulai menulis artikel pertama Anda untuk berbagi informasi menarik</p><button onclick="openArticleModal('add')" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"> Tulis Artikel Pertama </button>
+    </div><!-- Loading State -->
+    <div id="loading-state" class="text-center py-12">
+     <div class="loading-spinner w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full mx-auto mb-4"></div>
+     <p class="text-gray-600">Memuat artikel...</p>
+    </div>
+   </div>
+  </div><!-- Article Modal -->
+  <div id="article-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden flex items-center justify-center z-50">
+   <div class="bg-white rounded-xl max-w-4xl w-full mx-4 max-h-[95vh] overflow-hidden flex flex-col"><!-- Modal Header -->
+    <div class="flex items-center justify-between p-6 border-b border-gray-200">
+     <h3 id="modal-title" class="text-xl font-bold text-gray-800">Tulis Artikel Baru</h3>
+     <div class="flex items-center space-x-3"><button id="save-draft-btn" onclick="saveArticle('draft')" class="bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600 transition-colors disabled:opacity-50"> 💾 Simpan Draft </button> <button id="publish-btn" onclick="saveArticle('published')" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"> 🚀 Publish </button> <button onclick="closeArticleModal()" class="text-gray-400 hover:text-gray-600"> <span class="text-2xl">×</span> </button>
+     </div>
+    </div><!-- Modal Content -->
+    <div class="flex-1 overflow-y-auto p-6">
+     <form id="article-form"><input type="hidden" id="article-id" value=""> <!-- Article Title -->
+      <div class="mb-6"><label for="article-title" class="block text-sm font-medium text-gray-700 mb-2"> Judul Artikel * </label> <input type="text" id="article-title" name="title" required placeholder="Masukkan judul artikel yang menarik..." class="w-full px-4 py-3 text-lg border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+      </div><!-- Article Image -->
+      <div class="mb-6"><label for="article-image" class="block text-sm font-medium text-gray-700 mb-2"> URL Gambar Utama </label> <input type="url" id="article-image" name="image" placeholder="https://example.com/image.jpg" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+       <p class="text-xs text-gray-500 mt-1">Masukkan URL gambar dari internet (opsional)</p>
+      </div><!-- Article Excerpt -->
+      <div class="mb-6"><label for="article-excerpt" class="block text-sm font-medium text-gray-700 mb-2"> Cuplikan Singkat * </label> <textarea id="article-excerpt" name="excerpt" required rows="3" placeholder="Tulis ringkasan singkat artikel (maksimal 200 karakter)..." maxlength="200" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"></textarea>
+       <div class="flex justify-between items-center mt-1">
+        <p class="text-xs text-gray-500">Ringkasan ini akan muncul di halaman utama</p><span id="excerpt-counter" class="text-xs text-gray-400">0/200</span>
+       </div>
+      </div><!-- Article Content -->
+      <div class="mb-6"><label for="article-content" class="block text-sm font-medium text-gray-700 mb-2"> Isi Artikel * </label> <!-- Simple Editor Toolbar -->
+       <div class="editor-toolbar bg-gray-50 p-3 rounded-t-lg flex flex-wrap gap-2"><button type="button" onclick="formatText('bold')" class="editor-btn px-3 py-1 rounded text-sm"> <strong>B</strong> </button> <button type="button" onclick="formatText('italic')" class="editor-btn px-3 py-1 rounded text-sm"> <em>I</em> </button> <button type="button" onclick="formatText('underline')" class="editor-btn px-3 py-1 rounded text-sm"> <u>U</u> </button>
+        <div class="border-l border-gray-300 mx-2"></div><button type="button" onclick="insertText('## ')" class="editor-btn px-3 py-1 rounded text-sm"> H2 </button> <button type="button" onclick="insertText('### ')" class="editor-btn px-3 py-1 rounded text-sm"> H3 </button>
+        <div class="border-l border-gray-300 mx-2"></div><button type="button" onclick="insertText('- ')" class="editor-btn px-3 py-1 rounded text-sm"> List </button> <button type="button" onclick="insertText('> ')" class="editor-btn px-3 py-1 rounded text-sm"> Quote </button>
+       </div><textarea id="article-content" name="content" required rows="15" placeholder="Tulis isi artikel lengkap di sini...
+
+Tips:
+- Gunakan ## untuk heading besar
+- Gunakan ### untuk sub-heading
+- Gunakan - untuk list
+- Gunakan > untuk quote" class="w-full px-4 py-3 border border-gray-300 rounded-b-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none font-mono text-sm"></textarea>
+       <p class="text-xs text-gray-500 mt-1">Gunakan Markdown untuk formatting (opsional)</p>
+      </div><!-- Author -->
+      <div class="mb-6"><label for="article-author" class="block text-sm font-medium text-gray-700 mb-2"> Penulis </label> <input type="text" id="article-author" name="author" placeholder="Nama penulis" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+      </div>
+     </form>
+    </div>
+   </div>
+  </div><!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden flex items-center justify-center z-50">
+   <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+    <div class="text-center">
+     <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4"><span class="text-red-600 text-2xl">🗑️</span>
+     </div>
+     <h3 class="text-xl font-bold text-gray-800 mb-2">Hapus Artikel</h3>
+     <p id="delete-message" class="text-gray-600 mb-6">Apakah Anda yakin ingin menghapus artikel ini? Tindakan ini tidak dapat dibatalkan.</p>
+     <div class="flex space-x-3"><button onclick="closeDeleteModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors"> Batal </button> <button onclick="confirmDelete()" id="confirm-delete-btn" class="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors"> Hapus </button>
+     </div>
+    </div>
+   </div>
+  </div><!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300"><span id="toast-message"></span>
+  </div>
+  <script>
+        let articles = [];
+        let filteredArticles = [];
+        let currentFilter = 'all';
+        let currentEditId = null;
+        let currentDeleteId = null;
+        let isLoading = false;
+
+        // Default config
+        const defaultConfig = {
+            site_title: "📰 Portal Berita Online",
+            default_author: "Admin"
+        };
+
+        // Data handler for SDK
+        const dataHandler = {
+            onDataChanged(data) {
+                articles = data || [];
+                filteredArticles = [...articles];
+                updateStats();
+                renderArticles();
+                updateFilterButtons();
+            }
+        };
+
+        // Element SDK functions
+        async function onConfigChange(config) {
+            const siteTitle = config.site_title || defaultConfig.site_title;
+            const defaultAuthor = config.default_author || defaultConfig.default_author;
+            
+            document.getElementById('site-title').textContent = siteTitle;
+            document.getElementById('article-author').placeholder = `Nama penulis (default: ${defaultAuthor})`;
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["site_title", config.site_title || defaultConfig.site_title],
+                ["default_author", config.default_author || defaultConfig.default_author]
+            ]);
+        }
+
+        // Initialize SDKs
+        async function initializeApp() {
+            try {
+                // Initialize Element SDK
+                if (window.elementSdk) {
+                    await window.elementSdk.init({
+                        defaultConfig,
+                        onConfigChange,
+                        mapToCapabilities,
+                        mapToEditPanelValues
+                    });
+                }
+
+                // Initialize Data SDK
+                if (window.dataSdk) {
+                    const result = await window.dataSdk.init(dataHandler);
+                    if (!result.isOk) {
+                        console.error("Failed to initialize data SDK");
+                        showToast("Gagal menginisialisasi penyimpanan data", "error");
+                    }
+                } else {
+                    showToast("Data SDK tidak tersedia", "error");
+                }
+            } catch (error) {
+                console.error("Initialization error:", error);
+                showToast("Terjadi kesalahan saat inisialisasi", "error");
+            }
+        }
+
+        // Generate unique ID
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        // Format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('id-ID', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Update statistics
+        function updateStats() {
+            const total = articles.length;
+            const published = articles.filter(a => a.status === 'published').length;
+            const draft = articles.filter(a => a.status === 'draft').length;
+
+            document.getElementById('total-articles').textContent = total;
+            document.getElementById('published-articles').textContent = published;
+            document.getElementById('draft-articles').textContent = draft;
+        }
+
+        // Update filter buttons
+        function updateFilterButtons() {
+            const total = articles.length;
+            const published = articles.filter(a => a.status === 'published').length;
+            const draft = articles.filter(a => a.status === 'draft').length;
+
+            document.getElementById('filter-all').textContent = `Semua (${total})`;
+            document.getElementById('filter-published').textContent = `Published (${published})`;
+            document.getElementById('filter-draft').textContent = `Draft (${draft})`;
+        }
+
+        // Filter articles
+        function filterArticles(status) {
+            currentFilter = status;
+            
+            // Update button states
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-500', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            
+            const activeBtn = document.getElementById(`filter-${status}`);
+            activeBtn.classList.remove('bg-gray-200', 'text-gray-700');
+            activeBtn.classList.add('bg-blue-500', 'text-white');
+            
+            // Filter articles
+            if (status === 'all') {
+                filteredArticles = [...articles];
+            } else {
+                filteredArticles = articles.filter(article => article.status === status);
+            }
+            
+            renderArticles();
+        }
+
+        // Search articles
+        function searchArticles() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            
+            let baseArticles = currentFilter === 'all' ? articles : articles.filter(a => a.status === currentFilter);
+            
+            if (query) {
+                filteredArticles = baseArticles.filter(article => 
+                    article.title.toLowerCase().includes(query) ||
+                    article.excerpt.toLowerCase().includes(query) ||
+                    article.author.toLowerCase().includes(query)
+                );
+            } else {
+                filteredArticles = [...baseArticles];
+            }
+            
+            renderArticles();
+        }
+
+        // Sort articles
+        function sortArticles() {
+            const sortBy = document.getElementById('sort-select').value;
+            
+            filteredArticles.sort((a, b) => {
+                switch (sortBy) {
+                    case 'newest':
+                        return new Date(b.createdAt) - new Date(a.createdAt);
+                    case 'oldest':
+                        return new Date(a.createdAt) - new Date(b.createdAt);
+                    case 'title':
+                        return a.title.localeCompare(b.title);
+                    case 'status':
+                        return a.status.localeCompare(b.status);
+                    default:
+                        return 0;
+                }
+            });
+            
+            renderArticles();
+        }
+
+        // Render articles
+        function renderArticles() {
+            const container = document.getElementById('articles-container');
+            const emptyState = document.getElementById('empty-state');
+            const loadingState = document.getElementById('loading-state');
+            
+            if (isLoading) {
+                container.classList.add('hidden');
+                emptyState.classList.add('hidden');
+                loadingState.classList.remove('hidden');
+                return;
+            }
+            
+            loadingState.classList.add('hidden');
+            
+            if (filteredArticles.length === 0) {
+                container.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            
+            container.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            
+            container.innerHTML = filteredArticles.map(article => `
+                <div class="article-card bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden fade-in">
+                    ${article.image ? `
+                        <div class="aspect-video bg-gray-100 overflow-hidden">
+                            <img src="${article.image}" alt="${article.title}" 
+                                 class="w-full h-full object-cover"
+                                 onerror="this.parentElement.innerHTML='<div class=\\'w-full h-full bg-gray-200 flex items-center justify-center\\'>📷 <span class=\\'ml-2 text-gray-500\\'>Gambar tidak dapat dimuat</span></div>'">
+                        </div>
+                    ` : `
+                        <div class="aspect-video bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center">
+                            <span class="text-4xl">📰</span>
+                        </div>
+                    `}
+                    
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="status-badge px-3 py-1 text-xs font-semibold rounded-full ${
+                                article.status === 'published' 
+                                    ? 'bg-green-100 text-green-800' 
+                                    : 'bg-yellow-100 text-yellow-800'
+                            }">
+                                ${article.status === 'published' ? '🟢 Published' : '🟡 Draft'}
+                            </span>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="openArticleModal('edit', '${article.__backendId}')" 
+                                        class="text-blue-600 hover:text-blue-800 transition-colors" 
+                                        title="Edit artikel">
+                                    ✏️
+                                </button>
+                                <button onclick="toggleStatus('${article.__backendId}')" 
+                                        class="text-purple-600 hover:text-purple-800 transition-colors" 
+                                        title="${article.status === 'published' ? 'Ubah ke Draft' : 'Publish Artikel'}">
+                                    ${article.status === 'published' ? '📝' : '🚀'}
+                                </button>
+                                <button onclick="deleteArticle('${article.__backendId}')" 
+                                        class="text-red-600 hover:text-red-800 transition-colors" 
+                                        title="Hapus artikel">
+                                    🗑️
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2 line-clamp-2">${article.title}</h3>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-3">${article.excerpt}</p>
+                        
+                        <div class="flex items-center justify-between text-xs text-gray-500">
+                            <span>👤 ${article.author}</span>
+                            <span>📅 ${formatDate(article.createdAt)}</span>
+                        </div>
+                        
+                        ${article.status === 'published' && article.publishedAt ? `
+                            <div class="mt-2 text-xs text-green-600">
+                                🚀 Dipublish: ${formatDate(article.publishedAt)}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Open article modal
+        function openArticleModal(mode, id = null) {
+            const modal = document.getElementById('article-modal');
+            const title = document.getElementById('modal-title');
+            const form = document.getElementById('article-form');
+            
+            if (mode === 'add') {
+                title.textContent = 'Tulis Artikel Baru';
+                form.reset();
+                document.getElementById('article-id').value = '';
+                document.getElementById('article-author').value = window.elementSdk?.config?.default_author || defaultConfig.default_author;
+                currentEditId = null;
+            } else if (mode === 'edit') {
+                const article = articles.find(a => a.__backendId === id);
+                if (article) {
+                    title.textContent = 'Edit Artikel';
+                    document.getElementById('article-id').value = article.__backendId;
+                    document.getElementById('article-title').value = article.title;
+                    document.getElementById('article-image').value = article.image || '';
+                    document.getElementById('article-excerpt').value = article.excerpt;
+                    document.getElementById('article-content').value = article.content;
+                    document.getElementById('article-author').value = article.author;
+                    currentEditId = id;
+                    updateExcerptCounter();
+                }
+            }
+            
+            modal.classList.remove('hidden');
+        }
+
+        // Close article modal
+        function closeArticleModal() {
+            document.getElementById('article-modal').classList.add('hidden');
+            currentEditId = null;
+        }
+
+        // Save article
+        async function saveArticle(status) {
+            if (isLoading) return;
+            
+            const title = document.getElementById('article-title').value.trim();
+            const image = document.getElementById('article-image').value.trim();
+            const excerpt = document.getElementById('article-excerpt').value.trim();
+            const content = document.getElementById('article-content').value.trim();
+            const author = document.getElementById('article-author').value.trim() || 
+                          window.elementSdk?.config?.default_author || 
+                          defaultConfig.default_author;
+            
+            if (!title || !excerpt || !content) {
+                showToast('Harap lengkapi semua field yang wajib diisi', 'error');
+                return;
+            }
+            
+            setLoading(true);
+            
+            const now = new Date().toISOString();
+            const articleData = {
+                id: currentEditId || generateId(),
+                title,
+                image: image || '',
+                excerpt,
+                content,
+                status,
+                author,
+                updatedAt: now
+            };
+            
+            try {
+                if (currentEditId) {
+                    // Update existing article
+                    const existingArticle = articles.find(a => a.__backendId === currentEditId);
+                    const updatedArticle = {
+                        ...existingArticle,
+                        ...articleData,
+                        publishedAt: status === 'published' && existingArticle.status !== 'published' ? now : existingArticle.publishedAt
+                    };
+                    
+                    const result = await window.dataSdk.update(updatedArticle);
+                    if (result.isOk) {
+                        showToast(`Artikel berhasil ${status === 'published' ? 'dipublish' : 'disimpan sebagai draft'}!`, 'success');
+                        closeArticleModal();
+                    } else {
+                        showToast('Gagal menyimpan artikel', 'error');
+                    }
+                } else {
+                    // Create new article
+                    articleData.createdAt = now;
+                    articleData.publishedAt = status === 'published' ? now : '';
+                    
+                    // Check limit before creating
+                    if (articles.length >= 999) {
+                        showToast('Maksimal 999 artikel telah tercapai. Hapus beberapa artikel terlebih dahulu.', 'error');
+                        setLoading(false);
+                        return;
+                    }
+                    
+                    const result = await window.dataSdk.create(articleData);
+                    if (result.isOk) {
+                        showToast(`Artikel berhasil ${status === 'published' ? 'dipublish' : 'disimpan sebagai draft'}!`, 'success');
+                        closeArticleModal();
+                    } else {
+                        showToast('Gagal menyimpan artikel', 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('Error saving article:', error);
+                showToast('Terjadi kesalahan saat menyimpan artikel', 'error');
+            }
+            
+            setLoading(false);
+        }
+
+        // Toggle article status
+        async function toggleStatus(id) {
+            if (isLoading) return;
+            
+            const article = articles.find(a => a.__backendId === id);
+            if (!article) return;
+            
+            setLoading(true);
+            
+            const newStatus = article.status === 'published' ? 'draft' : 'published';
+            const now = new Date().toISOString();
+            
+            const updatedArticle = {
+                ...article,
+                status: newStatus,
+                updatedAt: now,
+                publishedAt: newStatus === 'published' ? now : article.publishedAt
+            };
+            
+            try {
+                const result = await window.dataSdk.update(updatedArticle);
+                if (result.isOk) {
+                    showToast(`Artikel berhasil ${newStatus === 'published' ? 'dipublish' : 'diubah ke draft'}!`, 'success');
+                } else {
+                    showToast('Gagal mengubah status artikel', 'error');
+                }
+            } catch (error) {
+                console.error('Error updating status:', error);
+                showToast('Terjadi kesalahan saat mengubah status', 'error');
+            }
+            
+            setLoading(false);
+        }
+
+        // Delete article
+        function deleteArticle(id) {
+            const article = articles.find(a => a.__backendId === id);
+            if (article) {
+                currentDeleteId = id;
+                document.getElementById('delete-message').textContent = 
+                    `Apakah Anda yakin ingin menghapus artikel "${article.title}"? Tindakan ini tidak dapat dibatalkan.`;
+                document.getElementById('delete-modal').classList.remove('hidden');
+            }
+        }
+
+        // Close delete modal
+        function closeDeleteModal() {
+            document.getElementById('delete-modal').classList.add('hidden');
+            currentDeleteId = null;
+        }
+
+        // Confirm delete
+        async function confirmDelete() {
+            if (!currentDeleteId || isLoading) return;
+            
+            setLoading(true);
+            
+            const article = articles.find(a => a.__backendId === currentDeleteId);
+            
+            try {
+                const result = await window.dataSdk.delete(article);
+                if (result.isOk) {
+                    showToast('Artikel berhasil dihapus!', 'success');
+                    closeDeleteModal();
+                } else {
+                    showToast('Gagal menghapus artikel', 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting article:', error);
+                showToast('Terjadi kesalahan saat menghapus artikel', 'error');
+            }
+            
+            setLoading(false);
+        }
+
+        // Set loading state
+        function setLoading(loading) {
+            isLoading = loading;
+            const buttons = document.querySelectorAll('#save-draft-btn, #publish-btn, #confirm-delete-btn');
+            buttons.forEach(btn => {
+                btn.disabled = loading;
+                if (loading) {
+                    btn.style.opacity = '0.5';
+                } else {
+                    btn.style.opacity = '1';
+                }
+            });
+        }
+
+        // Update excerpt counter
+        function updateExcerptCounter() {
+            const excerpt = document.getElementById('article-excerpt').value;
+            document.getElementById('excerpt-counter').textContent = `${excerpt.length}/200`;
+        }
+
+        // Simple text formatting
+        function formatText(command) {
+            const textarea = document.getElementById('article-content');
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const selectedText = textarea.value.substring(start, end);
+            
+            let formattedText = selectedText;
+            switch (command) {
+                case 'bold':
+                    formattedText = `**${selectedText}**`;
+                    break;
+                case 'italic':
+                    formattedText = `*${selectedText}*`;
+                    break;
+                case 'underline':
+                    formattedText = `<u>${selectedText}</u>`;
+                    break;
+            }
+            
+            textarea.value = textarea.value.substring(0, start) + formattedText + textarea.value.substring(end);
+            textarea.focus();
+            textarea.setSelectionRange(start + formattedText.length, start + formattedText.length);
+        }
+
+        // Insert text at cursor
+        function insertText(text) {
+            const textarea = document.getElementById('article-content');
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            
+            textarea.value = textarea.value.substring(0, start) + text + textarea.value.substring(end);
+            textarea.focus();
+            textarea.setSelectionRange(start + text.length, start + text.length);
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            
+            toast.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300 ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'
+            } text-white`;
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full');
+            }, 100);
+            
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+            }, 3000);
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            
+            // Excerpt counter
+            document.getElementById('article-excerpt').addEventListener('input', updateExcerptCounter);
+            
+            // Close modals when clicking outside
+            document.addEventListener('click', function(event) {
+                const modals = ['article-modal', 'delete-modal'];
+                modals.forEach(modalId => {
+                    const modal = document.getElementById(modalId);
+                    if (event.target === modal) {
+                        modal.classList.add('hidden');
+                    }
+                });
+            });
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(event) {
+                if (event.ctrlKey || event.metaKey) {
+                    if (event.key === 's') {
+                        event.preventDefault();
+                        if (!document.getElementById('article-modal').classList.contains('hidden')) {
+                            saveArticle('draft');
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99668a99b32f189b',t:'MTc2MTc4MTQ3Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

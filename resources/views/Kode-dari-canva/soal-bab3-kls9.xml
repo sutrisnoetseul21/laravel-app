@@ -1,0 +1,1181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+<question type="multichoice">
+    <name>
+        <text>PG (Aktivitas 3.2) - No 1</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Informasi yang hanya boleh diakses oleh pemiliknya atau pihak yang diberi izin adalah ...</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Informasi privat adalah data yang bersifat pribadi dan tidak boleh diakses oleh orang lain tanpa izin dari pemiliknya[cite: 439].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>informasi publik</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>informasi privat</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>informasi umum</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>informasi terbuka</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Aktivitas 3.2) - No 2</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Contoh informasi yang termasuk dalam kategori informasi privat adalah ...</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Contoh informasi privat adalah nama lengkap, alamat rumah, nomor telepon pribadi, NIK, No. KK, dll[cite: 443, 464]. [cite_start]Statistik ekonomi dan nama jalan adalah informasi publik[cite: 452, 455].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>nama lembaga pemerintah</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>alamat rumah</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>statistik ekonomi nasional</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>nama jalan raya</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Aktivitas 3.2) - No 3</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Berikut yang menjadi tujuan utama perlindungan terhadap informasi privat adalah untuk ....</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Perlindungan informasi privat sangat penting untuk mencegah penyalahgunaan atau pelanggaran privasi, serta menjaga keamanan dan hak pribadi pemiliknya[cite: 440, 441].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>meningkatkan transparansi publik</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>menjaga keamanan dan hak pribadi pemilik</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>mengurangi akses masyarakat terhadap data</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>memudahkan pemerintahan dalam pengambilan keputusan</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Aktivitas 3.2) - No 4</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Contoh informasi publik adalah ...</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Contoh informasi publik adalah statistik pemerintah seperti data statistik ekonomi atau jumlah penduduk[cite: 452, 502]. [cite_start]Nomor KTP dan alamat rumah adalah informasi privat[cite: 443, 464].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>nomor kartu identitas pribadi</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>daftar harga barang di toko</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>informasi alamat rumah</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>statistik jumlah penduduk</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Aktivitas 3.2) - No 5</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Berikut ini yang termasuk informasi yang bersifat privat adalah.....</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Nomor telepon rumah (pribadi) adalah data yang hanya boleh diketahui oleh orang yang memiliki izin dan bersifat privat[cite: 443]. [cite_start]Jadwal ujian sekolah dan statistik kendaraan adalah informasi publik[cite: 457, 452].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>nomor telepon rumah</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>pengumuman jadwal ujian sekolah</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>jumlah kendaraan bermotor di kota</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>daftar belanjaan di pasar</p>]]></text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Aktivitas 3.2) - No 6</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Informasi pribadi seperti alamat rumah termasuk dalam kategori informasi publik.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Salah. [cite_start]Alamat rumah adalah contoh informasi privat yang hanya boleh diketahui oleh orang yang memiliki izin[cite: 443].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="0">
+        <text>true</text>
+    </answer>
+    <answer fraction="100">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Aktivitas 3.2) - No 7</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Nomor rekening bank adalah contoh dari informasi privat yang harus dijaga kerahasiaannya.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Benar. [cite_start]Informasi keuangan seperti nomor rekening dan PIN adalah informasi privat yang sangat penting untuk dijaga kerahasiaannya[cite: 445].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="100">
+        <text>true</text>
+    </answer>
+    <answer fraction="0">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Aktivitas 3.2) - No 8</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Informasi tentang jumlah penduduk suatu negara adalah contoh informasi publik.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Benar. [cite_start]Statistik pemerintah, seperti jumlah penduduk, adalah contoh informasi publik yang tersedia untuk umum[cite: 452].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="100">
+        <text>true</text>
+    </answer>
+    <answer fraction="0">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Aktivitas 3.2) - No 9</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Nama pengguna di media sosial bisa dianggap sebagai informasi publik.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Benar. Nama pengguna (username) di media sosial umumnya bersifat publik agar orang lain dapat menemukan dan berinteraksi dengan akun tersebut.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="100">
+        <text>true</text>
+    </answer>
+    <answer fraction="0">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Aktivitas 3.2) - No 10</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Riwayat medis seseorang merupakan contoh informasi publik yang bisa diakses siapa saja.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Salah. [cite_start]Riwayat medis adalah data yang sangat pribadi (privat) dan harus dilindungi dari pihak yang tidak berwenang[cite: 446].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="0">
+        <text>true</text>
+    </answer>
+    <answer fraction="100">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Aktivitas 3.4) - No 1</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Menggunakan password yang kuat dan berbeda untuk setiap akun adalah salah satu cara untuk melindungi data pribadi.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Benar. [cite_start]Menggunakan kata sandi yang kuat dan unik untuk setiap akun adalah cara dasar untuk melindungi data pribadi[cite: 596, 597, 603].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="100">
+        <text>true</text>
+    </answer>
+    <answer fraction="0">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Aktivitas 3.4) - No 2</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Menjaga kerahasiaan informasi pribadi di media sosial dapat membantu mencegah penyalahgunaan data pribadi.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Benar. [cite_start]Memeriksa dan mengatur pengaturan privasi di media sosial adalah cara penting untuk mengontrol siapa yang dapat melihat informasi pribadi kita[cite: 614, 615].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="100">
+        <text>true</text>
+    </answer>
+    <answer fraction="0">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Aktivitas 3.4) - No 3</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Membagikan informasi pribadi di aplikasi yang tidak terpercaya dapat meningkatkan risiko pencurian data.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Benar. [cite_start]Kita harus hati-hati dan tidak sembarangan membagikan informasi pribadi ke platform yang tidak dipercaya[cite: 613, 642].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="100">
+        <text>true</text>
+    </answer>
+    <answer fraction="0">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Aktivitas 3.4) - No 4</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Mengaktifkan verifikasi dua langkah pada akun online dapat meningkatkan keamanan data pribadi.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Benar. [cite_start]Autentikasi dua faktor (2FA) menambahkan lapisan perlindungan ekstra untuk akun online[cite: 606, 607].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="100">
+        <text>true</text>
+    </answer>
+    <answer fraction="0">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Aktivitas 3.4) - No 5</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Tidak perlu memperbarui perangkat lunak secara teratur karena data pribadi sudah cukup aman.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Salah. [cite_start]Pembaruan perangkat lunak sering kali mencakup perbaikan keamanan penting untuk melindungi dari kerentanan[cite: 618, 620].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="0">
+        <text>true</text>
+    </answer>
+    <answer fraction="100">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Aktivitas 3.4) - No 6</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Menggunakan jaringan Wi-Fi publik tanpa perlindungan dapat membahayakan data pribadi Anda.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Benar. Jaringan Wi-Fi publik rentan terhadap penyusupan. [cite_start]Menggunakan VPN saat di Wi-Fi publik sangat disarankan untuk melindungi data[cite: 623, 627].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="100">
+        <text>true</text>
+    </answer>
+    <answer fraction="0">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Aktivitas 3.4) - No 7</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Mengunduh aplikasi hanya dari sumber yang terpercaya dapat mengurangi risiko pencurian data pribadi.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Benar. [cite_start]Menggunakan aplikasi dari sumber terpercaya yang memiliki kebijakan privasi jelas sangat penting untuk keamanan data[cite: 642].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="100">
+        <text>true</text>
+    </answer>
+    <answer fraction="0">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Aktivitas 3.4) - No 8</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Menyimpan data pribadi dalam perangkat yang tidak dilindungi kata sandi tidak akan membahayakan informasi tersebut.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Salah. Kata sandi adalah garis pertahanan pertama. [cite_start]Tidak melindunginya dengan kata sandi sangat membahayakan data[cite: 600].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="0">
+        <text>true</text>
+    </answer>
+    <answer fraction="100">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Aktivitas 3.4) - No 9</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Mengabaikan pemberitahuan keamanan atau peringatan dari perangkat lunak dapat menyebabkan kerentanannya terhadap ancaman.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Benar. Pemberitahuan keamanan seringkali terkait dengan pembaruan perangkat lunak atau deteksi ancaman. [cite_start]Mengabaikannya sama dengan mengabaikan perbaikan keamanan[cite: 618].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="100">
+        <text>true</text>
+    </answer>
+    <answer fraction="0">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Aktivitas 3.4) - No 10</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Memberikan informasi pribadi kepada situs web yang tidak memiliki kebijakan privasi yang jelas dapat meningkatkan risiko kebocoran data.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Benar. [cite_start]Kita harus memastikan menggunakan layanan atau aplikasi yang memiliki kebijakan privasi yang jelas dan transparan[cite: 642].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="100">
+        <text>true</text>
+    </answer>
+    <answer fraction="0">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Aktivitas 3.6) - No 1</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Platform media sosial seperti Facebook, Instagram, dan Twitter dapat menyebabkan dampak negatif berupa ...</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Dampak negatif media sosial adalah dapat menumbuhkan isolasi sosial jika individu terlalu fokus pada dunia maya dan mengabaikan hubungan nyata[cite: 746].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>mempercepat proses pendaftaran</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>mengurangi interaksi antar individu di dunia nyata</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>mempercepat proses belanja online</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>meningkatkan keterlibatan dalam aktivitas sosial</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Aktivitas 3.6) - No 2</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Dampak negatif utama yang dihadapi pengguna ruang publik virtual terkait privasi ...</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Dampak negatif utama adalah penyalahgunaan data pribadi dan pelanggaran privasi, seperti pencurian identitas atau penipuan[cite: 776, 749].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>penggunaan data pribadi untuk tujuan yang sah</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>kesulitan berinteraksi dengan orang lain</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>penyalahgunaan data pribadi dan pelanggaran privasi</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>meningkatnya kecanduan terhadap internet</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Aktivitas 3.6) - No 3</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Mana dari berikut ini yang merupakan contoh ruang publik virtual yang memungkinkan diskusi dan berbagi pengetahuan.....</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Forum Online seperti Reddit dan Quora adalah platform tempat pengguna dapat bergabung dalam diskusi terbuka dan berbagi pengetahuan[cite: 727, 728].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>Amazon</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>Reddit</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>Instagram</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>Linkedin</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Aktivitas 3.6) - No 4</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Dalam ruang publik virtual, apa yang sering kali menjadi masalah terkait penyebaran informasi ...</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Masalah dan dampak negatif di ruang publik virtual adalah mudahnya penyebaran informasi yang salah (hoaks) dan tidak terverifikasi[cite: 712, 713, 778].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>penyebaran berita yang selalu benar</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>kesulitan dalam mencari informasi</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>penyebaran hoaks dan informasi yang tidak terverifikasi</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>ketidakmampuan untuk mengakses informasi terkini</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Aktivitas 3.6) - No 5</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Salah satu tantangan utama dalam ruang publik virtual adalah....</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Teks menyebutkan bahwa "ada tantangan yang perlu dihadapi dalam ruang publik virtual, seperti kesulitan untuk memastikan kebenaran informasi yang beredar"[cite: 712].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>keterbatasan ruang untuk berbicara</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>kesulitan dalam memverifikasi kebenaran informasi</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>ketidakmampuan untuk berinteraksi dengan orang lain</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>tidak adanya media sosial yang dapat diakses</p>]]></text>
+    </answer>
+</question>
+
+<question type="matching">
+    <name>
+        <text>Menjodohkan (Aktivitas 3.6)</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Jodohkan pernyataan di kolom A dengan dengan jawaban yang tepat di kolom B!</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b><br/>
+[cite_start]<b>6-e:</b> Forum (seperti Reddit) adalah platform untuk diskusi teks dan komentar[cite: 727, 728].<br/>
+[cite_start]<b>7-d:</b> Marketplace (seperti Amazon, Tokopedia) adalah tempat transaksi online[cite: 734].<br/>
+[cite_start]<b>8-c:</b> Instagram adalah media sosial terkenal untuk berbagi gambar dan video[cite: 724].<br/>
+[cite_start]<b>9-b:</b> Pencurian data adalah penyalahgunaan informasi pribadi tanpa izin[cite: 749].<br/>
+[cite_start]<b>10-a:</b> Privasi adalah hak individu untuk menjaga dan melindungi informasi pribadi mereka[cite: 542].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>14</defaultgrade>
+    <subquestion format="html">
+        <text><![CDATA[<p>Platform yang memungkinkan diskusi dalam bentuk teks dan komentar dari berbagai belahan dunia.</p>]]></text>
+        <answer>
+            <text>Forum</text>
+        </answer>
+    </subquestion>
+    <subquestion format="html">
+        <text><![CDATA[<p>Tempat di mana pengguna bisa mengakses layanan atau melakukan aktivitas transaksi online.</p>]]></text>
+        <answer>
+            <text>Marketplace</text>
+        </answer>
+    </subquestion>
+    <subquestion format="html">
+        <text><![CDATA[<p>Media sosial yang terkenal dengan gambar dan video berbagi dalam format cerita atau post.</p>]]></text>
+        <answer>
+            <text>Instagram</text>
+        </answer>
+    </subquestion>
+    <subquestion format="html">
+        <text><![CDATA[<p>Penyalahgunaan atau pencurian informasi pribadi tanpa izin untuk tujuan tertentu.</p>]]></text>
+        <answer>
+            <text>Pencurian data</text>
+        </answer>
+    </subquestion>
+    <subquestion format="html">
+        <text><![CDATA[<p>Hak individu untuk menjaga dan melindungi informasi pribadi mereka dari pihak yang tidak berwenang.</p>]]></text>
+        <answer>
+            <text>Privasi</text>
+        </answer>
+    </subquestion>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Asesmen) - No 1</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Menurut teks, berikut ini manakah yang akan terjadi jika data pribadi tidak dilindungi dengan baik....</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Teks menyatakan, "Tanpa perlindungan yang tepat, data pribadi bisa jatuh ke tangan yang salah, seperti pelaku kejahatan... yang bisa menyalahgunakan informasi tersebut"[cite: 867].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>data pribadi akan digunakan hanya untuk kepentingan individu tersebut</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>data pribadi dapat jatuh ke tangan yang salah dan disalahgunakan</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>data pribadi akan lebih aman ketika digunakan tanpa izin</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>penyalahgunaan data pribadi tidak akan menimbulkan kerugian apapun</p>]]></text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Asesmen) - No 3.1</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Hukum privasi melindungi informasi pribadi agar tidak disalahgunakan.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Benar. [cite_start]Teks menyatakan bahwa hukum privasi berperan untuk melindungi hak setiap individu terhadap informasi pribadinya dan mencegah penyalahgunaan data[cite: 866, 868].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="100">
+        <text>true</text>
+    </answer>
+    <answer fraction="0">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Asesmen) - No 3.2</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Informasi pribadi hanya mencakup nama dan alamat saja.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Salah. [cite_start]Teks menyebutkan bahwa informasi pribadi mencakup nama, alamat, nomor telepon, atau informasi keuangan[cite: 865].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="0">
+        <text>true</text>
+    </answer>
+    <answer fraction="100">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Asesmen) - No 3.3</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Data pribadi tidak perlu dilindungi jika digunakan untuk kepentingan pribadi.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Salah. [cite_start]Perlindungan terhadap informasi pribadi sangat penting untuk menjaga privasi individu, terlepas dari tujuannya[cite: 866].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="0">
+        <text>true</text>
+    </answer>
+    <answer fraction="100">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Asesmen) - No 3.4</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Hukum privasi memberikan individu kontrol atas data pribadinya.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Benar. [cite_start]Teks menyatakan bahwa hukum privasi "memberikan individu kontrol atas data mereka"[cite: 869].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="100">
+        <text>true</text>
+    </answer>
+    <answer fraction="0">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="truefalse">
+    <name>
+        <text>BS (Asesmen) - No 3.5</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Semua informasi pribadi harus dibagikan dengan izin yang jelas.</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b> Benar. [cite_start]Teks menyatakan bahwa data pribadi "hanya digunakan dengan izin yang jelas"[cite: 870].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>1</defaultgrade>
+    <answer fraction="100">
+        <text>true</text>
+    </answer>
+    <answer fraction="0">
+        <text>false</text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Evaluasi) - No 1</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Berikut yang termasuk dalam kategori informasi pribadi adalah ...</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Nomor KTP (Nomor identifikasi) adalah contoh informasi privat[cite: 522]. [cite_start]Hasil rapat, peraturan, dan pengumuman sekolah adalah informasi publik[cite: 457].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>hasil rapat organisasi</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>nomor KTP seseorang</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>peraturan perusahaan</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>pengumuman sekolah</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Evaluasi) - No 2</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Contoh informasi yang bersifat publik di suatu instansi pemerintah adalah ...</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Informasi publik adalah yang berkaitan dengan penyelenggaraan negara, seperti kebijakan[cite: 467]. Gaji, catatan medis, dan nomor rekening pegawai adalah informasi privat.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>gaji pegawai</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>kebijakan tentang pajak</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>catatan medis pegawai</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>nomor rekening pribadi pegawai</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Evaluasi) - No 3</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Informasi yang diakses oleh publik tanpa adanya pembatasan yang sah disebut....</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Informasi publik adalah data yang dapat diakses oleh siapa saja tanpa batasan[cite: 448].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>informasi privat</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>informasi publik</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>informasi eksklusif</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>informasi terkendali</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Evaluasi) - No 4</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Jika seseorang mengungkapkan informasi mengenai alamat rumahnya secara terbuka di internet, maka itu termasuk dalam kategori....</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Alamat rumah adalah informasi privat[cite: 443]. Jika diungkapkan secara terbuka, itu adalah tindakan membagikan informasi privat, bukan mengubah statusnya menjadi informasi publik.</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>informasi publik</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>informasi privat</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>informasi yang tidak sah</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>informasi terbatas</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Evaluasi) - No 5</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Perbedaan antara informasi pribadi dan publik yang paling tepat adalah ....</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Informasi pribadi (privat) terkait dengan data pribadi seseorang dan memerlukan izin untuk diakses, sedangkan informasi publik bersifat umum dan terbuka untuk siapa saja[cite: 436, 460, 461].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>informasi pribadi lebih mudah diakses oleh orang lain dibandingkan informasi publik</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>informasi pribadi terkait dengan hal-hal pribadi seseorang, sedangkan informasi publik bersifat terbuka untuk umum</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>informasi pribadi adalah informasi yang tidak berguna, sedangkan informasi publik berguna hanya untuk individu</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>tidak ada perbedaan yang signifikan antara informasi pribadi dan publik</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Evaluasi) - No 6</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Identitas digital seseorang dapat dilindungi dengan cara.....</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Cara melindungi identitas digital adalah hati-hati dalam berbagi informasi pribadi dan membatasi apa yang dibagikan secara online[cite: 611, 612].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>menggunakan identitas palsu di dunia maya</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>mengubah profil media sosial secara berkala</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>membatasi informasi pribadi yang dibagikan online</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>menerima semua permintaan teman di media sosial</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Evaluasi) - No 7</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Menurut hukum, privasi adalah hak untuk ...</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Privasi mencakup hak untuk mengontrol akses informasi pribadi seseorang [cite: 587] [cite_start]dan menyembunyikan informasi pribadi dari publik[cite: 542].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>mengakses informasi publik</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>menyembunyikan informasi pribadi</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>menggunakan informasi orang lain tanpa izin</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>menyebarluaskan data pribadi tanpa batasan</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Evaluasi) - No 8</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Jenis ruang publik virtual yang memungkinkan pengguna untuk berbagi pengetahuan dan berdiskusi adalah....</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Forum online seperti Reddit dan Quora adalah platform tempat pengguna dapat bergabung dalam diskusi terbuka dan berbagi pengetahuan[cite: 727, 728].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>media sosial seperti Facebook</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>forum online seperti Reddit</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>situs belanja online seperti Tokopedia</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>situs berita seperti BBC</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Evaluasi) - No 9</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Jika seseorang mempublikasikan nomor identitas pribadi orang lain tanpa izin, hal tersebut melanggar ....</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Nomor identitas (KTP) adalah informasi privat[cite: 522]. [cite_start]Menyebarkannya tanpa izin melanggar hukum privasi, seperti yang diatur dalam UU ITE Pasal 26 ayat (1)[cite: 581, 524].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>hak atas kebebasan berbicara</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>hukum privasi</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>informasi publik</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>hukum kontrak</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Evaluasi) - No 10</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Menurut hukum privasi, siapa yang berhak mengungkapkan informasi pribadi seseorang kepada pihak lain ...</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Menurut UU ITE Pasal 26 ayat (1), penggunaan informasi pribadi harus dilakukan atas persetujuan orang yang bersangkutan (pemilik informasi)[cite: 581].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>siapa saja yang memiliki akses ke informasi tersebut</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>pemerintah tanpa persetujuan</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>pemilik informasi pribadi itu sendiri</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>media massa yang terdaftar</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Evaluasi) - No 11</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Informasi pribadi yang mencakup hal-hal seperti nomor KTP, data keuangan, dan riwayat kesehatan dianggap sangat sensitif karena ....</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Informasi privat (sensitif) ini jika bocor bisa disalahgunakan oleh pihak tidak bertanggung jawab untuk tujuan yang merugikan, seperti penipuan atau pencurian identitas[cite: 440, 445, 446, 578].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>dapat mengubah hukum privasi</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>dapat disebarluaskan secara bebas</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>bisa digunakan untuk tujuan yang merugikan seseorang</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>dapat diakses oleh publik tanpa batasan</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Evaluasi) - No 12</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Jika seseorang menyebarkan foto pribadi orang lain tanpa izin, itu merupakan tindakan yang melanggar...</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Foto di mana seseorang dapat diidentifikasi adalah contoh informasi privat[cite: 522]. [cite_start]Menyebarkannya tanpa izin adalah pelanggaran privasi [cite: 752] [cite_start]dan melanggar hukum privasi (UU ITE)[cite: 581].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>hukum hak cipta</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>hukum privasi</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>hukum lalu lintas</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>hukum pidana</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Evaluasi) - No 13</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Perlindungan terhadap informasi pribadi termasuk dalam bagian dari....</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Perlindungan data pribadi adalah bagian dari hak privasi [cite: 582] [cite_start]dan diatur dalam hukum privasi[cite: 524, 526].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>hukum properti</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>hukum privasi</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>hukum pidana</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>hukum perdata</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Evaluasi) - No 14</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Hukum privasi bertujuan untuk melindungi...</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Hukum privasi adalah regulasi yang melindungi hak privasi individu dan memberi jaminan agar data pribadi seseorang tidak digunakan sembarangan[cite: 526, 527].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>kebebasan individu dalam berbicara</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>informasi pribadi yang dimiliki oleh individu</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>akses terhadap informasi publik</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>penyebaran berita melalui media sosial</p>]]></text>
+    </answer>
+</question>
+
+<question type="multichoice">
+    <name>
+        <text>PG (Evaluasi) - No 15</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Informasi pribadi yang tidak dapat digunakan untuk mengidentifikasi seseorang disebut dengan ....</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        [cite_start]<text><![CDATA[<p><b>Pembahasan:</b> Teks membedakan: "Informasi personal adalah informasi pribadi yang tidak dapat digunakan untuk mengidentifikasi seseorang, sedangkan informasi privat adalah informasi tentang seseorang yang dapat digunakan untuk mengidentifikasi seseorang"[cite: 520].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>2</defaultgrade>
+    <single>true</single>
+    <shuffleanswers>true</shuffleanswers>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>informasi pribadi</p>]]></text>
+    </answer>
+    <answer fraction="100" format="html">
+        <text><![CDATA[<p>informasi Personal</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>informasi Privat</p>]]></text>
+    </answer>
+    <answer fraction="0" format="html">
+        <text><![CDATA[<p>informasi rahasia</p>]]></text>
+    </answer>
+</question>
+
+<question type="matching">
+    <name>
+        <text>Menjodohkan (Evaluasi Bab 3)</text>
+    </name>
+    <questiontext format="html">
+        <text><![CDATA[<p>Jodohkanlah pernyataan berikut dengan pilihan jawaban yang tersedia!</p>]]></text>
+    </questiontext>
+    <generalfeedback format="html">
+        <text><![CDATA[<p><b>Pembahasan:</b><br/>
+1. [cite_start]Informasi yang dapat diakses semua orang adalah Informasi Publik[cite: 448].<br/>
+2. [cite_start]Serangan yang menyamar sebagai pihak terpercaya untuk mencuri data adalah Phishing[cite: 630, 854].<br/>
+3. [cite_start]Hak individu mengendalikan informasi pribadi adalah Privasi[cite: 536, 542].<br/>
+4. [cite_start]Identitas seseorang di dunia maya (profil, data) adalah Identitas Digital[cite: 593].<br/>
+5. [cite_start]Proses mengubah data agar tidak dapat dibaca adalah Enkripsi[cite: 633, 636].</p>]]></text>
+    </generalfeedback>
+    <defaultgrade>14</defaultgrade>
+    <subquestion format="html">
+        <text><![CDATA[<p>Informasi yang sifatnya dapat diakses oleh semua orang dan tidak terbatas.</p>]]></text>
+        <answer>
+            <text>Informasi Publik</text>
+        </answer>
+    </subquestion>
+    <subquestion format="html">
+        <text><![CDATA[<p>Serangan siber yang bertujuan mencuri informasi pribadi pengguna dengan cara menyamar sebagai pihak terpercaya.</p>]]></text>
+        <answer>
+            <text>Phishing</text>
+        </answer>
+    </subquestion>
+    <subquestion format="html">
+        <text><![CDATA[<p>Hak individu untuk mengendalikan informasi pribadi mereka dan melindungi diri dari penyebaran informasi yang tidak diinginkan.</p>]]></text>
+        <answer>
+            <text>Privasi</text>
+        </answer>
+    </subquestion>
+    <subquestion format="html">
+        <text><![CDATA[<p>Identitas yang dimiliki seseorang di dunia maya, yang terdiri dari data pribadi yang tersebar di internet, termasuk profil di media sosial dan informasi lainnya.</p>]]></text>
+        <answer>
+            <text>Idenitas digital</text>
+        </answer>
+    </subquestion>
+    <subquestion format="html">
+        <text><![CDATA[<p>Proses mengubah data menjadi format yang tidak dapat dibaca tanpa kunci tertentu, digunakan untuk melindungi data pribadi dan informasi sensitif.</p>]]></text>
+        <answer>
+            <text>Enkripsi</text>
+        </answer>
+    </subquestion>
+</question>
+
+</quiz>

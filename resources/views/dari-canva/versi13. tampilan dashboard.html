@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - ASN Academy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .sidebar-item {
+            transition: all 0.3s ease;
+        }
+        .sidebar-item:hover {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 4px solid #3b82f6;
+        }
+        .sidebar-item.active {
+            background: rgba(59, 130, 246, 0.1);
+            border-left: 4px solid #3b82f6;
+            color: #3b82f6;
+        }
+        .submenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        .submenu.open {
+            max-height: 500px;
+        }
+        .stat-card {
+            transition: transform 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header Admin -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="px-6 py-4">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <div class="flex items-center space-x-2">
+                    <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">A</span>
+                    </div>
+                    <span class="text-xl font-bold text-gray-800">ASN Academy</span>
+                </div>
+
+                <!-- User Info -->
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                            <span class="text-blue-600 font-semibold text-sm">AB</span>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-semibold text-gray-800">Admin Bimbel</div>
+                            <div class="text-sm text-gray-500">Administrator</div>
+                        </div>
+                    </div>
+                    
+                    <div class="border-l border-gray-300 pl-4">
+                        <button onclick="logout()" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors text-sm font-semibold">
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 bg-white shadow-lg">
+            <div class="p-4">
+                <h2 class="text-lg font-bold text-gray-800 mb-4">Admin Panel</h2>
+                
+                <nav class="space-y-2">
+                    <!-- Dashboard -->
+                    <div class="sidebar-item active p-3 rounded-lg cursor-pointer" onclick="showDashboard()">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-lg">📊</span>
+                            <span class="font-medium">Dashboard</span>
+                        </div>
+                    </div>
+
+                    <!-- Bank Soal -->
+                    <div class="sidebar-item p-3 rounded-lg cursor-pointer" onclick="toggleSubmenu('bank-soal')">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-lg">📚</span>
+                                <span class="font-medium">Bank Soal</span>
+                            </div>
+                            <svg id="bank-soal-icon" class="w-4 h-4 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div id="bank-soal-submenu" class="submenu ml-6 space-y-1">
+                        <div class="p-2 text-sm text-gray-600 hover:text-blue-600 cursor-pointer" onclick="showPage('kategori-ujian')">• Kategori Ujian</div>
+                        <div class="p-2 text-sm text-gray-600 hover:text-blue-600 cursor-pointer" onclick="showPage('mata-pelajaran')">• Mata Pelajaran</div>
+                        <div class="p-2 text-sm text-gray-600 hover:text-blue-600 cursor-pointer" onclick="showPage('daftar-soal')">• Daftar Soal</div>
+                    </div>
+
+                    <!-- Manajemen Paket -->
+                    <div class="sidebar-item p-3 rounded-lg cursor-pointer" onclick="toggleSubmenu('manajemen-paket')">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-lg">📦</span>
+                                <span class="font-medium">Manajemen Paket</span>
+                            </div>
+                            <svg id="manajemen-paket-icon" class="w-4 h-4 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div id="manajemen-paket-submenu" class="submenu ml-6 space-y-1">
+                        <div class="p-2 text-sm text-gray-600 hover:text-blue-600 cursor-pointer" onclick="showPage('kategori-paket')">• Kategori Paket</div>
+                        <div class="p-2 text-sm text-gray-600 hover:text-blue-600 cursor-pointer" onclick="showPage('semua-paket')">• Semua Paket</div>
+                    </div>
+
+                    <!-- Manajemen Ujian -->
+                    <div class="sidebar-item p-3 rounded-lg cursor-pointer" onclick="showPage('manajemen-ujian')">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-lg">📝</span>
+                            <span class="font-medium">Manajemen Ujian</span>
+                        </div>
+                    </div>
+
+                    <!-- Tes Serentak -->
+                    <div class="sidebar-item p-3 rounded-lg cursor-pointer" onclick="toggleSubmenu('tes-serentak')">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <span class="text-lg">⏰</span>
+                                <span class="font-medium">Tes Serentak</span>
+                            </div>
+                            <svg id="tes-serentak-icon" class="w-4 h-4 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div id="tes-serentak-submenu" class="submenu ml-6 space-y-1">
+                        <div class="p-2 text-sm text-gray-600 hover:text-blue-600 cursor-pointer" onclick="showPage('jadwal-tes')">• Jadwal Tes & Token</div>
+                        <div class="p-2 text-sm text-gray-600 hover:text-blue-600 cursor-pointer" onclick="showPage('hasil-peringkat')">• Hasil & Peringkat</div>
+                    </div>
+
+                    <!-- Manajemen Pesanan -->
+                    <div class="sidebar-item p-3 rounded-lg cursor-pointer" onclick="showPage('manajemen-pesanan')">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-lg">🛒</span>
+                            <span class="font-medium">Manajemen Pesanan</span>
+                        </div>
+                    </div>
+
+                    <!-- Manajemen Pengguna -->
+                    <div class="sidebar-item p-3 rounded-lg cursor-pointer" onclick="showPage('manajemen-pengguna')">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-lg">👥</span>
+                            <span class="font-medium">Manajemen Pengguna</span>
+                        </div>
+                    </div>
+
+                    <!-- Manajemen Group -->
+                    <div class="sidebar-item p-3 rounded-lg cursor-pointer" onclick="showPage('manajemen-group')">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-lg">👨‍👩‍👧‍👦</span>
+                            <span class="font-medium">Manajemen Group</span>
+                        </div>
+                    </div>
+
+                    <!-- Manajemen Artikel -->
+                    <div class="sidebar-item p-3 rounded-lg cursor-pointer" onclick="showPage('manajemen-artikel')">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-lg">📰</span>
+                            <span class="font-medium">Manajemen Artikel</span>
+                        </div>
+                    </div>
+
+                    <!-- Logout -->
+                    <div class="sidebar-item p-3 rounded-lg cursor-pointer text-red-600 hover:bg-red-50" onclick="logout()">
+                        <div class="flex items-center space-x-3">
+                            <span class="text-lg">🚪</span>
+                            <span class="font-medium">Logout</span>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 overflow-auto">
+            <div class="p-6">
+                <!-- Dashboard Content -->
+                <div id="dashboard-content">
+                    <div class="mb-6">
+                        <h1 class="text-2xl font-bold text-gray-800">Dashboard</h1>
+                        <p class="text-gray-600">Selamat datang di panel admin ASN Academy</p>
+                    </div>
+
+                    <!-- Statistics Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <!-- Total Paket Terjual -->
+                        <div class="stat-card bg-white rounded-xl shadow-sm p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">Total Paket Terjual</p>
+                                    <p class="text-3xl font-bold text-blue-600">1,247</p>
+                                    <p class="text-sm text-green-600">+12% dari bulan lalu</p>
+                                </div>
+                                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <span class="text-2xl">📦</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Total Pengguna -->
+                        <div class="stat-card bg-white rounded-xl shadow-sm p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">Total Pengguna</p>
+                                    <p class="text-3xl font-bold text-green-600">3,892</p>
+                                    <p class="text-sm text-green-600">+8% dari bulan lalu</p>
+                                </div>
+                                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <span class="text-2xl">👥</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ujian Aktif -->
+                        <div class="stat-card bg-white rounded-xl shadow-sm p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">Ujian Aktif</p>
+                                    <p class="text-3xl font-bold text-purple-600">24</p>
+                                    <p class="text-sm text-blue-600">3 jadwal hari ini</p>
+                                </div>
+                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                    <span class="text-2xl">📝</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pendapatan Bulan Ini -->
+                        <div class="stat-card bg-white rounded-xl shadow-sm p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">Pendapatan Bulan Ini</p>
+                                    <p class="text-3xl font-bold text-orange-600">Rp 45.2M</p>
+                                    <p class="text-sm text-green-600">+15% dari bulan lalu</p>
+                                </div>
+                                <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                                    <span class="text-2xl">💰</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts and Recent Activity -->
+                    <div class="grid lg:grid-cols-2 gap-6 mb-8">
+                        <!-- Sales Chart -->
+                        <div class="bg-white rounded-xl shadow-sm p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Penjualan Paket (7 Hari Terakhir)</h3>
+                            <div class="chart-container">
+                                <canvas id="salesChart" class="w-full h-full"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Recent Orders -->
+                        <div class="bg-white rounded-xl shadow-sm p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Pesanan Terbaru</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                            <span class="text-blue-600 font-semibold text-sm">JD</span>
+                                        </div>
+                                        <div>
+                                            <p class="font-semibold text-gray-800">John Doe</p>
+                                            <p class="text-sm text-gray-600">Paket SKD Premium</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="font-semibold text-green-600">Rp 150.000</p>
+                                        <p class="text-xs text-gray-500">2 menit lalu</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                            <span class="text-green-600 font-semibold text-sm">SA</span>
+                                        </div>
+                                        <div>
+                                            <p class="font-semibold text-gray-800">Sari Andini</p>
+                                            <p class="text-sm text-gray-600">Paket SKB Guru</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="font-semibold text-green-600">Rp 200.000</p>
+                                        <p class="text-xs text-gray-500">5 menit lalu</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                                            <span class="text-purple-600 font-semibold text-sm">BP</span>
+                                        </div>
+                                        <div>
+                                            <p class="font-semibold text-gray-800">Budi Pratama</p>
+                                            <p class="text-sm text-gray-600">Paket SKD Basic</p>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="font-semibold text-green-600">Rp 75.000</p>
+                                        <p class="text-xs text-gray-500">10 menit lalu</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <button class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-semibold">
+                                    Lihat Semua Pesanan
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upcoming Tests and Quick Actions -->
+                    <div class="grid lg:grid-cols-2 gap-6">
+                        <!-- Jadwal Tes Hari Ini -->
+                        <div class="bg-white rounded-xl shadow-sm p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Jadwal Tes Hari Ini</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-3 border border-blue-200 bg-blue-50 rounded-lg">
+                                    <div>
+                                        <p class="font-semibold text-blue-800">SKD Batch 1</p>
+                                        <p class="text-sm text-blue-600">09:00 - 11:00 WIB</p>
+                                        <p class="text-xs text-blue-500">45 peserta terdaftar</p>
+                                    </div>
+                                    <div class="bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                                        Aktif
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between p-3 border border-green-200 bg-green-50 rounded-lg">
+                                    <div>
+                                        <p class="font-semibold text-green-800">SKB Guru Batch 2</p>
+                                        <p class="text-sm text-green-600">13:00 - 15:00 WIB</p>
+                                        <p class="text-xs text-green-500">32 peserta terdaftar</p>
+                                    </div>
+                                    <div class="bg-green-600 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                                        Siap
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between p-3 border border-orange-200 bg-orange-50 rounded-lg">
+                                    <div>
+                                        <p class="font-semibold text-orange-800">Try Out SKD</p>
+                                        <p class="text-sm text-orange-600">19:00 - 21:00 WIB</p>
+                                        <p class="text-xs text-orange-500">128 peserta terdaftar</p>
+                                    </div>
+                                    <div class="bg-orange-600 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                                        Menunggu
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Actions -->
+                        <div class="bg-white rounded-xl shadow-sm p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Aksi Cepat</h3>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button onclick="showPage('daftar-soal')" class="p-4 border border-blue-200 rounded-lg hover:bg-blue-50 transition-colors text-center">
+                                    <div class="text-2xl mb-2">📝</div>
+                                    <div class="text-sm font-semibold text-gray-800">Tambah Soal</div>
+                                </button>
+
+                                <button onclick="showPage('semua-paket')" class="p-4 border border-green-200 rounded-lg hover:bg-green-50 transition-colors text-center">
+                                    <div class="text-2xl mb-2">📦</div>
+                                    <div class="text-sm font-semibold text-gray-800">Buat Paket</div>
+                                </button>
+
+                                <button onclick="showPage('jadwal-tes')" class="p-4 border border-purple-200 rounded-lg hover:bg-purple-50 transition-colors text-center">
+                                    <div class="text-2xl mb-2">⏰</div>
+                                    <div class="text-sm font-semibold text-gray-800">Jadwal Tes</div>
+                                </button>
+
+                                <button onclick="showPage('manajemen-pengguna')" class="p-4 border border-orange-200 rounded-lg hover:bg-orange-50 transition-colors text-center">
+                                    <div class="text-2xl mb-2">👥</div>
+                                    <div class="text-sm font-semibold text-gray-800">Kelola User</div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Other Pages Content (Hidden by default) -->
+                <div id="other-content" class="hidden">
+                    <div class="bg-white rounded-xl shadow-sm p-8 text-center">
+                        <div class="text-6xl mb-4">🚧</div>
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">Halaman Dalam Pengembangan</h2>
+                        <p class="text-gray-600 mb-4">Fitur ini sedang dalam tahap pengembangan dan akan segera tersedia.</p>
+                        <button onclick="showDashboard()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors font-semibold">
+                            Kembali ke Dashboard
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Admin Panel Functions
+        
+        // Toggle submenu
+        function toggleSubmenu(menuId) {
+            const submenu = document.getElementById(menuId + '-submenu');
+            const icon = document.getElementById(menuId + '-icon');
+            
+            if (submenu.classList.contains('open')) {
+                submenu.classList.remove('open');
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                // Close all other submenus
+                document.querySelectorAll('.submenu').forEach(menu => {
+                    menu.classList.remove('open');
+                });
+                document.querySelectorAll('.submenu').forEach((menu, index) => {
+                    const iconId = menu.id.replace('-submenu', '-icon');
+                    const iconElement = document.getElementById(iconId);
+                    if (iconElement) {
+                        iconElement.style.transform = 'rotate(0deg)';
+                    }
+                });
+                
+                submenu.classList.add('open');
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        // Show dashboard
+        function showDashboard() {
+            // Update active sidebar item
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector('.sidebar-item[onclick="showDashboard()"]').classList.add('active');
+            
+            // Show dashboard content
+            document.getElementById('dashboard-content').classList.remove('hidden');
+            document.getElementById('other-content').classList.add('hidden');
+            
+            // Initialize chart if not already done
+            if (!window.chartInitialized) {
+                initializeSalesChart();
+                window.chartInitialized = true;
+            }
+        }
+
+        // Show other pages
+        function showPage(pageId) {
+            // Update active sidebar item
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Hide dashboard, show other content
+            document.getElementById('dashboard-content').classList.add('hidden');
+            document.getElementById('other-content').classList.remove('hidden');
+        }
+
+        // Initialize sales chart
+        function initializeSalesChart() {
+            const canvas = document.getElementById('salesChart');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width = canvas.offsetWidth;
+            const height = canvas.height = canvas.offsetHeight;
+            
+            // Sample data for 7 days
+            const data = [45, 52, 38, 67, 73, 89, 95];
+            const labels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, width, height);
+            
+            // Chart settings
+            const padding = 40;
+            const chartWidth = width - padding * 2;
+            const chartHeight = height - padding * 2;
+            const maxValue = Math.max(...data);
+            const barWidth = chartWidth / data.length * 0.6;
+            const barSpacing = chartWidth / data.length * 0.4;
+            
+            // Draw bars
+            data.forEach((value, index) => {
+                const barHeight = (value / maxValue) * chartHeight;
+                const x = padding + index * (barWidth + barSpacing) + barSpacing / 2;
+                const y = height - padding - barHeight;
+                
+                // Create gradient
+                const gradient = ctx.createLinearGradient(0, y, 0, y + barHeight);
+                gradient.addColorStop(0, '#3b82f6');
+                gradient.addColorStop(1, '#1d4ed8');
+                
+                // Draw bar
+                ctx.fillStyle = gradient;
+                ctx.fillRect(x, y, barWidth, barHeight);
+                
+                // Draw value on top
+                ctx.fillStyle = '#374151';
+                ctx.font = '12px Inter';
+                ctx.textAlign = 'center';
+                ctx.fillText(value, x + barWidth / 2, y - 5);
+                
+                // Draw label at bottom
+                ctx.fillText(labels[index], x + barWidth / 2, height - padding + 20);
+            });
+        }
+
+        // Logout function
+        function logout() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            
+            modal.innerHTML = `
+                <div class="bg-white rounded-xl p-6 max-w-md mx-4">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-3xl">🚪</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Konfirmasi Logout</h3>
+                        <p class="text-gray-600 mb-6">Apakah Anda yakin ingin keluar dari admin panel?</p>
+                        <div class="flex space-x-3">
+                            <button onclick="this.closest('.fixed').remove()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">
+                                Batal
+                            </button>
+                            <button onclick="confirmLogout()" class="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors">
+                                Ya, Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        // Confirm logout
+        function confirmLogout() {
+            // Remove modal
+            document.querySelector('.fixed').remove();
+            
+            // Show logout message
+            showNotification('Berhasil logout. Terima kasih!', 'success');
+            
+            // Redirect after 2 seconds (in real app, this would redirect to login page)
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500';
+            
+            notification.className = `fixed top-4 right-4 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    if (document.body.contains(notification)) {
+                        document.body.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Initialize admin panel when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            showDashboard();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99585980e753b809',t:'MTc2MTYzMjY2MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

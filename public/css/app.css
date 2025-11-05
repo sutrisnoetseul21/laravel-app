@@ -1,0 +1,158 @@
+/* =================================================================== */
+/* == CSS UTAMA - TEMA BARU (KUNING & BIRU MUDA) == */
+/* =================================================================== */
+
+/* -- (REVISI) Variabel Warna Tema Baru -- */
+:root {
+    --primary-color: #FFC107;   /* Kuning Emas dari Logo */
+    --secondary-color: #36A9E1; /* Biru Muda/Cyan dari Logo */
+    --text-color: #495057;
+    --border-color: #dee2e6;
+    --light-gray-bg: #f8f9fa; /* Latar belakang abu-abu muda */
+}
+
+/* -- Pengaturan Dasar -- */
+body {
+    font-family: 'Poppins', sans-serif;
+    scroll-behavior: smooth;
+    background-color: var(--light-gray-bg);
+}
+
+/* -- Tombol -- */
+/* (REVISI) Tombol utama sekarang berwarna biru muda */
+.btn-primary {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+    font-weight: 600;
+}
+.btn-primary:hover {
+    background-color: #2a8fc4;
+    border-color: #2a8fc4;
+}
+
+/* -- Teks -- */
+/* (REVISI) 'text-primary' sekarang akan berwarna kuning */
+.text-primary { color: var(--primary-color) !important; }
+.text-secondary { color: var(--secondary-color) !important; }
+
+
+/* == GAYA NAVBAR DINAMIS == */
+.navbar {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+.navbar-nav .nav-link {
+    font-size: 1rem;
+    font-weight: 500;
+    margin: 0 0.5rem;
+    padding: 0.5rem 1rem;
+    color: #555;
+    border-radius: 2rem;
+    transition: all 0.3s ease;
+}
+/* (REVISI) Shape aktif sekarang berwarna kuning */
+.navbar-nav .nav-link.active {
+    background-color: var(--primary-color);
+    color: #212529 !important; /* Teks gelap agar kontras di atas kuning */
+    font-weight: 600;
+}
+.navbar-nav .nav-link:not(.active):hover {
+    color: var(--primary-color) !important;
+}
+.navbar .btn {
+    font-weight: 600;
+    padding: 0.5rem 1.2rem;
+}
+.testimonial-header {
+    background-color: var(--primary-color); /* Latar belakang menjadi kuning */
+    color: #212529; /* Teks menjadi gelap agar kontras */
+}
+
+/* == GAYA SECTION LAINNYA == */
+/* ... (sisa kode CSS Anda untuk hero section, section-title, dll. bisa tetap sama atau disesuaikan jika perlu) ... */
+.section-title h2::after {
+    background: var(--primary-color); /* Garis bawah judul section menjadi kuning */
+}
+
+/* =================================== */
+/* == STYLES UNTUK HALAMAN UJIAN == */
+/* =================================== */
+.exam-wrapper {
+    display: flex;
+    background-color: #f4f7f6; /* Warna latar belakang body khusus halaman ujian */
+}
+
+.exam-content {
+    flex-grow: 1;
+    min-height: 100vh;
+    padding: 1.5rem 3rem; /* Sesuaikan padding */
+}
+
+.exam-sidebar {
+    width: 320px;
+    flex-shrink: 0;
+    background: #fff;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    border-left: 1px solid #ddd;
+    padding: 1rem; /* Tambah padding */
+}
+
+/* Grid Navigasi Soal */
+.question-nav-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+}
+
+/* Tombol Navigasi Nomor Soal */
+.question-nav-item {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #333;
+    background-color: #fff;
+    position: relative; /* Ini penting agar posisi absolut anak bekerja */
+    font-weight: bold; /* Buat angka tebal */
+    cursor: pointer; /* Tunjukkan ini bisa diklik */
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s; /* Efek hover */
+}
+
+/* Status Tombol */
+.question-nav-item:hover {
+     background-color: #f0f0f0;
+}
+
+.question-nav-item.active {
+    background-color: var(--bs-primary); /* Warna primer Bootstrap Anda */
+    color: white;
+    border-color: var(--bs-primary);
+}
+.question-nav-item.active:hover {
+    background-color: var(--bs-primary-dark); /* Warna lebih gelap saat hover */
+    border-color: var(--bs-primary-dark);
+}
+
+.question-nav-item.answered {
+    background-color: #e0e0e0; /* Warna abu-abu untuk yang sudah dijawab */
+    border-color: #ccc;
+}
+ .question-nav-item.answered:hover {
+    background-color: #d5d5d5;
+}
+.promo-img {
+    width: 100%;
+    height: 200px; /* Atur tinggi sesuai kebutuhan */
+    object-fit: cover; /* Gambar akan dipaksa proporsional dan memenuhi area */
+    border-radius: 1rem;
+}
+/* Indikator Jawaban (Hur

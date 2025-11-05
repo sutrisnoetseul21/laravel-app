@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Soal Ujian</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        .question-card {
+            transition: all 0.2s ease;
+        }
+        .question-card:hover {
+            background-color: #f8fafc;
+        }
+        .checkbox-custom {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #d1d5db;
+            border-radius: 4px;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .checkbox-custom:checked {
+            background-color: #3b82f6;
+            border-color: #3b82f6;
+            background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='m13.854 3.646-7.5 7.5a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6 10.293l7.146-7.147a.5.5 0 0 1 .708.708z'/%3e%3c/svg%3e");
+        }
+        .checkbox-custom:hover {
+            border-color: #3b82f6;
+        }
+        .category-header {
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+        }
+        .save-button {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            transition: all 0.3s ease;
+        }
+        .save-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+        }
+        .back-button:hover {
+            background-color: #f3f4f6;
+        }
+        .selected-count {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="bg-gray-50 min-h-full"><!-- Header -->
+  <div class="bg-white shadow-sm border-b border-gray-200">
+   <div class="max-w-6xl mx-auto px-4 py-6">
+    <div class="flex items-center justify-between">
+     <div>
+      <h1 class="text-2xl font-bold text-gray-900 mb-2">Kelola Soal untuk Ujian: <span id="exam-title" class="text-blue-600">SKD 1</span></h1><button onclick="goBack()" class="back-button flex items-center space-x-2 text-gray-600 hover:text-gray-800 transition-colors px-3 py-2 rounded-lg">
+       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+       </svg><span id="back-button-text">Kembali ke Daftar Ujian</span> </button>
+     </div><!-- Selected Counter -->
+     <div class="selected-count text-white px-4 py-2 rounded-lg font-semibold"><span id="selected-count">0</span> soal dipilih
+     </div>
+    </div>
+   </div>
+  </div><!-- Main Content -->
+  <div class="max-w-6xl mx-auto px-4 py-8"><!-- Instructions -->
+   <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-8">
+    <div class="flex items-start space-x-3">
+     <svg class="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+     </svg>
+     <div>
+      <h3 class="font-medium text-blue-900 mb-1">Instruksi</h3>
+      <p id="instruction-text" class="text-blue-800 text-sm">Centang soal yang ingin dimasukkan ke dalam ujian ini. Soal yang sudah dipilih akan tercentang secara otomatis.</p>
+     </div>
+    </div>
+   </div><!-- Category Selection -->
+   <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
+    <h2 class="text-lg font-semibold text-gray-800 mb-4">📂 Pilih Kategori Soal</h2>
+    <div class="flex items-center space-x-4"><label for="category-dropdown" class="text-sm font-medium text-gray-700 whitespace-nowrap"> Kategori: </label> <select id="category-dropdown" onchange="handleCategoryChange()" class="flex-1 max-w-md px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-gray-900 shadow-sm"> <option value="">-- Pilih Kategori Soal --</option> <option value="skd1-intelegensi">SKD-1 - Tes Intelegensi Umum (7 soal)</option> <option value="skd1s-intelegensi">SKD 1s - TES INTELEGENSI UMUM (1 soal)</option> <option value="skd1-karakteristik">SKD-1 - Tes Karakteristik Pribadi (1 soal)</option> </select> <button onclick="clearCategory()" class="px-4 py-3 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors" title="Reset Pilihan">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+      </svg></button>
+    </div>
+   </div><!-- Selected Category Display -->
+   <div id="selected-category-info" class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 hidden">
+    <div class="flex items-center space-x-3">
+     <svg class="w-5 h-5 text-blue-600" fill="currentColor" viewbox="0 0 20 20"><path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path>
+     </svg>
+     <div>
+      <h3 class="font-medium text-blue-900">Kategori Dipilih:</h3>
+      <p id="selected-category-name" class="text-blue-800 text-sm"></p>
+     </div><button onclick="clearCategory()" class="ml-auto text-blue-600 hover:text-blue-800">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+      </svg></button>
+    </div>
+   </div><!-- Questions List (Initially Hidden) -->
+   <div id="questions-container" class="hidden">
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+     <div class="category-header px-6 py-4 border-b border-gray-200">
+      <div class="flex items-center justify-between">
+       <h2 id="questions-title" class="text-lg font-semibold text-gray-800"></h2><span id="questions-count" class="bg-gray-600 text-white text-sm px-3 py-1 rounded-full"></span>
+      </div>
+     </div>
+     <div id="questions-list" class="divide-y divide-gray-100"><!-- Questions will be loaded here dynamically -->
+     </div>
+    </div>
+   </div><!-- Empty State -->
+   <div id="empty-state" class="text-center py-12">
+    <div class="max-w-md mx-auto">
+     <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+     </svg>
+     <h3 class="text-lg font-semibold text-gray-800 mb-2">Pilih Kategori Soal</h3>
+     <p class="text-gray-600">Silakan pilih kategori soal terlebih dahulu untuk melihat daftar soal yang tersedia.</p>
+    </div>
+   </div><!-- Action Buttons -->
+   <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center"><!-- Select All / Deselect All -->
+    <div class="flex gap-3"><button onclick="selectAll()" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-300 transition-colors font-medium"> ✅ Pilih Semua </button> <button onclick="deselectAll()" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-300 transition-colors font-medium"> ❌ Batal Pilih Semua </button>
+    </div><!-- Save Button --> <button onclick="saveSelection()" class="save-button text-white px-8 py-3 rounded-lg font-semibold text-lg shadow-lg"> 💾 Simpan Pilihan Soal </button>
+   </div><!-- Summary -->
+   <div class="mt-8 bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+    <h3 class="text-lg font-semibold text-gray-800 mb-4">📊 Ringkasan Pilihan</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+     <div class="text-center p-4 bg-blue-50 rounded-lg">
+      <div class="text-2xl font-bold text-blue-600" id="total-available">
+       9
+      </div>
+      <div class="text-sm text-blue-800">
+       Total Soal Tersedia
+      </div>
+     </div>
+     <div class="text-center p-4 bg-green-50 rounded-lg">
+      <div class="text-2xl font-bold text-green-600" id="total-selected">
+       0
+      </div>
+      <div class="text-sm text-green-800">
+       Soal Dipilih
+      </div>
+     </div>
+     <div class="text-center p-4 bg-gray-50 rounded-lg">
+      <div class="text-2xl font-bold text-gray-600" id="total-remaining">
+       9
+      </div>
+      <div class="text-sm text-gray-800">
+       Soal Tersisa
+      </div>
+     </div>
+    </div>
+   </div>
+  </div><!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300">
+   <div class="flex items-center space-x-2"><span id="toast-icon">✅</span> <span id="toast-message">Pilihan soal berhasil disimpan!</span>
+   </div>
+  </div>
+  <script>
+        let selectedQuestions = [];
+        let currentCategory = null;
+        const totalQuestions = 9;
+
+        // Questions data by category
+        const questionsData = {
+            'skd1-intelegensi': {
+                title: 'SKD-1 - Tes Intelegensi Umum',
+                count: 7,
+                color: 'blue',
+                questions: [
+                    { id: 'q2', number: 2, text: 'soal 2' },
+                    { id: 'q3', number: 3, text: '5+5=...' },
+                    { id: 'q4', number: 4, text: 'Gambar ini gambar apa' },
+                    { id: 'q5', number: 5, text: 'Gambar 2vd' },
+                    { id: 'q6', number: 6, text: 'soal 2 bary' },
+                    { id: 'q9', number: 9, text: 'sas' },
+                    { id: 'q10', number: 10, text: 'sskdnasas saasc' }
+                ]
+            },
+            'skd1s-intelegensi': {
+                title: 'SKD 1s - TES INTELEGENSI UMUM',
+                count: 1,
+                color: 'purple',
+                questions: [
+                    { id: 'q11', number: 11, text: 'asdsds' }
+                ]
+            },
+            'skd1-karakteristik': {
+                title: 'SKD-1 - Tes Karakteristik Pribadi',
+                count: 1,
+                color: 'green',
+                questions: [
+                    { id: 'q1', number: 1, text: 'ini soal SKD 1' }
+                ]
+            }
+        };
+
+        // Default config
+        const defaultConfig = {
+            exam_title: "SKD 1",
+            back_button_text: "Kembali ke Daftar Ujian",
+            instruction_text: "Centang soal yang ingin dimasukkan ke dalam ujian ini. Soal yang sudah dipilih akan tercentang secara otomatis."
+        };
+
+        // Element SDK functions
+        async function onConfigChange(config) {
+            const examTitle = config.exam_title || defaultConfig.exam_title;
+            const backButtonText = config.back_button_text || defaultConfig.back_button_text;
+            const instructionText = config.instruction_text || defaultConfig.instruction_text;
+            
+            document.getElementById('exam-title').textContent = examTitle;
+            document.getElementById('back-button-text').textContent = backButtonText;
+            document.getElementById('instruction-text').textContent = instructionText;
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["exam_title", config.exam_title || defaultConfig.exam_title],
+                ["back_button_text", config.back_button_text || defaultConfig.back_button_text],
+                ["instruction_text", config.instruction_text || defaultConfig.instruction_text]
+            ]);
+        }
+
+        // Handle dropdown category change
+        function handleCategoryChange() {
+            const dropdown = document.getElementById('category-dropdown');
+            const categoryId = dropdown.value;
+            
+            if (categoryId) {
+                selectCategory(categoryId);
+            } else {
+                clearCategory();
+            }
+        }
+
+        // Select category and load questions
+        function selectCategory(categoryId) {
+            currentCategory = categoryId;
+            const categoryData = questionsData[categoryId];
+            
+            // Update dropdown selection
+            document.getElementById('category-dropdown').value = categoryId;
+            
+            // Update selected category info
+            document.getElementById('selected-category-name').textContent = categoryData.title;
+            document.getElementById('selected-category-info').classList.remove('hidden');
+            
+            // Update questions container
+            document.getElementById('questions-title').textContent = categoryData.title;
+            document.getElementById('questions-count').textContent = `${categoryData.count} soal total`;
+            
+            // Load questions
+            loadQuestions(categoryData);
+            
+            // Show questions container and hide empty state
+            document.getElementById('questions-container').classList.remove('hidden');
+            document.getElementById('empty-state').classList.add('hidden');
+            
+            showToast(`📂 Kategori "${categoryData.title}" dipilih`, 'info');
+        }
+
+        // Clear category selection
+        function clearCategory() {
+            currentCategory = null;
+            
+            // Reset dropdown
+            document.getElementById('category-dropdown').value = '';
+            
+            // Hide category info and questions
+            document.getElementById('selected-category-info').classList.add('hidden');
+            document.getElementById('questions-container').classList.add('hidden');
+            document.getElementById('empty-state').classList.remove('hidden');
+            
+            // Clear selected questions from this category
+            selectedQuestions = selectedQuestions.filter(qId => {
+                const questionExists = Object.values(questionsData).some(cat => 
+                    cat.questions.some(q => q.id === qId)
+                );
+                return questionExists;
+            });
+            
+            updateSelectedCount();
+            showToast('❌ Pilihan kategori dibatalkan', 'info');
+        }
+
+
+
+        // Load questions for selected category
+        function loadQuestions(categoryData) {
+            const questionsList = document.getElementById('questions-list');
+            questionsList.innerHTML = '';
+            
+            categoryData.questions.forEach(question => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question-card px-6 py-4 flex items-center space-x-4';
+                
+                const isChecked = selectedQuestions.includes(question.id) ? 'checked' : '';
+                
+                questionElement.innerHTML = `
+                    <input type="checkbox" class="checkbox-custom" id="${question.id}" onchange="updateSelectedCount()" ${isChecked}>
+                    <label for="${question.id}" class="flex-1 cursor-pointer">
+                        <div class="flex items-center space-x-3">
+                            <span class="bg-${categoryData.color}-100 text-${categoryData.color}-800 text-sm font-medium px-2 py-1 rounded">#${question.number}</span>
+                            <span class="text-gray-800">${question.text}</span>
+                        </div>
+                    </label>
+                `;
+                
+                questionsList.appendChild(questionElement);
+            });
+        }
+
+        // Update selected count
+        function updateSelectedCount() {
+            const checkboxes = document.querySelectorAll('.checkbox-custom');
+            selectedQuestions = [];
+            
+            checkboxes.forEach(checkbox => {
+                if (checkbox.checked) {
+                    selectedQuestions.push(checkbox.id);
+                }
+            });
+            
+            const selectedCount = selectedQuestions.length;
+            const remaining = totalQuestions - selectedCount;
+            
+            // Update counters
+            document.getElementById('selected-count').textContent = selectedCount;
+            document.getElementById('total-selected').textContent = selectedCount;
+            document.getElementById('total-remaining').textContent = remaining;
+            
+            // Update counter color
+            const counterElement = document.querySelector('.selected-count');
+            if (selectedCount === 0) {
+                counterElement.className = 'bg-gray-500 text-white px-4 py-2 rounded-lg font-semibold';
+            } else {
+                counterElement.className = 'selected-count text-white px-4 py-2 rounded-lg font-semibold';
+            }
+        }
+
+        // Select all questions in current category
+        function selectAll() {
+            if (!currentCategory) {
+                showToast('⚠️ Pilih kategori terlebih dahulu!', 'warning');
+                return;
+            }
+            
+            const checkboxes = document.querySelectorAll('.checkbox-custom');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = true;
+            });
+            updateSelectedCount();
+            showToast('✅ Semua soal dalam kategori berhasil dipilih!', 'success');
+        }
+
+        // Deselect all questions in current category
+        function deselectAll() {
+            if (!currentCategory) {
+                showToast('⚠️ Pilih kategori terlebih dahulu!', 'warning');
+                return;
+            }
+            
+            const checkboxes = document.querySelectorAll('.checkbox-custom');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            updateSelectedCount();
+            showToast('❌ Semua pilihan soal dalam kategori dibatalkan!', 'info');
+        }
+
+        // Save selection
+        function saveSelection() {
+            if (selectedQuestions.length === 0) {
+                showToast('⚠️ Pilih minimal 1 soal untuk disimpan!', 'warning');
+                return;
+            }
+            
+            // Simulate saving process
+            const saveButton = document.querySelector('.save-button');
+            const originalText = saveButton.textContent;
+            
+            saveButton.textContent = '💾 Menyimpan...';
+            saveButton.disabled = true;
+            saveButton.style.opacity = '0.7';
+            
+            setTimeout(() => {
+                saveButton.textContent = originalText;
+                saveButton.disabled = false;
+                saveButton.style.opacity = '1';
+                
+                showToast(`✅ ${selectedQuestions.length} soal berhasil disimpan untuk ujian!`, 'success');
+            }, 1500);
+        }
+
+        // Go back function
+        function goBack() {
+            showToast('🔙 Kembali ke daftar ujian...', 'info');
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+            
+            // Set message
+            toastMessage.textContent = message;
+            
+            // Set icon and color based on type
+            switch (type) {
+                case 'success':
+                    toastIcon.textContent = '✅';
+                    toast.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300';
+                    break;
+                case 'error':
+                    toastIcon.textContent = '❌';
+                    toast.className = 'fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300';
+                    break;
+                case 'info':
+                    toastIcon.textContent = 'ℹ️';
+                    toast.className = 'fixed top-4 right-4 bg-blue-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300';
+                    break;
+                case 'warning':
+                    toastIcon.textContent = '⚠️';
+                    toast.className = 'fixed top-4 right-4 bg-yellow-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300';
+                    break;
+            }
+            
+            // Show toast
+            toast.classList.remove('translate-x-full');
+            
+            // Hide toast after 3 seconds
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+            }, 3000);
+        }
+
+        // Initialize app
+        async function initializeApp() {
+            try {
+                // Initialize Element SDK
+                if (window.elementSdk) {
+                    await window.elementSdk.init({
+                        defaultConfig,
+                        onConfigChange,
+                        mapToCapabilities,
+                        mapToEditPanelValues
+                    });
+                }
+                
+                // Initialize counters
+                updateSelectedCount();
+            } catch (error) {
+                console.error("Initialization error:", error);
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9964273146006cec',t:'MTc2MTc1NjQyOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

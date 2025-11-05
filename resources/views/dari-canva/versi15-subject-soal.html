@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mata Pelajaran - Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        .table-row {
+            transition: all 0.2s ease;
+        }
+        .table-row:hover {
+            background-color: #f8fafc;
+        }
+        .action-btn {
+            transition: all 0.2s ease;
+        }
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+        .modal {
+            backdrop-filter: blur(4px);
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="bg-gray-50 p-6"><!-- Main Content -->
+  <div class="max-w-7xl mx-auto"><!-- Header Section -->
+   <div class="flex items-center justify-between mb-6">
+    <div>
+     <h1 class="text-2xl font-bold text-gray-800 mb-2">Mata Pelajaran</h1>
+     <p class="text-gray-600">Kelola mata pelajaran untuk mengorganisir soal berdasarkan bidang studi</p>
+    </div><button onclick="openModal('add')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"> <span>➕</span> <span>Tambah Mata Pelajaran</span> </button>
+   </div><!-- Table -->
+   <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+    <table class="w-full">
+     <thead class="bg-gray-50">
+      <tr>
+       <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
+       <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Pelajaran</th>
+       <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kategori Soal</th>
+       <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Singkatan Mapel</th>
+       <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Passing Grade</th>
+       <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+      </tr>
+     </thead>
+     <tbody class="bg-white divide-y divide-gray-200" id="table-body">
+      <tr class="table-row">
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">1</td>
+       <td class="px-6 py-4 whitespace-nowrap">
+        <div class="text-sm font-medium text-gray-900">
+         Matematika
+        </div></td>
+       <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">CPNS</span></td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">MTK</td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">75</td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+        <div class="flex space-x-2"><button onclick="viewData(1, 'Matematika', 'CPNS', 'MTK', 75)" class="action-btn bg-green-100 text-green-600 p-2 rounded-lg hover:bg-green-200 transition-colors" title="Lihat Detail">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+          </svg></button> <button onclick="editData(1, 'Matematika', 'CPNS', 'MTK', 75)" class="action-btn bg-blue-100 text-blue-600 p-2 rounded-lg hover:bg-blue-200 transition-colors" title="Edit">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+          </svg></button> <button onclick="deleteData(1, 'Matematika')" class="action-btn bg-red-100 text-red-600 p-2 rounded-lg hover:bg-red-200 transition-colors" title="Hapus">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+          </svg></button>
+        </div></td>
+      </tr>
+      <tr class="table-row">
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">2</td>
+       <td class="px-6 py-4 whitespace-nowrap">
+        <div class="text-sm font-medium text-gray-900">
+         Bahasa Indonesia
+        </div></td>
+       <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">PPPK</span></td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">BIND</td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">70</td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+        <div class="flex space-x-2"><button onclick="viewData(2, 'Bahasa Indonesia', 'PPPK', 'BIND', 70)" class="action-btn bg-green-100 text-green-600 p-2 rounded-lg hover:bg-green-200 transition-colors" title="Lihat Detail">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+          </svg></button> <button onclick="editData(2, 'Bahasa Indonesia', 'PPPK', 'BIND', 70)" class="action-btn bg-blue-100 text-blue-600 p-2 rounded-lg hover:bg-blue-200 transition-colors" title="Edit">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+          </svg></button> <button onclick="deleteData(2, 'Bahasa Indonesia')" class="action-btn bg-red-100 text-red-600 p-2 rounded-lg hover:bg-red-200 transition-colors" title="Hapus">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+          </svg></button>
+        </div></td>
+      </tr>
+      <tr class="table-row">
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">3</td>
+       <td class="px-6 py-4 whitespace-nowrap">
+        <div class="text-sm font-medium text-gray-900">
+         Ilmu Pengetahuan Alam
+        </div></td>
+       <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">Kedinasan</span></td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">IPA</td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">80</td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+        <div class="flex space-x-2"><button onclick="viewData(3, 'Ilmu Pengetahuan Alam', 'Kedinasan', 'IPA', 80)" class="action-btn bg-green-100 text-green-600 p-2 rounded-lg hover:bg-green-200 transition-colors" title="Lihat Detail">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+          </svg></button> <button onclick="editData(3, 'Ilmu Pengetahuan Alam', 'Kedinasan', 'IPA', 80)" class="action-btn bg-blue-100 text-blue-600 p-2 rounded-lg hover:bg-blue-200 transition-colors" title="Edit">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+          </svg></button> <button onclick="deleteData(3, 'Ilmu Pengetahuan Alam')" class="action-btn bg-red-100 text-red-600 p-2 rounded-lg hover:bg-red-200 transition-colors" title="Hapus">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+          </svg></button>
+        </div></td>
+      </tr>
+      <tr class="table-row">
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">4</td>
+       <td class="px-6 py-4 whitespace-nowrap">
+        <div class="text-sm font-medium text-gray-900">
+         Ilmu Pengetahuan Sosial
+        </div></td>
+       <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">TNI/Polri</span></td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">IPS</td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">65</td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+        <div class="flex space-x-2"><button onclick="viewData(4, 'Ilmu Pengetahuan Sosial', 'TNI/Polri', 'IPS', 65)" class="action-btn bg-green-100 text-green-600 p-2 rounded-lg hover:bg-green-200 transition-colors" title="Lihat Detail">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+          </svg></button> <button onclick="editData(4, 'Ilmu Pengetahuan Sosial', 'TNI/Polri', 'IPS', 65)" class="action-btn bg-blue-100 text-blue-600 p-2 rounded-lg hover:bg-blue-200 transition-colors" title="Edit">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+          </svg></button> <button onclick="deleteData(4, 'Ilmu Pengetahuan Sosial')" class="action-btn bg-red-100 text-red-600 p-2 rounded-lg hover:bg-red-200 transition-colors" title="Hapus">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+          </svg></button>
+        </div></td>
+      </tr>
+      <tr class="table-row">
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">5</td>
+       <td class="px-6 py-4 whitespace-nowrap">
+        <div class="text-sm font-medium text-gray-900">
+         Bahasa Inggris
+        </div></td>
+       <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">BUMN</span></td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">BING</td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">70</td>
+       <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+        <div class="flex space-x-2"><button onclick="viewData(5, 'Bahasa Inggris', 'BUMN', 'BING', 70)" class="action-btn bg-green-100 text-green-600 p-2 rounded-lg hover:bg-green-200 transition-colors" title="Lihat Detail">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+          </svg></button> <button onclick="editData(5, 'Bahasa Inggris', 'BUMN', 'BING', 70)" class="action-btn bg-blue-100 text-blue-600 p-2 rounded-lg hover:bg-blue-200 transition-colors" title="Edit">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+          </svg></button> <button onclick="deleteData(5, 'Bahasa Inggris')" class="action-btn bg-red-100 text-red-600 p-2 rounded-lg hover:bg-red-200 transition-colors" title="Hapus">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+          </svg></button>
+        </div></td>
+      </tr>
+     </tbody>
+    </table>
+   </div>
+  </div><!-- Modal Add/Edit -->
+  <div id="form-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden flex items-center justify-center z-50">
+   <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+    <div class="flex items-center justify-between mb-4">
+     <h3 id="modal-title" class="text-xl font-bold text-gray-800">Tambah Mata Pelajaran</h3><button onclick="closeModal()" class="text-gray-400 hover:text-gray-600"> <span class="text-2xl">×</span> </button>
+    </div>
+    <form id="subject-form" onsubmit="submitForm(event)"><input type="hidden" id="subject-id" value="">
+     <div class="mb-4"><label for="subject-name" class="block text-sm font-medium text-gray-700 mb-2">Nama Pelajaran</label> <input type="text" id="subject-name" name="subject-name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Masukkan nama mata pelajaran">
+     </div>
+     <div class="mb-4"><label for="subject-category" class="block text-sm font-medium text-gray-700 mb-2">Kategori Soal</label> <select id="subject-category" name="subject-category" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"> <option value="">Pilih Kategori Soal</option> <option value="CPNS">CPNS</option> <option value="PPPK">PPPK</option> <option value="Kedinasan">Kedinasan</option> <option value="TNI/Polri">TNI/Polri</option> <option value="BUMN">BUMN</option> </select>
+     </div>
+     <div class="mb-4"><label for="subject-abbreviation" class="block text-sm font-medium text-gray-700 mb-2">Singkatan Mapel</label> <input type="text" id="subject-abbreviation" name="subject-abbreviation" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Contoh: MTK, BIND, IPA">
+     </div>
+     <div class="mb-6"><label for="passing-grade" class="block text-sm font-medium text-gray-700 mb-2">Passing Grade</label> <input type="number" id="passing-grade" name="passing-grade" required min="0" max="100" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Masukkan nilai minimum kelulusan">
+     </div>
+     <div class="flex space-x-3"><button type="button" onclick="closeModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors"> Batal </button> <button type="submit" id="submit-btn" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors"> Simpan </button>
+     </div>
+    </form>
+   </div>
+  </div><!-- Modal View -->
+  <div id="view-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden flex items-center justify-center z-50">
+   <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+    <div class="flex items-center justify-between mb-4">
+     <h3 class="text-xl font-bold text-gray-800">Detail Mata Pelajaran</h3><button onclick="closeViewModal()" class="text-gray-400 hover:text-gray-600"> <span class="text-2xl">×</span> </button>
+    </div>
+    <div class="space-y-4">
+     <div><label class="block text-sm font-medium text-gray-700 mb-1">Nama Pelajaran</label>
+      <div id="view-subject-name" class="text-gray-900 font-semibold"></div>
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-1">Kategori Soal</label>
+      <div id="view-subject-category" class="text-gray-900"></div>
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-1">Singkatan Mapel</label>
+      <div id="view-subject-abbreviation" class="text-gray-900"></div>
+     </div>
+     <div><label class="block text-sm font-medium text-gray-700 mb-1">Passing Grade</label>
+      <div id="view-passing-grade" class="text-gray-900"></div>
+     </div>
+    </div>
+    <div class="mt-6"><button onclick="closeViewModal()" class="w-full bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors"> Tutup </button>
+    </div>
+   </div>
+  </div><!-- Modal Delete Confirmation -->
+  <div id="delete-modal" class="fixed inset-0 bg-black bg-opacity-50 modal hidden flex items-center justify-center z-50">
+   <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+    <div class="text-center">
+     <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4"><span class="text-red-600 text-2xl">⚠️</span>
+     </div>
+     <h3 class="text-xl font-bold text-gray-800 mb-2">Konfirmasi Hapus</h3>
+     <p class="text-gray-600 mb-6">Apakah Anda yakin ingin menghapus mata pelajaran "<span id="delete-subject-name" class="font-semibold"></span>"?</p>
+     <div class="flex space-x-3"><button onclick="closeDeleteModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors"> Batal </button> <button onclick="confirmDelete()" id="confirm-delete-btn" class="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors"> Hapus </button>
+     </div>
+    </div>
+   </div>
+  </div><!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300"><span id="toast-message"></span>
+  </div>
+  <script>
+        let currentEditId = null;
+        let currentDeleteId = null;
+        let subjects = [
+            { id: 1, name: 'Matematika', category: 'CPNS', abbreviation: 'MTK', passingGrade: 75 },
+            { id: 2, name: 'Bahasa Indonesia', category: 'PPPK', abbreviation: 'BIND', passingGrade: 70 },
+            { id: 3, name: 'Ilmu Pengetahuan Alam', category: 'Kedinasan', abbreviation: 'IPA', passingGrade: 80 },
+            { id: 4, name: 'Ilmu Pengetahuan Sosial', category: 'TNI/Polri', abbreviation: 'IPS', passingGrade: 65 },
+            { id: 5, name: 'Bahasa Inggris', category: 'BUMN', abbreviation: 'BING', passingGrade: 70 }
+        ];
+
+        // Get category badge color
+        function getCategoryBadgeColor(category) {
+            const colors = {
+                'CPNS': 'bg-blue-100 text-blue-800',
+                'PPPK': 'bg-green-100 text-green-800',
+                'Kedinasan': 'bg-purple-100 text-purple-800',
+                'TNI/Polri': 'bg-red-100 text-red-800',
+                'BUMN': 'bg-yellow-100 text-yellow-800'
+            };
+            return colors[category] || 'bg-gray-100 text-gray-800';
+        }
+
+        // Open modal for add/edit
+        function openModal(mode, id = null, name = '', category = '', abbreviation = '', passingGrade = '') {
+            const modal = document.getElementById('form-modal');
+            const title = document.getElementById('modal-title');
+            const submitBtn = document.getElementById('submit-btn');
+            
+            if (mode === 'add') {
+                title.textContent = 'Tambah Mata Pelajaran';
+                submitBtn.textContent = 'Simpan';
+                document.getElementById('subject-id').value = '';
+                document.getElementById('subject-name').value = '';
+                document.getElementById('subject-category').value = '';
+                document.getElementById('subject-abbreviation').value = '';
+                document.getElementById('passing-grade').value = '';
+                currentEditId = null;
+            } else if (mode === 'edit') {
+                title.textContent = 'Edit Mata Pelajaran';
+                submitBtn.textContent = 'Update';
+                document.getElementById('subject-id').value = id;
+                document.getElementById('subject-name').value = name;
+                document.getElementById('subject-category').value = category;
+                document.getElementById('subject-abbreviation').value = abbreviation;
+                document.getElementById('passing-grade').value = passingGrade;
+                currentEditId = id;
+            }
+            
+            modal.classList.remove('hidden');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('form-modal').classList.add('hidden');
+        }
+
+        // Edit data
+        function editData(id, name, category, abbreviation, passingGrade) {
+            openModal('edit', id, name, category, abbreviation, passingGrade);
+        }
+
+        // View data
+        function viewData(id, name, category, abbreviation, passingGrade) {
+            document.getElementById('view-subject-name').textContent = name;
+            document.getElementById('view-subject-category').textContent = category;
+            document.getElementById('view-subject-abbreviation').textContent = abbreviation;
+            document.getElementById('view-passing-grade').textContent = passingGrade;
+            document.getElementById('view-modal').classList.remove('hidden');
+        }
+
+        // Close view modal
+        function closeViewModal() {
+            document.getElementById('view-modal').classList.add('hidden');
+        }
+
+        // Delete data
+        function deleteData(id, name) {
+            currentDeleteId = id;
+            document.getElementById('delete-subject-name').textContent = name;
+            document.getElementById('delete-modal').classList.remove('hidden');
+        }
+
+        // Close delete modal
+        function closeDeleteModal() {
+            document.getElementById('delete-modal').classList.add('hidden');
+            currentDeleteId = null;
+        }
+
+        // Confirm delete
+        function confirmDelete() {
+            if (currentDeleteId) {
+                // Remove from subjects array
+                subjects = subjects.filter(subject => subject.id !== currentDeleteId);
+                
+                // Refresh table
+                refreshTable();
+                
+                // Close modal
+                closeDeleteModal();
+                
+                // Show success message
+                showToast('Mata pelajaran berhasil dihapus!', 'success');
+            }
+        }
+
+        // Submit form
+        function submitForm(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('subject-name').value;
+            const category = document.getElementById('subject-category').value;
+            const abbreviation = document.getElementById('subject-abbreviation').value;
+            const passingGrade = parseInt(document.getElementById('passing-grade').value);
+            
+            if (currentEditId) {
+                // Update existing subject
+                const subjectIndex = subjects.findIndex(subject => subject.id === currentEditId);
+                if (subjectIndex !== -1) {
+                    subjects[subjectIndex].name = name;
+                    subjects[subjectIndex].category = category;
+                    subjects[subjectIndex].abbreviation = abbreviation;
+                    subjects[subjectIndex].passingGrade = passingGrade;
+                }
+                showToast('Mata pelajaran berhasil diupdate!', 'success');
+            } else {
+                // Add new subject
+                const newId = Math.max(...subjects.map(subject => subject.id)) + 1;
+                subjects.push({
+                    id: newId,
+                    name: name,
+                    category: category,
+                    abbreviation: abbreviation,
+                    passingGrade: passingGrade
+                });
+                showToast('Mata pelajaran berhasil ditambahkan!', 'success');
+            }
+            
+            // Refresh table
+            refreshTable();
+            
+            // Close modal
+            closeModal();
+        }
+
+        // Refresh table
+        function refreshTable() {
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = '';
+            
+            subjects.forEach((subject, index) => {
+                const row = document.createElement('tr');
+                row.className = 'table-row';
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${index + 1}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${subject.name}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getCategoryBadgeColor(subject.category)}">${subject.category}</span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${subject.abbreviation}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${subject.passingGrade}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <div class="flex space-x-2">
+                            <button onclick="viewData(${subject.id}, '${subject.name}', '${subject.category}', '${subject.abbreviation}', ${subject.passingGrade})" 
+                                    class="action-btn bg-green-100 text-green-600 p-2 rounded-lg hover:bg-green-200 transition-colors" 
+                                    title="Lihat Detail">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                            </button>
+                            <button onclick="editData(${subject.id}, '${subject.name}', '${subject.category}', '${subject.abbreviation}', ${subject.passingGrade})" 
+                                    class="action-btn bg-blue-100 text-blue-600 p-2 rounded-lg hover:bg-blue-200 transition-colors" 
+                                    title="Edit">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                </svg>
+                            </button>
+                            <button onclick="deleteData(${subject.id}, '${subject.name}')" 
+                                    class="action-btn bg-red-100 text-red-600 p-2 rounded-lg hover:bg-red-200 transition-colors" 
+                                    title="Hapus">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            // Set message
+            toastMessage.textContent = message;
+            
+            // Set color based on type
+            toast.className = `fixed top-4 right-4 px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300 ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'
+            } text-white`;
+            
+            // Show toast
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full');
+            }, 100);
+            
+            // Hide toast after 3 seconds
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+            }, 3000);
+        }
+
+        // Close modals when clicking outside
+        document.addEventListener('click', function(event) {
+            const formModal = document.getElementById('form-modal');
+            const viewModal = document.getElementById('view-modal');
+            const deleteModal = document.getElementById('delete-modal');
+            
+            if (event.target === formModal) {
+                closeModal();
+            }
+            if (event.target === viewModal) {
+                closeViewModal();
+            }
+            if (event.target === deleteModal) {
+                closeDeleteModal();
+            }
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9958587713d7b809',t:'MTc2MTYzMjYxOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

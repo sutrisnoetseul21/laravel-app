@@ -1,0 +1,136 @@
+/* =================================================================== */
+/* == CSS UTAMA UNTUK ADMIN PANEL - TEMA BARU (KUNING & BIRU) == */
+/* =================================================================== */
+
+/* (BARU) Pastikan HTML dan Body mengambil tinggi penuh viewport */
+html, body {
+    height: 100%;
+}
+
+/* (BARU) Pastikan #wrapper mengambil tinggi penuh */
+#wrapper {
+    min-height: 100vh; /* Setidaknya setinggi viewport */
+}
+
+/* -- (REVISI) Variabel Warna Tema Baru -- */
+:root {
+    /* ... variabel warna ... */
+}
+
+/* ... sisa CSS Anda ... */
+
+/* =================================================================== */
+/* == CSS UTAMA UNTUK ADMIN PANEL BIMBEL EXCELLENT == */
+/* =================================================================== */
+
+/* -- Variabel Warna Tema -- */
+:root {
+ --primary-color: #FFC107;   /* Kuning Emas - Untuk Aksen Aktif */
+    --secondary-color: #36A9E1; /* Biru Muda - Untuk Tombol Aksi */    --sidebar-bg: #ffffff;
+    --content-bg: #f1f4f6;
+    --text-color: #495057;
+    --border-color: #dee2e6;
+}
+
+/* -- Pengaturan Dasar -- */
+body {
+    font-family: 'Poppins', sans-serif;
+    color: var(--text-color);
+    background-color: var(--content-bg);
+}
+
+/* -- Struktur Layout Utama -- */
+.sidebar {
+    width: 280px;
+    min-height: 100vh;
+    background-color: var(--sidebar-bg);
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    transition: all 0.3s;
+}
+
+.content-wrapper {
+    transition: all 0.3s;
+}
+
+/* ================================== */
+/* == Header (Bagian Atas)         == */
+/* ================================== */
+.admin-header {
+    background-color: #ffffff;
+    padding: 1rem 1.5rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-search .form-control {
+    width: 300px;
+    border-radius: 2rem;
+}
+
+.user-profile .dropdown-toggle::after {
+    display: none; /* Sembunyikan panah default dropdown */
+}
+
+.user-profile img {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+}
+
+/* ================================== */
+/* == Sidebar (Menu Samping)       == */
+/* ================================== */
+.sidebar-header {
+    padding: 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header .logo-text {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--secondary-color);
+}
+
+.sidebar-nav {
+    padding: 1rem;
+}
+
+.sidebar-nav .nav-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #adb5bd;
+    text-transform: uppercase;
+    padding: 0.5rem 1rem;
+}
+
+.sidebar-nav .nav-link {
+    color: var(--text-color);
+    font-weight: 500;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 0.25rem;
+    display: flex;
+    align-items: center;
+    transition: all 0.2s ease-in-out;
+}
+
+.sidebar-nav .nav-link i {
+    margin-right: 0.75rem;
+    font-size: 1.1rem;
+    width: 20px; /* Agar ikon sejajar */
+    text-align: center;
+}
+
+.sidebar-nav .nav-link:hover {
+    background-color: var(--content-bg);
+    color: var(--primary-color);
+}
+
+/* Style untuk menu yang aktif */
+.sidebar-nav .nav-link.active {
+    background-color: var(--primary-color);
+    color: #ffffff;
+    box-shadow: 0 4px 8px rgba(255, 123, 0, 0.3);
+}

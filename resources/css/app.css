@@ -1,0 +1,39 @@
+/* resources/css/app.css */
+
+/* Import Tailwind v4 */
+@import "tailwindcss";
+
+/* Style kustom dari <style> di versi1.html 
+  Kita tambahkan di sini agar diproses oleh Tailwind
+*/
+body {
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+/* * =======================================================
+ * ✅ PERBAIKAN UNTUK POSITION: STICKY
+ * Timpa default 'overflow-x: clip' dari preflight Tailwind
+ * yang merusak 'position: sticky'.
+ * =======================================================
+ */
+html {
+    overflow-x: visible !important;
+}
+/* ======================================================= */
+
+
+.gradient-bg {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+/* Anda bisa menggunakan @apply dari Tailwind untuk ini, 
+  atau biarkan sebagai CSS biasa.
+*/
+.card-hover {
+    transition: all 0.3s ease;
+}
+.card-hover:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+}
