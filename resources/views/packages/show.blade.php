@@ -118,29 +118,44 @@
                     </div>
 
                     <div class="space-y-3">
-                        @if($isOwned)
-                            <button class="btn-success-gradient w-full text-white py-4 px-6 rounded-xl font-semibold text-lg shadow-lg" disabled>
-                                ✅ Sudah Dimiliki
-                            </button>
-                        
-                        {{-- =============================================== --}}
-                        {{-- !! (REVISI) Ganti class tombol di sini !! --}}
-                        {{-- =============================================== --}}
-                        @elseif($isInCart)
-                            <a href="{{ route('cart.index') }}" class="btn-pink-gradient w-full text-white py-4 px-6 rounded-xl font-semibold text-lg shadow-lg block text-center">
-                                🛒 Lihat Keranjang
+
+                        @if($ownershipStatus == 'active')
+                            {{-- KASUS 1: Dimiliki dan MASIH AKTIF --}}
+                            <a href="{{ route('user.dashboard') }}" 
+                               class="btn-success-gradient w-full text-white py-4 px-6 rounded-xl font-semibold text-lg shadow-lg block text-center">
+                                ✅ Sudah Dimiliki (Buka Paket)
                             </a>
-                        {{-- =============================================== --}}
-                        
-                        @else
+
+                        @elseif($ownershipStatus == 'expired')
+                            {{-- KASUS 2: Dimiliki tapi SUDAH EXPIRED --}}
                             <form action="{{ route('cart.store') }}" method="POST">
                                 @csrf
                                 <input type="hidden" name="package_id" value="{{ $package->id }}">
-                                <button type="submit" class="btn-primary-gradient w-full text-white py-4 px-6 rounded-xl font-semibold text-lg shadow-lg">
+                                <button type="submit" 
+                                        class="w-full text-white py-4 px-6 rounded-xl font-semibold text-lg shadow-lg 
+                                            bg-blue-600 hover:bg-blue-700"> {{-- <-- GANTI DENGAN KELAS INI --}}
+                                    🔄 Beli Lagi (Paket Expired)
+                                </button>
+                            </form>
+
+                        @elseif($isInCart)
+                            {{-- KASUS 3: BELUM DIMILIKI, TAPI ADA DI KERANJANG --}}
+                            <a href="{{ route('cart.index') }}" 
+                               class="block w-full text-center text-white py-4 px-6 rounded-xl font-semibold text-lg shadow-lg 
+                                      bg-pink-600 hover:bg-pink-700"> {{-- <-- INI PERBAIKANNYA --}}
+                                🛒 Lihat Keranjang
+                            </a>
+                        
+                        @else
+                            {{-- KASUS 4: BELUM DIMILIKI & BUKAN TAMU --}}
+                            <button type="submit" 
+                                        class="w-full text-white py-4 px-6 rounded-xl font-semibold text-lg shadow-lg 
+                                               bg-blue-600 hover:bg-blue-700"> {{-- <-- Kelas Biru --}}
                                     🛒 Masukkan ke Keranjang
                                 </button>
                             </form>
                         @endif
+
                     </div>
 
                     <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">

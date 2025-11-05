@@ -49,14 +49,26 @@ class PackageController extends Controller
                             ->with('exams') // <-- (REVISI dari sebelumnya) Pastikan ini 'exams' (jamak)
                             ->firstOrFail(); 
 
-        $isOwned = false;
+        // (REVISI) Logika baru untuk status kepemilikan
+        $ownershipStatus = 'not_owned'; // Default jika user tidak login
         $isInCart = false;
 
         if (auth()->check()) {
             $user = auth()->user();
-            $isOwned = $user->packages()->where('package_id', $package->id)->exists();
             $isInCart = $user->carts()->where('package_id', $package->id)->exists();
+            
+            // Cek status kepemilikan secara detail
+            $ownership = $user->packages()->where('package_id', $package->id)->first();
+
+            if ($ownership) {
+                // User punya paket, cek apakah expired
+                $isExpired = $ownership->pivot->expires_at && \Carbon\Carbon::parse($ownership->pivot->expires_at)->isPast();
+                
+                // Set statusnya: 'expired' or 'active'
+                $ownershipStatus = $isExpired ? 'expired' : 'active';
+            }
         }
+        // AKHIR REVISI
 
         $recommendedPackages = Package::where('status', 'published')
                                       ->where('id', '!=', $package->id)
@@ -66,7 +78,7 @@ class PackageController extends Controller
 
         return view('packages.show', compact(
             'package', 
-            'isOwned', 
+            'ownershipStatus', // <--- Kirim variabel baru ini
             'isInCart', 
             'recommendedPackages'
         ));

@@ -388,7 +388,7 @@
 
             // Set initial state based on URL
             const urlParams = new URLSearchParams(window.location.search);
-            const initialSection = urlParams.get('section');
+            const initialSection = urlParams.get('section') || 'paket';
             if (initialSection) {
                 const targetLink = document.querySelector(`.sidebar-link[data-section="${initialSection}"]`);
                 if (targetLink) {

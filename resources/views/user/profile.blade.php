@@ -102,16 +102,16 @@
                 <div class="bg-white rounded-xl shadow-sm overflow-hidden">
                     <!-- Tab Navigation -->
                     <div class="border-b border-gray-200 px-6">
-                        <nav class="flex space-x-2" x-data="{ activeTab: 'edit' }">
-                            <button @click="activeTab = 'edit'" 
-                                    :class="activeTab === 'edit' ? 'tab-active' : 'text-gray-600 hover:bg-gray-100'"
-                                    class="tab-btn px-6 py-3 font-medium rounded-t-lg flex items-center space-x-2">
+                        <nav class="flex space-x-2">
+                            <button onclick="switchTab('edit')" 
+                                    id="tab-edit-btn"
+                                    class="tab-btn px-6 py-3 font-medium rounded-t-lg flex items-center space-x-2 tab-active">
                                 <span>📝</span>
                                 <span>Edit Profil</span>
                             </button>
-                            <button @click="activeTab = 'password'" 
-                                    :class="activeTab === 'password' ? 'tab-active' : 'text-gray-600 hover:bg-gray-100'"
-                                    class="tab-btn px-6 py-3 font-medium rounded-t-lg flex items-center space-x-2">
+                            <button onclick="switchTab('password')" 
+                                    id="tab-password-btn"
+                                    class="tab-btn px-6 py-3 font-medium rounded-t-lg flex items-center space-x-2 text-gray-600 hover:bg-gray-100">
                                 <span>🔒</span>
                                 <span>Ubah Password</span>
                             </button>
@@ -119,10 +119,10 @@
                     </div>
 
                     <!-- Tab Content -->
-                    <div class="p-8" x-data="{ activeTab: 'edit' }">
+                    <div class="p-8">
                         
                         <!-- Edit Profil Tab -->
-                        <div x-show="activeTab === 'edit'" x-transition>
+                        <div id="tab-edit" class="tab-content">
                             @if(session('success_profile'))
                                 <div class="bg-green-50 border-l-4 border-green-500 p-4 mb-6 rounded">
                                     <div class="flex items-center">
@@ -192,7 +192,7 @@
                         </div>
 
                         <!-- Ubah Password Tab -->
-                        <div x-show="activeTab === 'password'" x-transition>
+                        <div id="tab-password" class="tab-content hidden">
                             @if(session('success_password'))
                                 <div class="bg-green-50 border-l-4 border-green-500 p-4 mb-6 rounded">
                                     <div class="flex items-center">
@@ -281,7 +281,40 @@
 
     @include('partials.home.footer')
 
-    <!-- Alpine.js for Tabs -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Tab Switching Script -->
+    <script>
+        function switchTab(tabName) {
+            // Hide all tab contents
+            const allTabs = document.querySelectorAll('.tab-content');
+            allTabs.forEach(tab => {
+                tab.classList.add('hidden');
+            });
+
+            // Remove active class from all buttons
+            const allButtons = document.querySelectorAll('.tab-btn');
+            allButtons.forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-gray-600', 'hover:bg-gray-100');
+            });
+
+            // Show selected tab
+            const selectedTab = document.getElementById('tab-' + tabName);
+            if (selectedTab) {
+                selectedTab.classList.remove('hidden');
+            }
+
+            // Add active class to selected button
+            const selectedButton = document.getElementById('tab-' + tabName + '-btn');
+            if (selectedButton) {
+                selectedButton.classList.add('tab-active');
+                selectedButton.classList.remove('text-gray-600', 'hover:bg-gray-100');
+            }
+        }
+
+        // Show edit tab by default on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            switchTab('edit');
+        });
+    </script>
 
 </x-app-layout>

@@ -143,4 +143,29 @@ class CheckoutController extends Controller
 
         return back()->with('success', 'Bukti pembayaran berhasil di-upload. Admin akan segera memverifikasi.');
     }
+    /**
+     * 5. (BARU) Membatalkan pesanan oleh user.
+     */
+    public function cancelOrder(Order $order)
+    {
+        // 1. Pastikan user hanya bisa batalkan order miliknya
+        if ($order->user_id != Auth::id()) {
+            abort(403, 'Aksi tidak diizinkan.');
+        }
+
+        // 2. Hanya boleh batalkan jika status 'waiting_payment'
+        if ($order->status != 'waiting_payment') {
+            return back()->with('error', 'Pesanan ini tidak dapat dibatalkan (mungkin sudah dibayar atau sedang dikonfirmasi).');
+        }
+
+        // 3. Ubah status
+        $order->status = 'cancelled';
+        $order->save();
+
+        // 4. Kembalikan ke halaman riwayat pesanan (jika ada) atau dashboard
+        // Asumsi Anda punya halaman riwayat di 'user.history'
+        // Jika tidak, ganti ke 'user.dashboard'
+        return redirect()->route('user.history') 
+                         ->with('success', 'Pesanan (Invoice: ' . $order->invoice_number . ') telah dibatalkan.');
+    }
 }

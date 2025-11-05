@@ -78,6 +78,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store'); //
     Route::get('/pesanan/{order}', [CheckoutController::class, 'showOrder'])->name('order.show'); //
     Route::post('/pesanan/{order}/upload-proof', [CheckoutController::class, 'uploadProof'])->name('order.uploadProof'); //
+    // !! TAMBAHKAN RUTE BARU INI !!
+    Route::post('/pesanan/{order}/cancel', [CheckoutController::class, 'cancelOrder'])->name('order.cancel');
     // Tryout
     Route::get('/paket-saya/{package}', [TryoutController::class, 'showPackage'])->name('user.package.show'); //
     Route::get('/tryout/{exam}', [TryoutController::class, 'showExam'])->name('user.tryout.show'); //

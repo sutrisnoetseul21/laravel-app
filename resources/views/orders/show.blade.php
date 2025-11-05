@@ -240,6 +240,23 @@
                                     Konfirmasi Pembayaran
                                 </button>
                             </form>
+                            {{-- !! TOMBOL BATALKAN PESANAN DITAMBAHKAN DI SINI !! --}}
+                            @if($order->status == 'waiting_payment')
+                            <div class="mt-4 pt-4 border-t border-gray-100">
+                                <p class="text-sm text-center text-gray-500 mb-2">Tidak jadi memesan?</p>
+                                
+                                {{-- Form untuk tombol Batal --}}
+                                <form action="{{ route('order.cancel', $order) }}" method="POST" 
+                                      onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan ini? Aksi ini tidak dapat diurungkan.');">
+                                    @csrf
+                                    <button type="submit" 
+                                            class="w-full bg-red-600 text-white py-3 rounded-lg hover:bg-red-700 transition-colors font-semibold text-base">
+                                        Batalkan Pesanan
+                                    </button>
+                                </form>
+                            </div>
+                            @endif
+                            {{-- !! AKHIR BLOK TOMBOL BATAL !! --}}
                         </div>
                     @endif 
 
