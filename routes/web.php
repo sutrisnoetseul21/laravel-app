@@ -230,12 +230,11 @@ Route::prefix('admin')->middleware(['auth', 'isAdmin'])->group(function () {
     Route::post('/scheduled-exams/{scheduledExam}/groups', [AdminScheduledExamController::class, 'assignGroup'])->name('admin.scheduled-exams.assignGroup'); // Ganti 'addParticipant' -> 'assignGroup'
     // Proses remove grup
     Route::delete('/scheduled-exams/{scheduledExam}/groups/{group}', [AdminScheduledExamController::class, 'removeGroup'])->name('admin.scheduled-exams.removeGroup'); // Ganti 'removeParticipant' & {user} -> {group}
-// ============================================
-    // == (BARU) RUTE KATEGORI UJIAN & SUBJEK ==
     // ============================================
-    Route::resource('exam-categories', AdminExamCategoryController::class)->names('admin.exam-categories');
-    
+    // == (BARU) RUTE SUBJEK (MATA PELAJARAN) ==
+    // ============================================
     Route::resource('subjects', AdminSubjectController::class)->names('admin.subjects');
+    
     // (FIX) Bank Soal (Relasi Lama Dihapus)
     // Route::resource('question-categories', AdminQuestionCategoryController::class)->names('admin.question-categories'); // Hapus/Komentari Baris Ini
     Route::post('/questions/import', [AdminQuestionController::class, 'import'])->name('admin.questions.import');
@@ -245,6 +244,11 @@ Route::prefix('admin')->middleware(['auth', 'isAdmin'])->group(function () {
        
     // (BARU) Tambahkan route ini untuk Ekspor
     Route::get('/test-results/export/excel', [AdminTestResultController::class, 'exportExcel'])->name('admin.test-results.export.excel');
-    Route::get('/test-results/export/pdf', [AdminTestResultController::class, 'exportPdf'])->name('admin.test-results.export.pdf'); 
+    Route::get('/test-results/export/pdf', [AdminTestResultController::class, 'exportPdf'])->name('admin.test-results.export.pdf');
+    
+    // ============================================
+    // == ROUTE EXAM CATEGORIES - DISABLED ==
+    // ============================================
+    // Route::resource('exam-categories', AdminExamCategoryController::class)->names('admin.exam-categories');
 });
 

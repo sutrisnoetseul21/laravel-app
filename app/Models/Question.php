@@ -11,12 +11,12 @@ class Question extends Model
 
     /**
      * Atribut yang boleh diisi secara massal.
-     * (REVISI: Ganti 'question_category_id' menjadi 'subject_id')
      *
      * @var array<int, string>
      */
     protected $fillable = [
-        'subject_id', // <-- REVISI DI SINI
+        'subject_id',
+        'tag', // Kolom baru untuk tag
         'content',
         'image',
     ];

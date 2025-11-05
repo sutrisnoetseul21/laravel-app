@@ -18,9 +18,17 @@
                     <label for="subject_id" class="block text-sm font-medium text-gray-700 mb-2">Mata Pelajaran <span class="text-red-500">*</span></label>
                     <select id="subject_id" name="subject_id" required class="w-full px-3 py-2 border {{ $errors->has('subject_id') ? 'border-red-500 ring-1 ring-red-500' : 'border-gray-300' }} rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                         <option value="">-- Pilih Mata Pelajaran --</option>
-                        @foreach($subjects as $subject) <option value="{{ $subject->id }}" {{ old('subject_id', $question->subject_id) == $subject->id ? 'selected' : '' }}> {{ $subject->examCategory->name ?? '' }} - {{ $subject->name }} </option> @endforeach
+                        @foreach($subjects as $subject) <option value="{{ $subject->id }}" {{ old('subject_id', $question->subject_id) == $subject->id ? 'selected' : '' }}> {{ $subject->name }} </option> @endforeach
                     </select>
                      @error('subject_id') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
+                </div>
+                
+                {{-- Tag Soal --}}
+                <div class="mb-4">
+                    <label for="tag" class="block text-sm font-medium text-gray-700 mb-2">Tag Soal (Opsional)</label>
+                    <input type="text" id="tag" name="tag" value="{{ old('tag', $question->tag) }}" class="w-full px-3 py-2 border {{ $errors->has('tag') ? 'border-red-500 ring-1 ring-red-500' : 'border-gray-300' }} rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Mis: Paket1, TKP2024, dll">
+                    <p class="text-gray-500 text-xs mt-1">Tag membantu mengelompokkan soal, misal: TKP Paket 1, TWK 2024, dll.</p>
+                    @error('tag') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
                 </div>
 
                 {{-- Isi Pertanyaan --}}

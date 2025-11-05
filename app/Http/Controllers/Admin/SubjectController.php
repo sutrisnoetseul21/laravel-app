@@ -3,27 +3,21 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Subject;
-use App\Models\ExamCategory;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator; // <-- (PENTING) Tambahkan ini
+use Illuminate\Support\Facades\Validator;
 
 class SubjectController extends Controller {
 
     public function index() {
-        $subjects = Subject::with('examCategory')->latest()->get();
-        $categories = ExamCategory::orderBy('name')->get(); // (BARU) Kirim kategori untuk modal
-        
-        return view('admin.subjects.index', compact('subjects', 'categories'));
+        $subjects = Subject::latest()->get();
+        return view('admin.subjects.index', compact('subjects'));
     }
 
-    // create() sudah tidak dipakai, diganti modal
-    // public function create() { ... }
-
     public function store(Request $request) {
-        // (MODIFIKASI) Validasi manual untuk AJAX
+        // Validasi manual untuk AJAX
         $validator = Validator::make($request->all(), [
-            'exam_category_id' => 'required|exists:exam_categories,id',
             'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
             'abbreviation' => 'nullable|string|max:10',
             'passing_grade' => 'nullable|integer|min:0',
         ]);
@@ -40,16 +34,15 @@ class SubjectController extends Controller {
     }
 
     public function edit(Subject $subject) {
-        // (MODIFIKASI) Kita gunakan 'edit' untuk mengambil data JSON
-        // Laravel otomatis memuat $subject berdasarkan ID
+        // Kita gunakan 'edit' untuk mengambil data JSON
         return response()->json($subject);
     }
 
     public function update(Request $request, Subject $subject) {
-        // (MODIFIKASI) Validasi manual untuk AJAX
+        // Validasi manual untuk AJAX
         $validator = Validator::make($request->all(), [
-            'exam_category_id' => 'required|exists:exam_categories,id',
             'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
             'abbreviation' => 'nullable|string|max:10',
             'passing_grade' => 'nullable|integer|min:0',
         ]);

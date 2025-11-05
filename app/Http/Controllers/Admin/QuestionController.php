@@ -22,24 +22,23 @@ class QuestionController extends Controller
 
     public function index()
     {
-        $questions = Question::with('subject.examCategory')->latest()->paginate(15);
-        $subjects = Subject::with('examCategory')->orderBy('name')->get();
-        $categories = ExamCategory::orderBy('name')->get();
-        return view('admin.questions.index', compact('questions', 'subjects', 'categories'));
+        $questions = Question::with('subject')->latest()->paginate(15);
+        $subjects = Subject::orderBy('name')->get();
+        return view('admin.questions.index', compact('questions', 'subjects'));
     }
     public function create()
     {
-        $subjects = Subject::with('examCategory')->orderBy('name')->get();
+        $subjects = Subject::orderBy('name')->get();
         return view('admin.questions.create', compact('subjects'));
     }
      public function show(Question $question)
     {
-        $question->load('subject.examCategory', 'options', 'explanation');
+        $question->load('subject', 'options', 'explanation');
         return view('admin.questions.show', compact('question'));
     }
     public function edit(Question $question)
     {
-        $subjects = Subject::with('examCategory')->orderBy('name')->get();
+        $subjects = Subject::orderBy('name')->get();
         $question->load('options', 'explanation');
         return view('admin.questions.edit', compact('question', 'subjects'));
     }
@@ -52,6 +51,7 @@ class QuestionController extends Controller
         // ✅ VALIDASI LENGKAP
         $validated = $request->validate([
             'subject_id' => 'required|exists:subjects,id',
+            'tag' => 'nullable|string|max:100', // Validasi untuk tag
             'content' => 'required|string',
             'question_image' => 'nullable|image|max:2048',
 
@@ -83,6 +83,7 @@ class QuestionController extends Controller
                 // === Simpan data pertanyaan utama
                 $question = Question::create([
                     'subject_id' => $validated['subject_id'],
+                    'tag' => $validated['tag'] ?? null, // Simpan tag
                     'content' => $validated['content'],
                     'image' => $questionImagePath,
                 ]);
@@ -147,6 +148,7 @@ public function update(Request $request, Question $question)
 {
     $validated = $request->validate([
         'subject_id' => 'required|exists:subjects,id',
+        'tag' => 'nullable|string|max:100', // Validasi untuk tag
         'content' => 'required|string',
         'question_image' => 'nullable|image|max:2048',
         'remove_question_image' => 'nullable|boolean',
@@ -192,6 +194,7 @@ public function update(Request $request, Question $question)
 
         $question->update([
             'subject_id' => $validated['subject_id'],
+            'tag' => $validated['tag'] ?? null, // Update tag
             'content' => $validated['content'],
             'image' => $questionImagePath,
         ]);

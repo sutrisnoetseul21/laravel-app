@@ -34,21 +34,19 @@
     @if (session('error')) <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4" role="alert"><p>{{ session('error') }}</p></div> @endif
 
     {{-- Filter Section --}}
+        {{-- Filter Section --}}
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
          <div class="flex flex-wrap gap-4">
-              <div class="flex-1 min-w-48">
-                <label for="filter-category" class="block text-sm font-medium text-gray-700 mb-2">Filter Kategori</label>
-                <select id="filter-category" onchange="filterQuestions()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="">Semua Kategori</option>
-                    @foreach($categories as $category) <option value="{{ $category->name }}">{{ $category->name }}</option> @endforeach
-                </select>
-            </div>
             <div class="flex-1 min-w-48">
                 <label for="filter-subject" class="block text-sm font-medium text-gray-700 mb-2">Filter Mata Pelajaran</label>
                 <select id="filter-subject" onchange="filterQuestions()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                     <option value="">Semua Mata Pelajaran</option>
                      @foreach($subjects as $subject) <option value="{{ $subject->name }}">{{ $subject->name }}</option> @endforeach
                 </select>
+            </div>
+            <div class="flex-1 min-w-48">
+                <label for="filter-tag" class="block text-sm font-medium text-gray-700 mb-2">Filter Tag</label>
+                <input type="text" id="filter-tag" oninput="filterQuestions()" placeholder="Ketik tag soal..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
              <div class="flex items-end"> <button onclick="resetFilters()" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300"> Reset Filter </button> </div>
          </div>
@@ -60,18 +58,24 @@
                 <tr>
                      <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pertanyaan</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kategori Ujian</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mata Pelajaran</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tag</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200" id="table-body">
                 @forelse ($questions as $index => $question)
-                    <tr class="table-row" data-category="{{ $question->subject->examCategory->name ?? '' }}" data-subject="{{ $question->subject->name ?? '' }}">
+                    <tr class="table-row" data-subject="{{ $question->subject->name ?? '' }}" data-tag="{{ $question->tag ?? '' }}">
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $questions->firstItem() + $index }}</td>
                         <td class="px-6 py-4"><div class="text-sm text-gray-900 overflow-hidden text-ellipsis whitespace-nowrap max-w-xs" title="{{ strip_tags($question->content) }}">{!! Str::limit(strip_tags($question->content), 60) !!}</div></td>
-                        <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">{{ $question->subject->examCategory->name ?? '-' }}</span></td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $question->subject->name ?? '-' }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">{{ $question->subject->name ?? '-' }}</span></td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            @if($question->tag)
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">{{ $question->tag }}</span>
+                            @else
+                                <span class="text-gray-400 text-sm">-</span>
+                            @endif
+                        </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                             <div class="flex space-x-2">
                                 {{-- Link Lihat --}}
@@ -169,14 +173,14 @@
 {{-- === SCRIPT FILTER CLIENT-SIDE === --}}
 <script>
     function filterQuestions() {
-        const categoryFilter = document.getElementById('filter-category').value;
         const subjectFilter = document.getElementById('filter-subject').value;
+        const tagFilter = document.getElementById('filter-tag').value.toLowerCase();
         const tableRows = document.querySelectorAll('#table-body .table-row');
         let found = false;
         tableRows.forEach(row => {
-            const categoryMatch = !categoryFilter || row.dataset.category === categoryFilter;
             const subjectMatch = !subjectFilter || row.dataset.subject === subjectFilter;
-            if (categoryMatch && subjectMatch) { row.style.display = ''; found = true; }
+            const tagMatch = !tagFilter || row.dataset.tag.toLowerCase().includes(tagFilter);
+            if (subjectMatch && tagMatch) { row.style.display = ''; found = true; }
             else { row.style.display = 'none'; }
         });
         // Handle pesan "Tidak ditemukan"
@@ -186,8 +190,8 @@
         else if (found && noDataRow) { tbody.removeChild(noDataRow); }
     }
     function resetFilters() {
-        document.getElementById('filter-category').value = '';
         document.getElementById('filter-subject').value = '';
+        document.getElementById('filter-tag').value = '';
         filterQuestions(); // Panggil filter lagi
     }
 </script>

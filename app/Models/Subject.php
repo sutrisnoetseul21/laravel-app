@@ -11,19 +11,11 @@ class Subject extends Model
 
     // Kolom yang boleh diisi massal
     protected $fillable = [
-        'exam_category_id',
         'name',
+        'description',
         'abbreviation',
         'passing_grade',
     ];
-
-    /**
-     * Satu Mata Pelajaran dimiliki oleh satu Kategori Ujian.
-     */
-    public function examCategory()
-    {
-        return $this->belongsTo(ExamCategory::class);
-    }
 
     /**
      * Satu Mata Pelajaran memiliki banyak Soal.

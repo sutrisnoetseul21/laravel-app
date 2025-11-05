@@ -11,9 +11,18 @@
     </div>
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        {{-- Header: Mata Pelajaran --}}
+        {{-- Header: Mata Pelajaran & Tag --}}
         <div class="px-6 py-3 bg-gray-50 border-b border-gray-200">
-            <strong>Mata Pelajaran:</strong> {{ $question->subject->examCategory->name ?? '' }} - {{ $question->subject->name ?? 'N/A' }}
+            <div class="flex items-center justify-between">
+                <div>
+                    <strong>Mata Pelajaran:</strong> {{ $question->subject->name ?? 'N/A' }}
+                </div>
+                @if($question->tag)
+                    <div>
+                        <strong>Tag:</strong> <span class="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">{{ $question->tag }}</span>
+                    </div>
+                @endif
+            </div>
         </div>
 
         <div class="p-6 space-y-6">

@@ -100,7 +100,7 @@
                         {{-- (REVISI) Loop dari $subjectData yang sudah dihitung --}}
                         @foreach ($subjectData as $id => $data)
                             <option value="subject-block-{{ $id }}">
-                                {{ $data['subject']->examCategory->name ?? '' }} - {{ $data['subject']->name }} ({{ $data['count'] }} soal) {{-- <-- COUNT DITAMBAHKAN --}}
+                                {{ $data['subject']->name }} ({{ $data['count'] }} soal) {{-- <-- COUNT DITAMBAHKAN --}}
                             </option>
                         @endforeach
                     </select>
@@ -121,7 +121,7 @@
                         <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
                             <div class="category-header px-6 py-3 border-b border-gray-200">
                                 <div class="flex items-center justify-between">
-                                    <h2 class="text-lg font-semibold text-gray-800">{{ $subject->examCategory->name ?? '' }} - {{ $subject->name }}</h2>
+                                    <h2 class="text-lg font-semibold text-gray-800">{{ $subject->name }}</h2>
                                     <span class="bg-gray-600 text-white text-xs px-3 py-1 rounded-full font-medium">{{ $count }} soal</span>
                                 </div>
                             </div>

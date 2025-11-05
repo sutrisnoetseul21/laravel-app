@@ -33,8 +33,8 @@
             <thead class="bg-gray-50">
                 <tr>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Pelajaran</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kategori Ujian</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Mata Pelajaran</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Deskripsi</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Singkatan</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Passing Grade</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
@@ -47,11 +47,8 @@
                         <td class="px-6 py-4 whitespace-nowrap">
                             <div class="text-sm font-medium text-gray-900">{{ $subject->name }}</div>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            {{-- Tampilkan nama kategori dari relasi --}}
-                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
-                                {{ $subject->examCategory->name ?? '-' }}
-                            </span>
+                        <td class="px-6 py-4">
+                            <div class="text-sm text-gray-600 max-w-xs truncate">{{ $subject->description ?? '-' }}</div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $subject->abbreviation ?? '-' }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $subject->passing_grade ?? '-' }}</td>
@@ -98,20 +95,14 @@
         <form id="add-form" action="{{ route('admin.subjects.store') }}" method="POST" onsubmit="submitAddForm(event)">
             @csrf
             <div class="mb-4">
-                <label for="add_exam_category_id" class="block text-sm font-medium text-gray-700 mb-2">Kategori Ujian <span class="text-red-500">*</span></label>
-                <select id="add_exam_category_id" name="exam_category_id" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="">Pilih Kategori</option>
-                    {{-- Loop data kategori dari controller --}}
-                    @foreach($categories as $category)
-                        <option value="{{ $category->id }}">{{ $category->name }}</option>
-                    @endforeach
-                </select>
-                <div id="add_exam_category_id_error" class="text-red-500 text-sm mt-1"></div>
-            </div>
-            <div class="mb-4">
-                <label for="add_name" class="block text-sm font-medium text-gray-700 mb-2">Nama Pelajaran <span class="text-red-500">*</span></label>
+                <label for="add_name" class="block text-sm font-medium text-gray-700 mb-2">Nama Mata Pelajaran <span class="text-red-500">*</span></label>
                 <input type="text" id="add_name" name="name" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Mis: Tes Wawasan Kebangsaan">
                 <div id="add_name_error" class="text-red-500 text-sm mt-1"></div>
+            </div>
+            <div class="mb-4">
+                <label for="add_description" class="block text-sm font-medium text-gray-700 mb-2">Deskripsi (Opsional)</label>
+                <textarea id="add_description" name="description" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Deskripsi singkat tentang mata pelajaran ini"></textarea>
+                <div id="add_description_error" class="text-red-500 text-sm mt-1"></div>
             </div>
             <div class="mb-4">
                 <label for="add_abbreviation" class="block text-sm font-medium text-gray-700 mb-2">Singkatan (Opsional)</label>
@@ -142,20 +133,14 @@
             @csrf
             @method('PUT')
             <div class="mb-4">
-                <label for="edit_exam_category_id" class="block text-sm font-medium text-gray-700 mb-2">Kategori Ujian <span class="text-red-500">*</span></label>
-                <select id="edit_exam_category_id" name="exam_category_id" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="">Pilih Kategori</option>
-                    {{-- Loop data kategori dari controller --}}
-                    @foreach($categories as $category)
-                        <option value="{{ $category->id }}">{{ $category->name }}</option>
-                    @endforeach
-                </select>
-                <div id="edit_exam_category_id_error" class="text-red-500 text-sm mt-1"></div>
-            </div>
-            <div class="mb-4">
-                <label for="edit_name" class="block text-sm font-medium text-gray-700 mb-2">Nama Pelajaran <span class="text-red-500">*</span></label>
+                <label for="edit_name" class="block text-sm font-medium text-gray-700 mb-2">Nama Mata Pelajaran <span class="text-red-500">*</span></label>
                 <input type="text" id="edit_name" name="name" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                 <div id="edit_name_error" class="text-red-500 text-sm mt-1"></div>
+            </div>
+            <div class="mb-4">
+                <label for="edit_description" class="block text-sm font-medium text-gray-700 mb-2">Deskripsi (Opsional)</label>
+                <textarea id="edit_description" name="description" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                <div id="edit_description_error" class="text-red-500 text-sm mt-1"></div>
             </div>
             <div class="mb-4">
                 <label for="edit_abbreviation" class="block text-sm font-medium text-gray-700 mb-2">Singkatan (Opsional)</label>
@@ -188,7 +173,7 @@
         const addForm = document.getElementById('add-form');
         // Bersihkan error
         document.getElementById('add_name_error').textContent = '';
-        document.getElementById('add_exam_category_id_error').textContent = '';
+        document.getElementById('add_description_error').textContent = '';
         document.getElementById('add_abbreviation_error').textContent = '';
         document.getElementById('add_passing_grade_error').textContent = '';
 
@@ -214,7 +199,7 @@
         event.preventDefault();
         // Bersihkan error
         document.getElementById('add_name_error').textContent = '';
-        document.getElementById('add_exam_category_id_error').textContent = '';
+        document.getElementById('add_description_error').textContent = '';
         document.getElementById('add_abbreviation_error').textContent = '';
         document.getElementById('add_passing_grade_error').textContent = '';
 
@@ -233,7 +218,7 @@
             if (!response.ok) { // Error 422 Validasi
                 if (data.errors) {
                     if (data.errors.name) document.getElementById('add_name_error').textContent = data.errors.name[0];
-                    if (data.errors.exam_category_id) document.getElementById('add_exam_category_id_error').textContent = data.errors.exam_category_id[0];
+                    if (data.errors.description) document.getElementById('add_description_error').textContent = data.errors.description[0];
                     if (data.errors.abbreviation) document.getElementById('add_abbreviation_error').textContent = data.errors.abbreviation[0];
                     if (data.errors.passing_grade) document.getElementById('add_passing_grade_error').textContent = data.errors.passing_grade[0];
                 }
@@ -258,7 +243,7 @@
         const editModalContent = document.getElementById('edit-modal-content');
         // Bersihkan error
         document.getElementById('edit_name_error').textContent = '';
-        document.getElementById('edit_exam_category_id_error').textContent = '';
+        document.getElementById('edit_description_error').textContent = '';
         document.getElementById('edit_abbreviation_error').textContent = '';
         document.getElementById('edit_passing_grade_error').textContent = '';
         editForm.reset();
@@ -275,7 +260,7 @@
 
             // 2. Isi form dengan data
             document.getElementById('edit_name').value = subject.name;
-            document.getElementById('edit_exam_category_id').value = subject.exam_category_id;
+            document.getElementById('edit_description').value = subject.description || '';
             document.getElementById('edit_abbreviation').value = subject.abbreviation || '';
             document.getElementById('edit_passing_grade').value = subject.passing_grade || '';
 
@@ -308,7 +293,7 @@
         event.preventDefault();
         // Bersihkan error
         document.getElementById('edit_name_error').textContent = '';
-        document.getElementById('edit_exam_category_id_error').textContent = '';
+        document.getElementById('edit_description_error').textContent = '';
         document.getElementById('edit_abbreviation_error').textContent = '';
         document.getElementById('edit_passing_grade_error').textContent = '';
         
@@ -327,7 +312,7 @@
             if (!response.ok) { // Error 422 Validasi
                 if (data.errors) {
                     if (data.errors.name) document.getElementById('edit_name_error').textContent = data.errors.name[0];
-                    if (data.errors.exam_category_id) document.getElementById('edit_exam_category_id_error').textContent = data.errors.exam_category_id[0];
+                    if (data.errors.description) document.getElementById('edit_description_error').textContent = data.errors.description[0];
                     if (data.errors.abbreviation) document.getElementById('edit_abbreviation_error').textContent = data.errors.abbreviation[0];
                     if (data.errors.passing_grade) document.getElementById('edit_passing_grade_error').textContent = data.errors.passing_grade[0];
                 }

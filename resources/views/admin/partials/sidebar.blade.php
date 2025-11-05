@@ -14,7 +14,7 @@
             </a>
 
             {{-- Tambahkan 'active' jika salah satu route di dalamnya aktif --}}
-            <div class="sidebar-item p-3 rounded-lg cursor-pointer {{ request()->routeIs('admin.exam-categories.*', 'admin.subjects.*', 'admin.questions.*') ? 'active' : '' }}" 
+            <div class="sidebar-item p-3 rounded-lg cursor-pointer {{ request()->routeIs('admin.subjects.*', 'admin.questions.*') ? 'active' : '' }}" 
                  onclick="toggleSubmenu('bank-soal')">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center space-x-3">
@@ -28,13 +28,13 @@
             </div>
             {{-- Tambahkan 'open' jika route di dalamnya aktif agar submenu terbuka --}}
             <div id="bank-soal-submenu" 
-                 class="submenu ml-6 space-y-1 {{ request()->routeIs('admin.exam-categories.*', 'admin.subjects.*', 'admin.questions.*') ? 'open' : '' }}">
+                 class="submenu ml-6 space-y-1 {{ request()->routeIs('admin.subjects.*', 'admin.questions.*') ? 'open' : '' }}">
                 
-                {{-- (MODIFIKASI) Link ke route yang benar + highlight --}}
-                <a href="{{ route('admin.exam-categories.index') }}" 
+                {{-- (REMOVED) Kategori Ujian sudah tidak digunakan --}}
+                {{-- <a href="{{ route('admin.exam-categories.index') }}" 
                    class="p-2 text-sm text-gray-600 hover:text-blue-600 cursor-pointer block {{ request()->routeIs('admin.exam-categories.*') ? 'font-bold text-blue-600' : '' }}">
                    • Kategori Ujian
-                </a>
+                </a> --}}
                 
                 <a href="{{ route('admin.subjects.index') }}" 
                    class="p-2 text-sm text-gray-600 hover:text-blue-600 cursor-pointer block {{ request()->routeIs('admin.subjects.*') ? 'font-bold text-blue-600' : '' }}">
