@@ -37,6 +37,8 @@ use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ExamCategoryController as AdminExamCategoryController;
 use App\Http\Controllers\Admin\SubjectController as AdminSubjectController;
 use App\Http\Controllers\Admin\GroupController as AdminGroupController;
+use App\Http\Controllers\Admin\DashboardController;
+
 /*
 |--------------------------------------------------------------------------
 | RUTE PUBLIK & OTENTIKASI
@@ -165,8 +167,7 @@ Route::middleware(['auth'])->group(function () {
 */
 Route::prefix('admin')->middleware(['auth', 'isAdmin'])->group(function () {
     
-    Route::get('/dashboard', function () { return view('admin.dashboard'); })->name('admin.dashboard'); //
-
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
     // Artikel
     Route::get('/articles', [AdminArticleController::class, 'index'])->name('admin.articles.index'); //
     Route::get('/articles/create', [AdminArticleController::class, 'create'])->name('admin.articles.create'); //

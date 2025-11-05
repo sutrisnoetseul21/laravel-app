@@ -33,15 +33,23 @@ class CartController extends Controller {
         $packageId = $request->package_id;
 
         // 1. Cek dulu, apakah user sudah punya paket ini?
-        $isOwned = $user->packages()->where('package_id', $packageId)->exists();
-        if ($isOwned) {
-            return back()->with('error', 'Anda sudah memiliki paket ini.');
-        }
+        $ownership = $user->packages()->where('package_id', $packageId)->first();
 
-        // 2. Tambah ke keranjang (firstOrCreate akan mencegah duplikat)
-        Cart::firstOrCreate(
-            ['user_id' => $user->id, 'package_id' => $packageId]
-        );
+            if ($ownership) {
+                // User punya paket, cek apakah expired
+                $isExpired = $ownership->pivot->expires_at && \Carbon\Carbon::parse($ownership->pivot->expires_at)->isPast();
+
+                if (!$isExpired) {
+                    // Jika BELUM expired, baru tampilkan error
+                    return back()->with('error', 'Anda sudah memiliki paket ini (masih aktif).');
+                }
+                // Jika sudah expired, biarkan kode lanjut ke langkah #2 untuk membeli lagi.
+            }
+
+            // 2. Tambah ke keranjang (firstOrCreate akan mencegah duplikat)
+            Cart::firstOrCreate(
+                ['user_id' => $user->id, 'package_id' => $packageId]
+            );
 
         return redirect()->route('cart.index')->with('success', 'Paket berhasil ditambahkan ke keranjang.');
     }

@@ -17,13 +17,16 @@
             <p class="text-gray-600">Selamat datang di panel admin ASN Academy</p>
         </div>
 
+        {{-- ====================================================== --}}
+        {{-- BAGIAN 1: STATS CARDS (DINAMIS) --}}
+        {{-- ====================================================== --}}
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <div class="stat-card bg-white rounded-xl shadow-sm p-6">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm font-medium text-gray-600">Total Paket Terjual</p>
-                        <p class="text-3xl font-bold text-blue-600">1,247</p>
-                        <p class="text-sm text-green-600">+12% dari bulan lalu</p>
+                        <p class="text-3xl font-bold text-blue-600">{{ number_format($stats['totalPackagesSold']) }}</p>
+                        <p class="text-sm text-gray-500">Total penjualan lunas</p>
                     </div>
                     <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
                         <span class="text-2xl">📦</span>
@@ -35,8 +38,8 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm font-medium text-gray-600">Total Pengguna</p>
-                        <p class="text-3xl font-bold text-green-600">3,892</p>
-                        <p class="text-sm text-green-600">+8% dari bulan lalu</p>
+                        <p class="text-3xl font-bold text-green-600">{{ number_format($stats['totalUsers']) }}</p>
+                        <p class="text-sm text-gray-500">Akun terdaftar</p>
                     </div>
                     <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
                         <span class="text-2xl">👥</span>
@@ -47,9 +50,9 @@
             <div class="stat-card bg-white rounded-xl shadow-sm p-6">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-sm font-medium text-gray-600">Ujian Aktif</p>
-                        <p class="text-3xl font-bold text-purple-600">24</p>
-                        <p class="text-sm text-blue-600">3 jadwal hari ini</p>
+                        <p class="text-sm font-medium text-gray-600">Ujian Berlangsung</p>
+                        <p class="text-3xl font-bold text-purple-600">{{ $stats['activeExams'] }}</p>
+                        <p class="text-sm text-gray-500">Status "Ongoing"</p>
                     </div>
                     <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
                         <span class="text-2xl">📝</span>
@@ -61,8 +64,8 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-sm font-medium text-gray-600">Pendapatan Bulan Ini</p>
-                        <p class="text-3xl font-bold text-orange-600">Rp 45.2M</p>
-                        <p class="text-sm text-green-600">+15% dari bulan lalu</p>
+                        <p class="text-3xl font-bold text-orange-600">Rp {{ number_format($stats['revenueMonth'] / 1000000, 1, ',', '.') }} Jt</p>
+                        <p class="text-sm text-gray-500">{{ now()->format('F Y') }}</p>
                     </div>
                     <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
                         <span class="text-2xl">💰</span>
@@ -76,59 +79,46 @@
                 <h3 class="text-lg font-bold text-gray-800 mb-4">Penjualan Paket (7 Hari Terakhir)</h3>
                 <div class="chart-container">
                     {{-- Canvas ini akan digambar oleh admin.js --}}
+                    {{-- Anda perlu passing data $salesChartData ke JS Anda --}}
                     <canvas id="salesChart" class="w-full h-full"></canvas>
                 </div>
             </div>
 
+            {{-- ====================================================== --}}
+            {{-- BAGIAN 2: PESANAN TERBARU (DINAMIS) --}}
+            {{-- ====================================================== --}}
             <div class="bg-white rounded-xl shadow-sm p-6">
                 <h3 class="text-lg font-bold text-gray-800 mb-4">Pesanan Terbaru</h3>
                 <div class="space-y-4">
-                    {{-- Data ini sebaiknya di-loop dari controller --}}
-                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <div class="flex items-center space-x-3">
-                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                                <span class="text-blue-600 font-semibold text-sm">JD</span>
+                    @forelse($recentOrders as $order)
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                    {{-- Ambil 2 huruf depan nama user --}}
+                                    <span class="text-blue-600 font-semibold text-sm">
+                                        {{ strtoupper(substr($order->user->name ?? 'N/A', 0, 2)) }}
+                                    </span>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-gray-800">{{ $order->user->name ?? 'User Dihapus' }}</p>
+                                    <p class="text-sm text-gray-600">{{ $order->items->count() }} Paket</p>
+                                </div>
                             </div>
-                            <div>
-                                <p class="font-semibold text-gray-800">John Doe</p>
-                                <p class="text-sm text-gray-600">Paket SKD Premium</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="font-semibold text-green-600">Rp 150.000</p>
-                            <p class="text-xs text-gray-500">2 menit lalu</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <div class="flex items-center space-x-3">
-                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                                <span class="text-green-600 font-semibold text-sm">SA</span>
-                            </div>
-                            <div>
-                                <p class="font-semibold text-gray-800">Sari Andini</p>
-                                <p class="text-sm text-gray-600">Paket SKB Guru</p>
+                            <div class="text-right">
+                                <p class="font-semibold 
+                                    @if($order->status == 'paid') text-green-600
+                                    @elseif($order->status == 'waiting_payment') text-orange-600
+                                    @else text-gray-600 @endif">
+                                    Rp {{ number_format($order->total_amount, 0, ',', '.') }}
+                                </p>
+                                <p class="text-xs text-gray-500">{{ $order->created_at->diffForHumans() }}</p>
                             </div>
                         </div>
-                        <div class="text-right">
-                            <p class="font-semibold text-green-600">Rp 200.000</p>
-                            <p class="text-xs text-gray-500">5 menit lalu</p>
+                    @empty
+                        <div class="p-3 text-center text-gray-500">
+                            Belum ada pesanan terbaru.
                         </div>
-                    </div>
-                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                        <div class="flex items-center space-x-3">
-                            <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
-                                <span class="text-purple-600 font-semibold text-sm">BP</span>
-                            </div>
-                            <div>
-                                <p class="font-semibold text-gray-800">Budi Pratama</p>
-                                <p class="text-sm text-gray-600">Paket SKD Basic</p>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="font-semibold text-green-600">Rp 75.000</p>
-                            <p class="text-xs text-gray-500">10 menit lalu</p>
-                        </div>
-                    </div>
+                    @endforelse
                 </div>
                 <div class="mt-4">
                     <a href="{{ route('admin.orders.index') }}" class="w-full block text-center bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-semibold">
@@ -139,40 +129,45 @@
         </div>
 
         <div class="grid lg:grid-cols-2 gap-6">
+            {{-- ====================================================== --}}
+            {{-- BAGIAN 3: JADWAL TES HARI INI (DINAMIS) --}}
+            {{-- ====================================================== --}}
             <div class="bg-white rounded-xl shadow-sm p-6">
                 <h3 class="text-lg font-bold text-gray-800 mb-4">Jadwal Tes Hari Ini</h3>
                 <div class="space-y-3">
-                    {{-- Data ini sebaiknya di-loop dari controller --}}
-                    <div class="flex items-center justify-between p-3 border border-blue-200 bg-blue-50 rounded-lg">
-                        <div>
-                            <p class="font-semibold text-blue-800">SKD Batch 1</p>
-                            <p class="text-sm text-blue-600">09:00 - 11:00 WIB</p>
-                            <p class="text-xs text-blue-500">45 peserta terdaftar</p>
+                    @forelse($todaySchedules as $schedule)
+                        <div class="flex items-center justify-between p-3 border 
+                            @if($schedule->status == 'ongoing') border-blue-200 bg-blue-50
+                            @elseif($schedule->status == 'pending') border-green-200 bg-green-50
+                            @elseif($schedule->status == 'completed') border-gray-200 bg-gray-50
+                            @endif rounded-lg">
+                            <div>
+                                <p class="font-semibold 
+                                    @if($schedule->status == 'ongoing') text-blue-800
+                                    @elseif($schedule->status == 'pending') text-green-800
+                                    @else text-gray-800 @endif">
+                                    {{ $schedule->title }}
+                                </p>
+                                <p class="text-sm 
+                                    @if($schedule->status == 'ongoing') text-blue-600
+                                    @elseif($schedule->status == 'pending') text-green-600
+                                    @else text-gray-600 @endif">
+                                    {{ $schedule->start_time->format('H:i') }} - {{ $schedule->end_time->format('H:i') }} WIB
+                                </p>
+                            </div>
+                            <div class="text-white px-3 py-1 rounded-full text-xs font-semibold
+                                @if($schedule->status == 'ongoing') bg-blue-600
+                                @elseif($schedule->status == 'pending') bg-green-600
+                                @elseif($schedule->status == 'completed') bg-gray-500
+                                @endif">
+                                {{ ucfirst($schedule->status) }}
+                            </div>
                         </div>
-                        <div class="bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-semibold">
-                            Aktif
+                    @empty
+                        <div class="p-3 text-center text-gray-500">
+                            Tidak ada jadwal tes hari ini.
                         </div>
-                    </div>
-                    <div class="flex items-center justify-between p-3 border border-green-200 bg-green-50 rounded-lg">
-                        <div>
-                            <p class="font-semibold text-green-800">SKB Guru Batch 2</p>
-                            <p class="text-sm text-green-600">13:00 - 15:00 WIB</p>
-                            <p class="text-xs text-green-500">32 peserta terdaftar</p>
-                        </div>
-                        <div class="bg-green-600 text-white px-3 py-1 rounded-full text-xs font-semibold">
-                            Siap
-                        </div>
-                    </div>
-                    <div class="flex items-center justify-between p-3 border border-orange-200 bg-orange-50 rounded-lg">
-                        <div>
-                            <p class="font-semibold text-orange-800">Try Out SKD</p>
-                            <p class="text-sm text-orange-600">19:00 - 21:00 WIB</p>
-                            <p class="text-xs text-orange-500">128 peserta terdaftar</p>
-                        </div>
-                        <div class="bg-orange-600 text-white px-3 py-1 rounded-full text-xs font-semibold">
-                            Menunggu
-                        </div>
-                    </div>
+                    @endforelse
                 </div>
             </div>
 
@@ -216,3 +211,16 @@
     </div>
 
 @endsection
+
+@push('scripts')
+<script>
+    // Anda perlu meneruskan data chart dari Blade ke JavaScript di sini
+    // Contoh jika menggunakan admin.js
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof initSalesChart === 'function') {
+            const chartData = @json($salesChartData);
+            initSalesChart(chartData.labels, chartData.data);
+        }
+    });
+</script>
+@endpush
