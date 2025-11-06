@@ -279,13 +279,39 @@ class ScheduledExamUserController extends Controller
             $currentUserRank = $rankIndex + 1;
         }
 
+        // Ambil semua peserta dengan detail score breakdown
+        $allParticipants = TestResult::with('user')
+            ->where('scheduled_exam_id', $scheduledExam->id)
+            ->whereIn('status', ['completed', 'timeout'])
+            ->whereIn('id', function ($query) use ($scheduledExam) {
+                $query->selectRaw('MIN(id)')
+                      ->from('test_results')
+                      ->where('scheduled_exam_id', $scheduledExam->id)
+                      ->whereIn('status', ['completed', 'timeout'])
+                      ->groupBy('user_id');
+            })
+            ->orderBy('score', 'desc')
+            ->orderBy('finished_at', 'asc')
+            ->get()
+            ->map(function($result, $index) {
+                return [
+                    'rank' => $index + 1,
+                    'user_id' => $result->user_id,
+                    'name' => $result->user->name,
+                    'score' => $result->score,
+                    'score_breakdown' => $result->score_breakdown,
+                    'finished_at' => $result->finished_at,
+                ];
+            });
+
         return view('user.scheduled_exam.show_reattempt', compact(
             'scheduledExam',
             'latestResult',
             'history',
             'sessionStatus',
             'currentUserRank',
-            'totalParticipants'
+            'totalParticipants',
+            'allParticipants'
         ));
     }
 
