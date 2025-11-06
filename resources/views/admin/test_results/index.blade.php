@@ -178,25 +178,42 @@
     // Update timestamp
     function updateTimestamp() {
         const now = new Date();
-        document.getElementById('lastUpdate').textContent = 
-            'Update terakhir: ' + now.toLocaleTimeString('id-ID');
+        const timestampEl = document.getElementById('lastUpdate');
+        if (timestampEl) {
+            timestampEl.textContent = 'Update: ' + now.toLocaleTimeString('id-ID');
+        }
     }
     
     // Fetch dan update data tanpa reload halaman
     async function fetchLiveData() {
-        if (!searchCode) return;
+        if (!searchCode) {
+            console.log('No search code, skipping fetch');
+            return;
+        }
+        
+        console.log('Fetching live data for:', searchCode);
         
         try {
-            const response = await fetch(`{{ route('admin.test-results.index') }}?search_code=${searchCode}&ajax=1`, {
+            const url = `{{ route('admin.test-results.index') }}?search_code=${encodeURIComponent(searchCode)}&ajax=1`;
+            console.log('Fetching from:', url);
+            
+            const response = await fetch(url, {
+                method: 'GET',
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
                 }
             });
             
-            if (!response.ok) throw new Error('Network response was not ok');
+            if (!response.ok) {
+                console.error('Response not ok:', response.status);
+                throw new Error('Network response was not ok');
+            }
             
             const data = await response.json();
+            console.log('Received data:', data);
+            
             updateTable(data.results);
             updateTimestamp();
             
@@ -208,20 +225,36 @@
     // Update tabel dengan data baru
     function updateTable(results) {
         const tbody = document.querySelector('#resultsTable tbody');
+        if (!tbody) {
+            console.error('Table tbody not found');
+            return;
+        }
+        
         if (!results || results.length === 0) {
             tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-gray-500">Belum ada peserta yang mengikuti ujian ini.</td></tr>';
             return;
         }
         
+        console.log('Updating table with', results.length, 'results');
+        
         let html = '';
         results.forEach((result, index) => {
-            const oldRow = document.querySelector(`tr[data-user-id="${result.user_id}"]`);
-            const oldScore = oldRow ? parseFloat(oldRow.querySelector('.score-value').textContent.replace(/,/g, '')) : 0;
+            const oldRow = tbody.querySelector(`tr[data-user-id="${result.user_id}"]`);
+            let oldScore = 0;
+            let scoreChanged = false;
+            
+            if (oldRow) {
+                const scoreEl = oldRow.querySelector('.score-value');
+                if (scoreEl) {
+                    oldScore = parseFloat(scoreEl.textContent.replace(/[.,]/g, ''));
+                }
+            }
+            
             const newScore = parseFloat(result.score);
-            const scoreChanged = oldScore !== newScore;
+            scoreChanged = oldScore !== newScore && oldScore !== 0;
             
             html += `
-                <tr class="hover:bg-gray-50 text-sm ${scoreChanged ? 'bg-green-50' : ''}" data-user-id="${result.user_id}">
+                <tr class="hover:bg-gray-50 text-sm transition-colors ${scoreChanged ? 'bg-green-100' : ''}" data-user-id="${result.user_id}">
                     <td class="px-6 py-4 font-bold text-gray-900">#${index + 1}</td>
                     <td class="px-6 py-4">
                         <div class="flex items-center gap-2">
@@ -250,54 +283,82 @@
         tbody.innerHTML = html;
         
         // Highlight yang berubah
-        setTimeout(() => {
-            document.querySelectorAll('tr.bg-green-50').forEach(row => {
-                row.classList.remove('bg-green-50');
-            });
-        }, 2000);
-    }
-    
-    // Toggle auto-refresh
-    document.getElementById('toggleAutoRefresh').addEventListener('click', function() {
-        autoRefreshEnabled = !autoRefreshEnabled;
-        this.textContent = autoRefreshEnabled ? 'Pause Auto-Refresh' : 'Resume Auto-Refresh';
-        this.classList.toggle('bg-blue-600');
-        this.classList.toggle('bg-gray-600');
-        
-        if (autoRefreshEnabled) {
-            startAutoRefresh();
-        } else {
-            stopAutoRefresh();
+        if (tbody.querySelectorAll('tr.bg-green-100').length > 0) {
+            console.log('Score changes detected!');
+            setTimeout(() => {
+                tbody.querySelectorAll('tr.bg-green-100').forEach(row => {
+                    row.classList.remove('bg-green-100');
+                });
+            }, 3000);
         }
-    });
-    
-    // Manual refresh
-    document.getElementById('manualRefresh').addEventListener('click', function() {
-        fetchLiveData();
-        this.textContent = '🔄 Refreshing...';
-        setTimeout(() => {
-            this.textContent = '🔄 Refresh Sekarang';
-        }, 1000);
-    });
+    }
     
     // Start auto-refresh
     function startAutoRefresh() {
+        console.log('Starting auto-refresh');
         if (refreshInterval) clearInterval(refreshInterval);
         refreshInterval = setInterval(fetchLiveData, 10000); // 10 detik
     }
     
     // Stop auto-refresh
     function stopAutoRefresh() {
+        console.log('Stopping auto-refresh');
         if (refreshInterval) {
             clearInterval(refreshInterval);
             refreshInterval = null;
         }
     }
     
-    // Initialize
-    if (searchCode) {
-        updateTimestamp();
-        startAutoRefresh();
-    }
+    // Initialize when DOM is ready
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM Ready, search code:', searchCode);
+        
+        // Toggle auto-refresh button
+        const toggleBtn = document.getElementById('toggleAutoRefresh');
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', function() {
+                autoRefreshEnabled = !autoRefreshEnabled;
+                console.log('Auto-refresh toggled:', autoRefreshEnabled);
+                
+                this.textContent = autoRefreshEnabled ? 'Pause Auto-Refresh' : 'Resume Auto-Refresh';
+                
+                if (autoRefreshEnabled) {
+                    this.classList.remove('bg-gray-600');
+                    this.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                    startAutoRefresh();
+                } else {
+                    this.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                    this.classList.add('bg-gray-600', 'hover:bg-gray-700');
+                    stopAutoRefresh();
+                }
+            });
+        }
+        
+        // Manual refresh button
+        const manualBtn = document.getElementById('manualRefresh');
+        if (manualBtn) {
+            manualBtn.addEventListener('click', function() {
+                console.log('Manual refresh triggered');
+                this.textContent = '🔄 Refreshing...';
+                this.disabled = true;
+                
+                fetchLiveData().finally(() => {
+                    setTimeout(() => {
+                        this.textContent = '🔄 Refresh Sekarang';
+                        this.disabled = false;
+                    }, 1000);
+                });
+            });
+        }
+        
+        // Initialize
+        if (searchCode) {
+            updateTimestamp();
+            startAutoRefresh();
+            console.log('Auto-refresh initialized');
+        } else {
+            console.log('No search code, auto-refresh not started');
+        }
+    });
 </script>
 @endpush
