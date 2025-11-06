@@ -348,21 +348,13 @@
     subjects.forEach(subject => {
       const btn = document.createElement('button');
       btn.className = 'subject-filter bg-white border-2 border-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:border-blue-300 transition-all duration-300 font-semibold text-sm';
-      const shortName = getSubjectShortName(subject);
-      btn.textContent = shortName;
-      btn.title = subject;
+      btn.textContent = subject;
+      // Find full name for title
+      const questionWithSubject = questions.find(q => q.subject === subject);
+      btn.title = questionWithSubject?.subject_full || subject;
       btn.onclick = () => filterBySubject(subject, btn);
       filtersContainer.appendChild(btn);
     });
-  }
-
-  function getSubjectShortName(subject) {
-    // skrip menyingkat subjek jika tidak disingkat maka langsng ke return terahir sisanya dikasih tanda komentar
-    const words = subject.split(' ');
-    if (words.length >= 2) {
-      return words.map(w => w.charAt(0).toUpperCase()).join('');
-    }
-    return subject.length > 10 ? subject.substring(0, 10) + '...' : subject;
   }
 
   function createPalette() {

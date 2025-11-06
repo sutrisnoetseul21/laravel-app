@@ -1,455 +1,412 @@
 <x-app-layout>
-
     @include('partials.home.header')
 
-    <!-- STYLES LANGSUNG -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
     <style>
-        body {
-            box-sizing: border-box;
+        body { 
+            box-sizing: border-box; 
             font-family: 'Inter', sans-serif;
-            background-color: #f3f4f6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        .card-main {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .option-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
         }
         
-        .prose-content {
-            font-size: 1.05rem;
-            line-height: 1.7;
-            max-width: none;
-        }
-        .prose-content p { margin-bottom: 1rem; }
-        .prose-content img { max-width: 100%; height: auto; border-radius: 0.5rem; margin-top: 0.5rem; margin-bottom: 0.5rem; }
-        .prose-content ul, .prose-content ol { margin-left: 1.5rem; }
-        
-        .option-base {
-            border-width: 2px;
-            border-style: solid;
-            border-color: transparent;
-            transition: all 0.2s ease;
-        }
         .option-correct {
             border-color: #10b981;
-            background-color: #f0fdf4;
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
         }
+        
         .option-wrong {
             border-color: #ef4444;
-            background-color: #fef2f2;
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
         }
+        
         .option-neutral {
-             background-color: #f8fafc;
-             border-color: #e5e7eb;
+            background: #f8fafc;
+            border-color: #e5e7eb;
         }
 
         .explanation-box {
-            background-color: #fefce8;
+            background: linear-gradient(135deg, #fefce8 0%, #fef3c7 100%);
             border-left: 4px solid #eab308;
         }
-        
-        /* SIDEBAR STICKY */
-        .exam-sidebar {
-            position: -webkit-sticky;
-            position: sticky;
-            top: 1rem;
-            align-self: flex-start;
-            max-height: calc(100vh - 2rem);
-            overflow-y: auto;
-        }
-        
-        .exam-sidebar::-webkit-scrollbar { width: 6px; }
-        .exam-sidebar::-webkit-scrollbar-thumb { 
-            background: #9ca3af; 
-            border-radius: 10px; 
-        }
-        .exam-sidebar::-webkit-scrollbar-track { 
-            background: #f3f4f6; 
+
+        .question-number {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
         }
 
-        .question-nav-link {
-            position: relative;
-            transition: all 0.3s ease;
+        .question-number:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
         }
-        .question-nav-link:hover {
-            transform: scale(1.05);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+
+        .number-answered {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .number-wrong {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .number-current {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+
+        .number-unanswered {
+            background: white;
+            border: 2px solid #d1d5db;
+            color: #6b7280;
         }
 
         .subject-filter {
             transition: all 0.2s ease;
             cursor: pointer;
         }
+
         .subject-filter.active {
-            background: #3b82f6 !important;
-            color: white !important;
-            box-shadow: 0 2px 6px rgba(59, 130, 246, 0.4);
-        }
-        .subject-filter:hover:not(.active) {
-            background: #d1d5db !important;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
         }
 
-        .question-card, .question-nav-link {
-            transition: opacity 0.2s ease, transform 0.2s ease;
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
-        .question-card.hidden, .question-nav-link.hidden {
-            display: none !important;
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.5s ease-out;
         }
+
+        .prose-content {
+            font-size: 1.05rem;
+            line-height: 1.7;
+        }
+        .prose-content p { margin-bottom: 1rem; }
+        .prose-content img { max-width: 100%; height: auto; border-radius: 0.5rem; margin: 1rem 0; }
+        .prose-content ul, .prose-content ol { margin-left: 1.5rem; margin-bottom: 1rem; }
     </style>
 
-    <div class="container mx-auto px-4 sm:px-6 py-8">
-        <div class="flex flex-col lg:flex-row gap-6 lg:gap-8">
-
-            <!-- Konten Soal (Kiri) -->
-            <div class="flex-1 lg:w-8/12">
-                
-                <!-- Header Card -->
-                <div class="bg-white rounded-xl shadow-lg border border-gray-200/75 p-4 sm:p-6 mb-6">
-                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                        <div>
-                            <h2 class="text-xl sm:text-2xl font-bold text-gray-800 mb-2">Pembahasan: {{ $exam->title }}</h2>
-                            <a href="{{ route('user.tryout.show', $exam->id) }}" class="inline-flex items-center text-sm text-blue-600 hover:text-blue-800 transition-colors">
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-                                Kembali ke Halaman Hasil
-                            </a>
-                        </div>
-                        <div class="text-center md:text-right">
-                            <p class="text-sm font-medium text-gray-500 mb-1">NILAI ANDA</p>
-                            <span class="font-bold text-blue-600 text-4xl sm:text-5xl">{{ $testResult->score }}</span>
-                        </div>
+    <div class="container mx-auto px-4 py-6">
+        <!-- Header -->
+        <div class="card-main p-4 mb-6">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+                <div class="flex items-center gap-4">
+                    <a href="{{ route('user.tryout.show', $exam->id) }}" 
+                       class="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                        </svg>
+                    </a>
+                    <div>
+                        <h1 class="text-xl font-bold text-gray-800">Pembahasan: {{ $exam->title }}</h1>
+                        <p class="text-sm text-gray-600">{{ $allQuestions->count() }} Soal</p>
                     </div>
                 </div>
+                <div class="text-center">
+                    <p class="text-sm font-medium text-gray-500">NILAI ANDA</p>
+                    <span class="font-bold text-blue-600 text-3xl">{{ $testResult->score }}</span>
+                </div>
+            </div>
+        </div>
 
-                <!-- Questions Container -->
-                <div id="questionsContainer">
-                    @foreach($allQuestions as $index => $question)
-                    <div id="soal-{{ $index + 1 }}" 
-                         class="question-card bg-white rounded-xl shadow-lg border border-gray-200/75 mb-6 overflow-hidden" 
-                         data-subject-id="{{ $question->subject_id ?? '0' }}" 
-                         data-subject-name="{{ $question->subject->name ?? 'Umum' }}">
-                        
-                        <div class="flex items-center justify-between p-4 sm:p-5 bg-gray-50 border-b border-gray-200">
-                            <p class="mb-0 text-base sm:text-lg font-semibold text-gray-800">Soal Nomor {{ $index + 1 }}</p>
-                            <span class="bg-blue-100 text-blue-800 px-2 sm:px-3 py-1 rounded-full text-xs font-bold">{{ $question->subject->name ?? 'Umum' }}</span>
+        <div class="flex flex-col lg:flex-row gap-6">
+            <!-- Main Content - Question -->
+            <div class="flex-1">
+                <div class="card-main p-6 animate-fade-in-up">
+                    <!-- Question Header -->
+                    <div class="flex items-center justify-between mb-6 pb-4 border-b-2 border-gray-200">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800">Soal Nomor {{ $currentIndex + 1 }}</h2>
+                            @if($currentQuestion->subject)
+                                <span class="inline-block mt-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-1 rounded-full text-sm font-semibold">
+                                    {{ $currentQuestion->subject->abbreviation ?? $currentQuestion->subject->name }}
+                                </span>
+                            @endif
                         </div>
-                        
-                        <div class="p-4 sm:p-6">
-                            <div class="prose-content mb-5">
-                                {!! $question->content !!}
-                                @if($question->image)
-                                    <img src="{{ asset('storage/' . $question->image) }}" alt="Gambar Soal" class="mt-3 rounded-lg border border-gray-200">
+                    </div>
+
+                    <!-- Question Content -->
+                    <div class="prose-content mb-6">
+                        {!! $currentQuestion->content !!}
+                        @if($currentQuestion->image)
+                            <img src="{{ asset('storage/' . $currentQuestion->image) }}" alt="Gambar Soal" class="rounded-lg border-2 border-gray-200">
+                        @endif
+                    </div>
+
+                    <!-- Options -->
+                    <div class="space-y-3 mb-6">
+                        @php
+                            $userAnswerId = $userAnswers[$currentQuestion->id]['answer_id'] ?? null;
+                            $correctOptionId = null;
+                            $maxScore = 0;
+                            foreach($currentQuestion->options as $opt) {
+                                if ($opt->score > $maxScore) {
+                                    $maxScore = $opt->score;
+                                    $correctOptionId = $opt->id;
+                                }
+                            }
+                        @endphp
+
+                        @foreach($currentQuestion->options as $option)
+                        @php
+                            $isUserAnswer = $option->id == $userAnswerId;
+                            $isCorrect = $option->id == $correctOptionId;
+                            $optionClass = 'option-neutral';
+                            if ($isUserAnswer && $isCorrect) $optionClass = 'option-correct';
+                            elseif ($isUserAnswer && !$isCorrect) $optionClass = 'option-wrong';
+                            elseif (!$isUserAnswer && $isCorrect) $optionClass = 'option-correct';
+                        @endphp
+                        <div class="option-card {{ $optionClass }} rounded-lg p-4">
+                            <div class="flex items-start gap-3">
+                                <div class="flex-shrink-0 w-8 h-8 rounded-full {{ $isCorrect ? 'bg-green-600' : ($isUserAnswer ? 'bg-red-600' : 'bg-gray-300') }} text-white flex items-center justify-center font-bold">
+                                    {{ chr(64 + $loop->iteration) }}
+                                </div>
+                                <div class="flex-1 prose-content">
+                                    {!! $option->content !!}
+                                    @if($option->image)
+                                        <img src="{{ asset('storage/' . $option->image) }}" alt="Gambar Opsi" class="rounded border-2 border-gray-200">
+                                    @endif
+                                </div>
+                                @if($isCorrect)
+                                    <span class="flex-shrink-0 bg-green-100 text-green-800 text-xs font-bold px-3 py-1 rounded-full">✓ Jawaban Benar</span>
+                                @elseif($isUserAnswer)
+                                    <span class="flex-shrink-0 bg-red-100 text-red-800 text-xs font-bold px-3 py-1 rounded-full">✗ Jawaban Anda</span>
                                 @endif
                             </div>
-
-                            <div class="answer-options mb-5 space-y-3">
-                                @php
-                                    $userAnswerId = $userAnswers[$question->id]['answer_id'] ?? null;
-                                    $correctOptionId = null;
-                                    $maxScore = 0;
-                                    foreach($question->options as $opt) {
-                                        if ($opt->score > $maxScore) {
-                                            $maxScore = $opt->score;
-                                            $correctOptionId = $opt->id;
-                                        }
-                                    }
-                                @endphp
-
-                                @foreach($question->options as $option)
-                                @php
-                                    $isUserAnswer = $option->id == $userAnswerId;
-                                    $isCorrect = $option->id == $correctOptionId;
-                                    $optionClass = 'option-neutral';
-                                    if ($isUserAnswer && $isCorrect) $optionClass = 'option-correct';
-                                    elseif ($isUserAnswer && !$isCorrect) $optionClass = 'option-wrong';
-                                    elseif (!$isUserAnswer && $isCorrect) $optionClass = 'option-correct';
-                                @endphp
-                                <div class="border rounded-lg p-3 {{ $optionClass }} option-base">
-                                    <div class="flex items-start gap-2">
-                                        <span class="font-semibold mt-1 flex-shrink-0">{{ chr(64 + $loop->iteration) }}.</span>
-                                        <div class="prose-content flex-1">
-                                            {!! $option->content !!}
-                                            @if($option->image)
-                                                <img src="{{ asset('storage/' . $option->image) }}" alt="Gambar Opsi" class="mt-2 rounded border border-gray-200">
-                                            @endif
-                                        </div>
-                                        @if($isCorrect)
-                                            <span class="ml-auto bg-green-100 text-green-800 text-xs font-semibold px-2 py-0.5 rounded-full flex-shrink-0">Benar</span>
-                                        @elseif($isUserAnswer)
-                                             <span class="ml-auto bg-red-100 text-red-800 text-xs font-semibold px-2 py-0.5 rounded-full flex-shrink-0">Pilihan Anda</span>
-                                        @endif
-                                    </div>
-                                </div>
-                                @endforeach
-                            </div>
-
-                            @if($question->explanation && (!empty($question->explanation->content) || $question->explanation->image))
-                                <div class="explanation-box p-4 rounded-lg">
-                                    <h4 class="font-semibold text-yellow-700 mb-2 flex items-center gap-2">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
-                                        Pembahasan:
-                                    </h4>
-                                    <div class="prose-content text-sm">
-                                        @if(!empty($question->explanation->content))
-                                            {!! $question->explanation->content !!}
-                                        @endif
-                                        @if($question->explanation->image)
-                                            <img src="{{ asset('storage/' . $question->explanation->image) }}" alt="Gambar Pembahasan" class="mt-2 rounded border border-gray-200">
-                                        @endif
-                                    </div>
-                                </div>
-                            @else
-                                <p class="text-gray-500 text-sm italic flex items-center gap-2">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                    Pembahasan untuk soal ini belum tersedia.
-                                </p>
-                            @endif  
                         </div>
-                    </div>
-                    @endforeach
-                </div>
-            </div>
-
-            <!-- Sidebar Daftar Soal (Kanan) -->
-            <div class="w-full lg:w-4/12">
-                <div class="exam-sidebar bg-white rounded-xl shadow-lg border border-gray-200/75 p-4 sm:p-5">
-                    <div class="flex items-center justify-between mb-4">
-                        <h5 class="font-bold text-gray-800">Daftar Soal</h5>
-                        <span class="text-xs sm:text-sm font-semibold text-green-600">
-                            <span id="displayedCount">{{ count($allQuestions) }}</span>/{{ count($allQuestions) }}
-                        </span>
-                    </div>
-                    
-                    <!-- Subject Filter Buttons -->
-                    <div class="mb-4">
-                        <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-2">Filter Mata Pelajaran:</label>
-                        <div id="subjectFilters" class="flex flex-wrap gap-1.5">
-                            <!-- Generated by JavaScript -->
-                        </div>
-                    </div>
-
-                    <!-- Question Navigation Grid -->
-                    <div id="questionNavigationContainer" class="grid grid-cols-5 gap-2">
-                        @foreach($allQuestions as $index => $question)
-                            @php
-                                $userAnswerId = $userAnswers[$question->id]['answer_id'] ?? null;
-                                $correctOptionId = null;
-                                $maxScore = 0;
-                                foreach($question->options as $opt) {
-                                    if ($opt->score > $maxScore) {
-                                        $maxScore = $opt->score;
-                                        $correctOptionId = $opt->id;
-                                    }
-                                }
-
-                                $isCorrect = ($userAnswerId == $correctOptionId);
-                                $isAnswered = ($userAnswerId != null);
-                                
-                                $navClass = '';
-                                if ($isAnswered && $isCorrect) {
-                                    $navClass = 'bg-green-100 text-green-800 border-green-300 hover:bg-green-200';
-                                } elseif ($isAnswered && !$isCorrect) {
-                                    $navClass = 'bg-red-100 text-red-800 border-red-300 hover:bg-red-200';
-                                } else {
-                                    $navClass = 'bg-gray-100 text-gray-700 border-gray-200 hover:bg-gray-300';
-                                }
-                            @endphp
-                            <a href="#soal-{{ $index + 1 }}" 
-                               class="question-nav-link flex items-center justify-center rounded-lg font-bold text-sm border w-10 h-10 transition-all {{ $navClass }}" 
-                               data-subject-id="{{ $question->subject_id ?? '0' }}"
-                               data-subject-name="{{ $question->subject->name ?? 'Umum' }}"
-                               data-index="{{ $index }}">
-                                {{ $index + 1 }}
-                            </a>
                         @endforeach
                     </div>
-                    
-                    <hr class="my-4">
-                    
+
+                    <!-- Explanation -->
+                    @if($currentQuestion->explanation && (!empty($currentQuestion->explanation->content) || $currentQuestion->explanation->image))
+                        <div class="explanation-box p-5 rounded-lg">
+                            <h4 class="font-bold text-yellow-800 mb-3 flex items-center gap-2 text-lg">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                                </svg>
+                                Pembahasan:
+                            </h4>
+                            <div class="prose-content">
+                                @if(!empty($currentQuestion->explanation->content))
+                                    {!! $currentQuestion->explanation->content !!}
+                                @endif
+                                @if($currentQuestion->explanation->image)
+                                    <img src="{{ asset('storage/' . $currentQuestion->explanation->image) }}" alt="Gambar Pembahasan" class="rounded border-2 border-gray-200">
+                                @endif
+                            </div>
+                        </div>
+                    @else
+                        <div class="bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg p-4 text-center">
+                            <p class="text-gray-500 text-sm flex items-center justify-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Pembahasan untuk soal ini belum tersedia.
+                            </p>
+                        </div>
+                    @endif
+
+                    <!-- Navigation Buttons -->
+                    <div class="flex items-center justify-between mt-6 pt-6 border-t-2 border-gray-200">
+                        @if($currentIndex > 0)
+                            <a href="{{ route('tryout.pembahasan', ['testResult' => $testResult->id, 'soal' => $currentIndex - 1]) }}" 
+                               class="px-6 py-3 bg-gradient-to-r from-gray-500 to-gray-600 text-white rounded-lg font-semibold hover:from-gray-600 hover:to-gray-700 transition-all shadow-lg">
+                                ← Soal Sebelumnya
+                            </a>
+                        @else
+                            <div></div>
+                        @endif
+
+                        @if($currentIndex < $allQuestions->count() - 1)
+                            <a href="{{ route('tryout.pembahasan', ['testResult' => $testResult->id, 'soal' => $currentIndex + 1]) }}" 
+                               class="px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg font-semibold hover:from-blue-600 hover:to-purple-700 transition-all shadow-lg">
+                                Soal Selanjutnya →
+                            </a>
+                        @else
+                            <div></div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar - Question Palette -->
+            <div class="lg:w-80">
+                <div class="card-main p-5 sticky top-4">
+                    <h3 class="font-bold text-gray-800 mb-4 text-lg">Daftar Soal</h3>
+
+                    <!-- Subject Filter -->
+                    @if($subjects->count() > 1)
+                    <div class="mb-4">
+                        <p class="text-sm font-semibold text-gray-600 mb-2">Filter Mapel:</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="filterBySubject('all')" 
+                                    class="subject-filter active px-3 py-1 rounded-full text-xs font-semibold bg-gray-200 text-gray-700">
+                                Semua
+                            </button>
+                            @foreach($subjects as $subject)
+                                <button onclick="filterBySubject('{{ $subject->id }}')" 
+                                        class="subject-filter px-3 py-1 rounded-full text-xs font-semibold bg-gray-200 text-gray-700"
+                                        title="{{ $subject->name }}">
+                                    {{ $subject->abbreviation ?? $subject->name }}
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
+
+                    <!-- Question Numbers Grid -->
+                    <div class="grid grid-cols-5 gap-2" id="questionPalette">
+                        @foreach($allQuestions as $index => $question)
+                        @php
+                            $userAnswerId = $userAnswers[$question->id]['answer_id'] ?? null;
+                            $correctOptionId = null;
+                            $maxScore = 0;
+                            foreach($question->options as $opt) {
+                                if ($opt->score > $maxScore) {
+                                    $maxScore = $opt->score;
+                                    $correctOptionId = $opt->id;
+                                }
+                            }
+                            $isCorrect = $userAnswerId == $correctOptionId;
+                            $isAnswered = $userAnswerId !== null;
+                            
+                            if ($index == $currentIndex) {
+                                $numberClass = 'number-current';
+                            } elseif ($isAnswered && $isCorrect) {
+                                $numberClass = 'number-answered';
+                            } elseif ($isAnswered && !$isCorrect) {
+                                $numberClass = 'number-wrong';
+                            } else {
+                                $numberClass = 'number-unanswered';
+                            }
+                        @endphp
+                        <a href="{{ route('tryout.pembahasan', ['testResult' => $testResult->id, 'soal' => $index]) }}" 
+                           class="question-number {{ $numberClass }}" 
+                           data-subject-id="{{ $question->subject_id ?? '0' }}">
+                            {{ $index + 1 }}
+                        </a>
+                        @endforeach
+                    </div>
+
                     <!-- Legend -->
-                    <div class="space-y-2 text-xs sm:text-sm">
-                        <h6 class="font-semibold text-gray-600 mb-2">Legenda:</h6>
-                        <div class="flex items-center gap-2">
-                            <span class="w-5 h-5 rounded-md bg-green-100 border border-green-300 flex-shrink-0"></span>
-                            <span>Jawaban Benar</span>
+                    <div class="mt-6 pt-4 border-t border-gray-200">
+                        <p class="text-xs font-semibold text-gray-600 mb-3">Keterangan:</p>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 number-answered rounded"></div>
+                                <span class="text-gray-700">Jawaban Benar</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 number-wrong rounded"></div>
+                                <span class="text-gray-700">Jawaban Salah</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 number-unanswered rounded"></div>
+                                <span class="text-gray-700">Tidak Dijawab</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 number-current rounded"></div>
+                                <span class="text-gray-700">Soal Saat Ini</span>
+                            </div>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span class="w-5 h-5 rounded-md bg-red-100 border border-red-300 flex-shrink-0"></span>
-                            <span>Jawaban Salah</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="w-5 h-5 rounded-md bg-gray-100 border border-gray-200 flex-shrink-0"></span>
-                            <span>Tidak Dijawab</span>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="mt-4 pt-4 border-t border-gray-200">
+                        @php
+                            $correctCount = 0;
+                            $wrongCount = 0;
+                            $unansweredCount = 0;
+                            
+                            foreach($allQuestions as $q) {
+                                $userAns = $userAnswers[$q->id]['answer_id'] ?? null;
+                                $correctOpt = null;
+                                $maxSc = 0;
+                                foreach($q->options as $o) {
+                                    if ($o->score > $maxSc) {
+                                        $maxSc = $o->score;
+                                        $correctOpt = $o->id;
+                                    }
+                                }
+                                if ($userAns === null) {
+                                    $unansweredCount++;
+                                } elseif ($userAns == $correctOpt) {
+                                    $correctCount++;
+                                } else {
+                                    $wrongCount++;
+                                }
+                            }
+                        @endphp
+                        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                            <div class="bg-green-50 rounded p-2">
+                                <div class="font-bold text-green-600 text-lg">{{ $correctCount }}</div>
+                                <div class="text-gray-600">Benar</div>
+                            </div>
+                            <div class="bg-red-50 rounded p-2">
+                                <div class="font-bold text-red-600 text-lg">{{ $wrongCount }}</div>
+                                <div class="text-gray-600">Salah</div>
+                            </div>
+                            <div class="bg-gray-50 rounded p-2">
+                                <div class="font-bold text-gray-600 text-lg">{{ $unansweredCount }}</div>
+                                <div class="text-gray-600">Kosong</div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-            
         </div>
     </div>
 
-    @include('partials.home.footer')
-
-    <!-- JAVASCRIPT LANGSUNG DI SINI -->
     <script>
-        (function() {
-            'use strict';
+        function filterBySubject(subjectId) {
+            const buttons = document.querySelectorAll('.subject-filter');
+            const questions = document.querySelectorAll('.question-number');
             
-            console.log('🚀 Review page script starting...');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
             
-            // Global variables
-            window.currentFilter = 'all';
-            window.subjects = [];
-
-            // Kumpulkan subjects dari DOM
-            function collectSubjects() {
-                const questionCards = document.querySelectorAll('.question-card');
-                const subjectSet = new Set();
-                
-                questionCards.forEach(card => {
-                    const subjectName = card.dataset.subjectName;
-                    if (subjectName) {
-                        subjectSet.add(subjectName);
-                    }
-                });
-                
-                window.subjects = Array.from(subjectSet).sort();
-                console.log('📚 Subjects found:', window.subjects);
-            }
-
-            // Singkat nama subject
-            function getSubjectShortName(subject) {
-                const words = subject.split(' ');
-                if (words.length >= 2) {
-                    return words.map(w => w.charAt(0).toUpperCase()).join('');
-                }
-                return subject.length > 12 ? subject.substring(0, 12) + '...' : subject;
-            }
-
-            // Buat tombol filter
-            function createFilterButton(label, filterValue, isActive) {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'subject-filter px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold';
-                
-                if (isActive) {
-                    btn.classList.add('active', 'bg-blue-600', 'text-white');
+            questions.forEach(q => {
+                if (subjectId === 'all' || q.dataset.subjectId === subjectId) {
+                    q.style.display = 'flex';
                 } else {
-                    btn.classList.add('bg-gray-200', 'text-gray-700');
+                    q.style.display = 'none';
                 }
-                
-                btn.textContent = label;
-                btn.onclick = function() {
-                    window.filterBySubject(filterValue, this);
-                };
-                
-                return btn;
-            }
-
-            // Buat semua tombol filter
-            function createSubjectFilters() {
-                const container = document.getElementById('subjectFilters');
-                if (!container) {
-                    console.error('❌ subjectFilters not found');
-                    return;
-                }
-
-                container.innerHTML = '';
-
-                // Tombol "Semua"
-                const allBtn = createFilterButton('Semua', 'all', true);
-                container.appendChild(allBtn);
-
-                // Tombol per subject
-                window.subjects.forEach(subject => {
-                    const shortName = getSubjectShortName(subject);
-                    const btn = createFilterButton(shortName, subject, false);
-                    btn.title = subject;
-                    container.appendChild(btn);
-                });
-
-                console.log('✅ Filter buttons created:', window.subjects.length + 1);
-            }
-
-            // Filter soal
-            window.filterBySubject = function(subject, clickedButton) {
-                console.log('🔍 Filtering by:', subject);
-                window.currentFilter = subject;
-
-                // Update button styles
-                document.querySelectorAll('.subject-filter').forEach(btn => {
-                    btn.classList.remove('active', 'bg-blue-600', 'text-white');
-                    btn.classList.add('bg-gray-200', 'text-gray-700');
-                });
-                
-                clickedButton.classList.add('active', 'bg-blue-600', 'text-white');
-                clickedButton.classList.remove('bg-gray-200', 'text-gray-700');
-
-                let visibleCount = 0;
-
-                // Filter cards
-                document.querySelectorAll('.question-card').forEach(card => {
-                    const cardSubject = card.dataset.subjectName;
-                    if (subject === 'all' || cardSubject === subject) {
-                        card.style.display = 'block';
-                        visibleCount++;
-                    } else {
-                        card.style.display = 'none';
-                    }
-                });
-
-                // Filter navigation
-                document.querySelectorAll('.question-nav-link').forEach(link => {
-                    const linkSubject = link.dataset.subjectName;
-                    if (subject === 'all' || linkSubject === subject) {
-                        link.style.display = 'flex';
-                    } else {
-                        link.style.display = 'none';
-                    }
-                });
-
-                // Update counter
-                const counter = document.getElementById('displayedCount');
-                if (counter) counter.textContent = visibleCount;
-
-                console.log('✅ Showing:', visibleCount, 'questions');
-            };
-
-            // Setup smooth scroll
-            function setupSmoothScroll() {
-                document.querySelectorAll('.question-nav-link').forEach(link => {
-                    link.addEventListener('click', function(e) {
-                        e.preventDefault();
-                        const targetId = this.getAttribute('href');
-                        const target = document.querySelector(targetId);
-                        
-                        if (target && target.style.display !== 'none') {
-                            const offset = 100;
-                            const pos = target.getBoundingClientRect().top + window.pageYOffset - offset;
-                            window.scrollTo({ top: pos, behavior: 'smooth' });
-                        }
-                    });
-                });
-                console.log('✅ Smooth scroll ready');
-            }
-
-            // Inisialisasi utama
-            function initReviewPage() {
-                console.log('🔧 Initializing...');
-                collectSubjects();
-                createSubjectFilters();
-                setupSmoothScroll();
-                console.log('✅ Initialization complete!');
-            }
-
-            // Jalankan saat DOM ready
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', initReviewPage);
-            } else {
-                initReviewPage();
-            }
-
-            // Support Turbolinks & Livewire
-            document.addEventListener('turbolinks:load', initReviewPage);
-            document.addEventListener('livewire:load', initReviewPage);
-
-        })();
+            });
+        }
     </script>
 
+    @include('partials.home.footer')
 </x-app-layout>

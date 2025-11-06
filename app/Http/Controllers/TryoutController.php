@@ -190,7 +190,8 @@ class TryoutController extends Controller
                 'id' => $question->id,
                 'text' => $question->content, 
                 'image' => $question->image ? asset('storage/' . $question->image) : null,
-                'subject' => $question->subject->name ?? 'Umum',
+                'subject' => $question->subject->abbreviation ?? $question->subject->name ?? 'Umum',
+                'subject_full' => $question->subject->name ?? 'Umum',
                 'options' => $question->options->map(function ($option) {
                     return [
                         'id' => $option->id,
@@ -309,7 +310,7 @@ class TryoutController extends Controller
 /**
  * Menampilkan halaman Pembahasan Ujian.
  */
-public function showPembahasan(TestResult $testResult)
+public function showPembahasan(TestResult $testResult, Request $request)
 {
     if ($testResult->user_id != Auth::id() || ($testResult->status != 'completed' && $testResult->status != 'timeout')) {
         return redirect()->route('user.tryout.show', $testResult->exam_id)->with('error', 'Pembahasan belum tersedia atau sesi tidak valid.');
@@ -322,10 +323,13 @@ public function showPembahasan(TestResult $testResult)
                          ->with(['options', 'explanation', 'subject'])
                          ->get();
 
+    // Ambil index soal dari query parameter, default 0 (soal pertama)
+    $currentIndex = max(0, min((int)$request->get('soal', 0), $allQuestions->count() - 1));
+    $currentQuestion = $allQuestions[$currentIndex];
+
     $userAnswers = $testResult->answers ?? [];
 
     // Ambil semua unique subjects dari pertanyaan
-    // PERBAIKAN: Pastikan tidak ada null dan sudah terurut
     $subjects = $allQuestions
         ->map(function($question) {
             return $question->subject;
@@ -335,18 +339,12 @@ public function showPembahasan(TestResult $testResult)
         ->sortBy('name') // Sort berdasarkan nama
         ->values(); // Reset keys array
 
-    // Debug: Log jumlah subjects untuk memastikan data ada
-    \Log::info('Pembahasan loaded', [
-        'exam_id' => $exam->id,
-        'total_questions' => $allQuestions->count(),
-        'total_subjects' => $subjects->count(),
-        'subjects' => $subjects->pluck('name')->toArray()
-    ]);
-
     return view('user.tryout_pembahasan', compact(
         'testResult',
         'exam',
         'allQuestions',
+        'currentQuestion',
+        'currentIndex',
         'userAnswers',
         'subjects'
     ));
