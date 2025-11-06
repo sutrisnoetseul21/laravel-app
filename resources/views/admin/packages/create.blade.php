@@ -128,6 +128,42 @@
             transform: translateY(0);
         }
     }
+    
+    /* Custom Scrollbar for Exam List */
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 10px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+        border-radius: 10px;
+        border: 2px solid #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+    }
+    
+    /* Checkbox animation */
+    .exam-checkbox:checked {
+        animation: checkboxPop 0.3s ease;
+    }
+    @keyframes checkboxPop {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.2); }
+        100% { transform: scale(1); }
+    }
+    
+    /* Smooth fade for exam items */
+    .exam-item {
+        animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-5px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
 </style>
 @endpush
 
@@ -269,23 +305,102 @@
                 {{-- Template Ujian --}}
                 {{-- TAMBAHKAN BLOK INI --}}
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">
-                        Pilih Ujian (Boleh lebih dari satu)
-                    </label>
-                    <div class="max-h-60 overflow-y-auto rounded-xl border border-gray-300 p-4 space-y-3 bg-white">
-                        @forelse($exams as $exam)
-                            <label class="flex items-center space-x-3 cursor-pointer">
-                                <input type="checkbox" name="exams[]" value="{{ $exam->id }}"
-                                    class="form-checkbox h-5 w-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                                    
-                                    {{-- (BENAR) Ini adalah baris yang TEPAT untuk create.blade.php --}}
-                                    {{ in_array($exam->id, old('exams', [])) ? 'checked' : '' }}
-                                >
-                                <span class="text-sm text-gray-800">{{ $exam->title }} ({{ $exam->questions_count ?? $exam->questions->count() }} Soal)</span>
-                            </label>
+                    <div class="flex items-center justify-between mb-3">
+                        <label class="block text-sm font-semibold text-gray-700 flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Pilih Template Ujian
+                            <span class="ml-2 text-xs text-gray-500 font-normal">(Boleh lebih dari satu)</span>
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <span id="selected-count" class="text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-blue-700 px-4 py-1.5 rounded-full shadow-md">
+                                <span id="count-number">0</span> Terpilih
+                            </span>
+                        </div>
+                    </div>
+                    
+                    {{-- Search Box dengan design modern --}}
+                    <div class="mb-3">
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                                <svg class="w-5 h-5 text-gray-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                            </div>
+                            <input type="text" id="exam-search" 
+                                   class="w-full pl-11 pr-4 py-3 border-2 border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all placeholder-gray-400 hover:border-gray-300"
+                                   placeholder="🔍 Ketik untuk mencari ujian...">
+                        </div>
+                    </div>
+
+                    {{-- Action Buttons dengan design modern --}}
+                    <div class="flex items-center gap-2 mb-3 p-3 bg-gradient-to-r from-gray-50 to-blue-50 rounded-lg border border-gray-200">
+                        <button type="button" id="select-all-exams" 
+                                class="flex items-center gap-1.5 text-xs px-4 py-2 bg-white text-blue-700 rounded-lg hover:bg-blue-700 hover:text-white transition-all font-semibold border border-blue-200 shadow-sm">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Pilih Semua
+                        </button>
+                        <button type="button" id="deselect-all-exams" 
+                                class="flex items-center gap-1.5 text-xs px-4 py-2 bg-white text-gray-700 rounded-lg hover:bg-red-500 hover:text-white transition-all font-semibold border border-gray-200 shadow-sm">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                            Hapus Semua
+                        </button>
+                        <div class="ml-auto flex items-center gap-1.5 text-xs text-gray-600 font-medium bg-white px-3 py-1.5 rounded-lg border border-gray-200">
+                            <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            <span id="visible-count">{{ count($exams) }}</span> Tersedia
+                        </div>
+                    </div>
+                    
+                    {{-- List Container dengan design modern --}}
+                    <div id="exam-list-container" class="max-h-72 overflow-y-auto rounded-xl border-2 border-gray-200 bg-gradient-to-br from-white to-gray-50 shadow-inner custom-scrollbar">
+                        <div class="p-4 space-y-2">
+                            @forelse($exams as $exam)
+                                <label class="exam-item flex items-center space-x-3 cursor-pointer group p-3 rounded-lg transition-all border-2 border-transparent hover:border-blue-300 hover:bg-blue-50 hover:shadow-md" data-title="{{ strtolower($exam->title) }}">
+                                    <div class="relative">
+                                        <input type="checkbox" name="exams[]" value="{{ $exam->id }}"
+                                            class="exam-checkbox form-checkbox h-5 w-5 text-blue-600 border-2 border-gray-300 rounded focus:ring-2 focus:ring-blue-500 transition-all cursor-pointer"
+                                            {{ in_array($exam->id, old('exams', [])) ? 'checked' : '' }}
+                                        >
+                                        <div class="absolute inset-0 rounded border-2 border-blue-500 scale-0 group-hover:scale-110 transition-transform pointer-events-none"></div>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-sm font-semibold text-gray-800 group-hover:text-blue-700 transition-colors truncate">
+                                                {{ $exam->title }}
+                                            </span>
+                                            <span class="ml-2 inline-flex items-center gap-1 text-xs font-medium text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full group-hover:bg-blue-100 group-hover:text-blue-700 transition-colors flex-shrink-0">
+                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                                {{ $exam->questions_count ?? $exam->questions->count() }} Soal
+                                            </span>
+                                        </div>
+                                    </div>
+                                </label>
                             @empty
-                            <p class="text-sm text-gray-500">Belum ada template ujian. Silakan buat di Manajemen Ujian.</p>
-                        @endforelse
+                                <div class="text-center py-12">
+                                    <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                    <p class="text-sm text-gray-500 font-medium">Belum ada template ujian</p>
+                                    <p class="text-xs text-gray-400 mt-1">Silakan buat di Manajemen Ujian terlebih dahulu</p>
+                                </div>
+                            @endforelse
+                            <div id="no-results-message" class="text-center py-12 hidden">
+                                <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                                <p class="text-sm text-gray-500 font-medium">Tidak ada ujian yang sesuai</p>
+                                <p class="text-xs text-gray-400 mt-1">Coba kata kunci pencarian lain</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -623,5 +738,84 @@
             return false;
         }
     });
+
+    // ====== EXAM FILTER & SELECTION SCRIPT ======
+    const searchInput = document.getElementById('exam-search');
+    const examItems = document.querySelectorAll('.exam-item');
+    const examCheckboxes = document.querySelectorAll('.exam-checkbox');
+    const selectAllBtn = document.getElementById('select-all-exams');
+    const deselectAllBtn = document.getElementById('deselect-all-exams');
+    const countNumber = document.getElementById('count-number');
+    const visibleCount = document.getElementById('visible-count');
+    const noResultsMessage = document.getElementById('no-results-message');
+
+    // Update counter
+    function updateCounter() {
+        const checkedCount = document.querySelectorAll('.exam-checkbox:checked').length;
+        countNumber.textContent = checkedCount;
+    }
+
+    // Update visible count
+    function updateVisibleCount() {
+        const visibleItems = Array.from(examItems).filter(item => item.style.display !== 'none').length;
+        visibleCount.textContent = visibleItems;
+        
+        // Show/hide no results message
+        if (visibleItems === 0 && examItems.length > 0) {
+            noResultsMessage.classList.remove('hidden');
+        } else {
+            noResultsMessage.classList.add('hidden');
+        }
+    }
+
+    // Search/Filter functionality
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase().trim();
+            
+            examItems.forEach(item => {
+                const title = item.getAttribute('data-title');
+                if (title.includes(searchTerm)) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            
+            updateVisibleCount();
+        });
+    }
+
+    // Select All functionality
+    if (selectAllBtn) {
+        selectAllBtn.addEventListener('click', function() {
+            examItems.forEach(item => {
+                if (item.style.display !== 'none') {
+                    const checkbox = item.querySelector('.exam-checkbox');
+                    if (checkbox) checkbox.checked = true;
+                }
+            });
+            updateCounter();
+        });
+    }
+
+    // Deselect All functionality
+    if (deselectAllBtn) {
+        deselectAllBtn.addEventListener('click', function() {
+            examCheckboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            updateCounter();
+        });
+    }
+
+    // Update counter when checkboxes change
+    examCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', updateCounter);
+    });
+
+    // Initial counter update
+    updateCounter();
+    updateVisibleCount();
 </script>
 @endpush
