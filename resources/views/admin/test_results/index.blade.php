@@ -82,25 +82,83 @@
 
         {{-- Tabel Hasil & Peringkat --}}
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-            <div class="overflow-x-auto">
+            {{-- Live Monitoring Notice --}}
+            <div class="bg-blue-50 border-b border-blue-200 px-6 py-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2 text-sm text-blue-800">
+                        <svg class="w-5 h-5 animate-pulse" fill="currentColor" viewBox="0 0 20 20">
+                            <circle cx="10" cy="10" r="8" opacity="0.4"/>
+                            <circle cx="10" cy="10" r="4"/>
+                        </svg>
+                        <span class="font-semibold">Live Monitoring Aktif</span>
+                        <span class="text-blue-600">- Otomatis refresh setiap 10 detik</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button id="toggleAutoRefresh" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs font-medium transition-colors">
+                            Pause Auto-Refresh
+                        </button>
+                        <button id="manualRefresh" class="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded text-xs font-medium transition-colors">
+                            🔄 Refresh Sekarang
+                        </button>
+                        <span id="lastUpdate" class="text-xs text-blue-600"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="overflow-x-auto" id="resultsTable">
                 <table class="w-full table-auto">
-                    {{-- ... (Isi tabel thead dan tbody sama seperti sebelumnya) ... --}}
-                    <thead class="bg-gray-50"> <tr> ... </tr> </thead>
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Peringkat</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Nama Peserta</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Nilai</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Aktivitas Terakhir</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Waktu Mulai</th>
+                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Waktu Selesai</th>
+                        </tr>
+                    </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
                         @forelse($results as $index => $result)
-                            <tr class="hover:bg-gray-50 text-sm">
-                                <td class="px-6 py-4">#{{ $index + 1 }}</td>
-                                <td class="px-6 py-4">{{ $result->user->name ?? 'User Dihapus' }}</td>
-                                <td class="px-6 py-4 text-green-600 font-semibold">{{ number_format($result->score, 2) }}</td>
+                            <tr class="hover:bg-gray-50 text-sm" data-user-id="{{ $result->user_id }}">
+                                <td class="px-6 py-4 font-bold text-gray-900">#{{ $index + 1 }}</td>
                                 <td class="px-6 py-4">
-                                    @if($result->status == 'completed') <span class="status-badge status-badge-completed">Selesai</span>
-                                    @else <span class="status-badge status-badge-started">Mengerjakan</span> @endif
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-semibold text-xs">
+                                            {{ strtoupper(substr($result->user->name ?? 'U', 0, 2)) }}
+                                        </div>
+                                        <span class="font-medium">{{ $result->user->name ?? 'User Dihapus' }}</span>
+                                    </div>
                                 </td>
-                                <td class="px-6 py-4">{{ $result->started_at ? \Carbon\Carbon::parse($result->started_at)->isoFormat('DD MMM YYYY, HH:mm') : '-' }}</td>
-                                <td class="px-6 py-4">{{ $result->finished_at ? \Carbon\Carbon::parse($result->finished_at)->isoFormat('DD MMM YYYY, HH:mm') : 'Belum Selesai' }}</td>
+                                <td class="px-6 py-4">
+                                    <span class="score-value text-lg font-bold text-green-600">{{ number_format($result->score, 0) }}</span>
+                                    @if($result->status == 'ongoing')
+                                        <span class="ml-2 text-xs text-yellow-600 animate-pulse">● LIVE</span>
+                                    @endif
+                                </td>
+                                <td class="px-6 py-4">
+                                    @if($result->status == 'completed')
+                                        <span class="status-badge status-badge-completed">✓ Selesai</span>
+                                    @else
+                                        <span class="status-badge status-badge-started">⏳ Mengerjakan</span>
+                                    @endif
+                                </td>
+                                <td class="px-6 py-4 text-gray-600">
+                                    {{ $result->last_activity_at ? \Carbon\Carbon::parse($result->last_activity_at)->diffForHumans() : '-' }}
+                                </td>
+                                <td class="px-6 py-4 text-gray-600">
+                                    {{ $result->started_at ? \Carbon\Carbon::parse($result->started_at)->isoFormat('DD MMM, HH:mm') : '-' }}
+                                </td>
+                                <td class="px-6 py-4 text-gray-600">
+                                    {{ $result->finished_at ? \Carbon\Carbon::parse($result->finished_at)->isoFormat('DD MMM, HH:mm') : 'Belum Selesai' }}
+                                </td>
                             </tr>
                         @empty
-                            <tr> <td colspan="6" class="px-6 py-8 text-center text-gray-500">Belum ada peserta.</td> </tr>
+                            <tr>
+                                <td colspan="7" class="px-6 py-8 text-center text-gray-500">
+                                    Belum ada peserta yang mengikuti ujian ini.
+                                </td>
+                            </tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -110,3 +168,136 @@
     
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    let autoRefreshEnabled = true;
+    let refreshInterval = null;
+    const searchCode = '{{ $searchCode ?? '' }}';
+    
+    // Update timestamp
+    function updateTimestamp() {
+        const now = new Date();
+        document.getElementById('lastUpdate').textContent = 
+            'Update terakhir: ' + now.toLocaleTimeString('id-ID');
+    }
+    
+    // Fetch dan update data tanpa reload halaman
+    async function fetchLiveData() {
+        if (!searchCode) return;
+        
+        try {
+            const response = await fetch(`{{ route('admin.test-results.index') }}?search_code=${searchCode}&ajax=1`, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            });
+            
+            if (!response.ok) throw new Error('Network response was not ok');
+            
+            const data = await response.json();
+            updateTable(data.results);
+            updateTimestamp();
+            
+        } catch (error) {
+            console.error('Error fetching live data:', error);
+        }
+    }
+    
+    // Update tabel dengan data baru
+    function updateTable(results) {
+        const tbody = document.querySelector('#resultsTable tbody');
+        if (!results || results.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-gray-500">Belum ada peserta yang mengikuti ujian ini.</td></tr>';
+            return;
+        }
+        
+        let html = '';
+        results.forEach((result, index) => {
+            const oldRow = document.querySelector(`tr[data-user-id="${result.user_id}"]`);
+            const oldScore = oldRow ? parseFloat(oldRow.querySelector('.score-value').textContent.replace(/,/g, '')) : 0;
+            const newScore = parseFloat(result.score);
+            const scoreChanged = oldScore !== newScore;
+            
+            html += `
+                <tr class="hover:bg-gray-50 text-sm ${scoreChanged ? 'bg-green-50' : ''}" data-user-id="${result.user_id}">
+                    <td class="px-6 py-4 font-bold text-gray-900">#${index + 1}</td>
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-semibold text-xs">
+                                ${result.user_initials}
+                            </div>
+                            <span class="font-medium">${result.user_name}</span>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="score-value text-lg font-bold text-green-600 ${scoreChanged ? 'animate-pulse' : ''}">${result.score_formatted}</span>
+                        ${result.status === 'ongoing' ? '<span class="ml-2 text-xs text-yellow-600 animate-pulse">● LIVE</span>' : ''}
+                    </td>
+                    <td class="px-6 py-4">
+                        ${result.status === 'completed' 
+                            ? '<span class="status-badge status-badge-completed">✓ Selesai</span>'
+                            : '<span class="status-badge status-badge-started">⏳ Mengerjakan</span>'}
+                    </td>
+                    <td class="px-6 py-4 text-gray-600">${result.last_activity_human || '-'}</td>
+                    <td class="px-6 py-4 text-gray-600">${result.started_at_formatted || '-'}</td>
+                    <td class="px-6 py-4 text-gray-600">${result.finished_at_formatted || 'Belum Selesai'}</td>
+                </tr>
+            `;
+        });
+        
+        tbody.innerHTML = html;
+        
+        // Highlight yang berubah
+        setTimeout(() => {
+            document.querySelectorAll('tr.bg-green-50').forEach(row => {
+                row.classList.remove('bg-green-50');
+            });
+        }, 2000);
+    }
+    
+    // Toggle auto-refresh
+    document.getElementById('toggleAutoRefresh').addEventListener('click', function() {
+        autoRefreshEnabled = !autoRefreshEnabled;
+        this.textContent = autoRefreshEnabled ? 'Pause Auto-Refresh' : 'Resume Auto-Refresh';
+        this.classList.toggle('bg-blue-600');
+        this.classList.toggle('bg-gray-600');
+        
+        if (autoRefreshEnabled) {
+            startAutoRefresh();
+        } else {
+            stopAutoRefresh();
+        }
+    });
+    
+    // Manual refresh
+    document.getElementById('manualRefresh').addEventListener('click', function() {
+        fetchLiveData();
+        this.textContent = '🔄 Refreshing...';
+        setTimeout(() => {
+            this.textContent = '🔄 Refresh Sekarang';
+        }, 1000);
+    });
+    
+    // Start auto-refresh
+    function startAutoRefresh() {
+        if (refreshInterval) clearInterval(refreshInterval);
+        refreshInterval = setInterval(fetchLiveData, 10000); // 10 detik
+    }
+    
+    // Stop auto-refresh
+    function stopAutoRefresh() {
+        if (refreshInterval) {
+            clearInterval(refreshInterval);
+            refreshInterval = null;
+        }
+    }
+    
+    // Initialize
+    if (searchCode) {
+        updateTimestamp();
+        startAutoRefresh();
+    }
+</script>
+@endpush

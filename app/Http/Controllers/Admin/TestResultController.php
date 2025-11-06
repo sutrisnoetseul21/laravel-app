@@ -37,6 +37,26 @@ class TestResultController extends Controller
                                  ->with('error', 'Kode Ujian Serentak tidak ditemukan.');
             }
         }
+        
+        // ✅ AJAX Request untuk live update
+        if ($request->ajax() || $request->input('ajax')) {
+            return response()->json([
+                'results' => $results->map(function($result) {
+                    return [
+                        'user_id' => $result->user_id,
+                        'user_name' => $result->user->name ?? 'User Dihapus',
+                        'user_initials' => strtoupper(substr($result->user->name ?? 'U', 0, 2)),
+                        'score' => $result->score,
+                        'score_formatted' => number_format($result->score, 0),
+                        'status' => $result->status,
+                        'started_at_formatted' => $result->started_at ? $result->started_at->isoFormat('DD MMM, HH:mm') : '-',
+                        'finished_at_formatted' => $result->finished_at ? $result->finished_at->isoFormat('DD MMM, HH:mm') : null,
+                        'last_activity_human' => $result->last_activity_at ? $result->last_activity_at->diffForHumans() : null,
+                    ];
+                })
+            ]);
+        }
+        
         return view('admin.test_results.index', compact('scheduledExam', 'results', 'searchCode'));
     }
 

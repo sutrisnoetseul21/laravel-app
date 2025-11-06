@@ -244,9 +244,55 @@ class TryoutController extends Controller
         ];
 
         $testResult->answers = $answers;
+        
+        // ✅ LIVE SCORING - Hitung score real-time
+        $this->calculateLiveScore($testResult);
+        
         $testResult->save();
 
-        return response()->json(['success' => 'Jawaban disimpan']);
+        return response()->json([
+            'success' => 'Jawaban disimpan',
+            'current_score' => $testResult->score, // Kirim score terbaru
+        ]);
+    }
+    
+    /**
+     * (BARU) Hitung score secara live setiap kali user menjawab
+     */
+    private function calculateLiveScore(TestResult $testResult)
+    {
+        $savedAnswers = $testResult->answers ?? [];
+        $allQuestions = $testResult->exam->load('questions.options', 'questions.subject')->questions; 
+
+        $totalScore = 0;
+        $scoreBreakdown = [];
+
+        foreach ($allQuestions as $question) {
+            $subjectName = $question->subject->name ?? 'Lain-lain'; 
+            $passingGrade = $question->subject->passing_grade ?? 0;
+
+            if (!isset($scoreBreakdown[$subjectName])) {
+                $scoreBreakdown[$subjectName] = ['score' => 0, 'passing_grade' => $passingGrade]; 
+            }
+
+            $userAnswerId = $savedAnswers[$question->id]['answer_id'] ?? null;
+
+            if ($userAnswerId) {
+                $selectedOption = $question->options->firstWhere('id', $userAnswerId);
+                if ($selectedOption) {
+                    $scoreBreakdown[$subjectName]['score'] += $selectedOption->score;
+                    $totalScore += $selectedOption->score;
+                }
+            }
+        }
+
+        $testResult->score = $totalScore;
+        $testResult->score_breakdown = $scoreBreakdown;
+        
+        // Update finished_at untuk live monitoring (jangan ubah status)
+        if ($testResult->status === 'ongoing') {
+            $testResult->last_activity_at = now();
+        }
     }
 
     /**

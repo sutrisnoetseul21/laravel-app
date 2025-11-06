@@ -15,8 +15,9 @@ class TestResult extends Model
         'scheduled_exam_id',
         'started_at',
         'finished_at',
+        'last_activity_at', // ✅ BARU
         'score',
-        'score_breakdown', // <-- (BARU) TAMBAHKAN INI
+        'score_breakdown',
         'status',
         'answers',
     ];
@@ -51,8 +52,9 @@ class TestResult extends Model
         return [
             'answers' => 'array',
             'score_breakdown' => 'array',
-            'started_at' => 'datetime', // <-- (BARU) Tambahkan ini
-            'finished_at' => 'datetime', // <-- (BARU) Tambahkan ini
+            'started_at' => 'datetime',
+            'finished_at' => 'datetime',
+            'last_activity_at' => 'datetime', // ✅ BARU
         ];
     }
 }
