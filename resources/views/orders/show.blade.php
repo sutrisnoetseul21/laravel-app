@@ -267,8 +267,63 @@
                             Bukti Pembayaran Terkirim
                         </h3>
                         <p class="text-gray-600 mb-4">Tim kami akan memverifikasi pembayaran Anda dalam 1x24 jam. Terima kasih telah menunggu.</p>
+                        
                         @if($order->paymentProof)
-                        <img src="{{ asset('storage/' . $order->paymentProof->proof_image_path) }}" alt="Bukti Bayar" class="w-full max-w-sm mx-auto rounded-lg shadow-md border">
+                        <div class="bg-gray-50 rounded-lg p-4 mb-4">
+                            <p class="text-sm text-gray-600 mb-2">Bukti pembayaran yang Anda upload:</p>
+                            <img src="{{ asset('storage/' . $order->paymentProof->proof_image_path) }}" 
+                                 alt="Bukti Bayar" 
+                                 class="w-full max-w-sm mx-auto rounded-lg shadow-md border cursor-pointer hover:opacity-90"
+                                 onclick="window.open(this.src, '_blank')">
+                            <p class="text-xs text-gray-500 text-center mt-2">Klik gambar untuk memperbesar</p>
+                        </div>
+                        
+                        {{-- Form Update Bukti Pembayaran --}}
+                        <div class="border-t border-gray-200 pt-4 mt-4">
+                            <p class="text-sm text-gray-600 mb-3">Salah upload? Anda bisa mengganti bukti pembayaran:</p>
+                            <form action="{{ route('order.uploadProof', $order) }}" method="POST" enctype="multipart/form-data">
+                                @csrf
+                                <div class="mb-4">
+                                    <label for="payment_proof_image_update" class="block text-sm font-medium text-gray-700 mb-2">
+                                        Upload Bukti Baru <span class="text-red-500">*</span>
+                                    </label>
+                                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-blue-400 transition-colors">
+                                        <input 
+                                            type="file" 
+                                            id="payment_proof_image_update" 
+                                            name="payment_proof_image"
+                                            accept=".png,.jpg,.jpeg" 
+                                            class="hidden" 
+                                            onchange="handleFileSelectUpdate(event)"
+                                            required
+                                        >
+                                        <div id="uploadAreaUpdate" class="cursor-pointer" onclick="document.getElementById('payment_proof_image_update').click()">
+                                            <div class="text-3xl text-gray-400 mb-1">📁</div>
+                                            <p class="text-sm text-gray-600 mb-1">Klik untuk upload bukti baru</p>
+                                            <p class="text-xs text-gray-500">PNG, JPG maksimal 2MB</p>
+                                        </div>
+                                        <div id="filePreviewUpdate" class="file-preview">
+                                            <div class="flex items-center justify-center space-x-3">
+                                                <span class="text-green-500 text-2xl">✅</span>
+                                                <div>
+                                                    <p class="font-medium text-gray-800 text-sm" id="fileNameUpdate"></p>
+                                                    <p class="text-xs text-gray-500" id="fileSizeUpdate"></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @error('payment_proof_image')
+                                        <p class="text-red-500 text-xs mt-1.5">{{ $message }}</p>
+                                    @enderror
+                                </div>
+                                <button 
+                                    type="submit" 
+                                    class="w-full bg-orange-600 text-white py-3 rounded-lg hover:bg-orange-700 transition-colors font-semibold"
+                                >
+                                    🔄 Update Bukti Pembayaran
+                                </button>
+                            </form>
+                        </div>
                         @endif
                     </div>
                     @endif
@@ -315,6 +370,40 @@
                 fileSizeEl.textContent = `${(file.size / 1024).toFixed(1)} KB`;
             } else {
                 // No file selected
+                uploadArea.classList.remove('hidden');
+                filePreview.classList.remove('show');
+            }
+        }
+        
+        // Function untuk update bukti pembayaran
+        function handleFileSelectUpdate(event) {
+            const file = event.target.files[0];
+            const uploadArea = document.getElementById('uploadAreaUpdate');
+            const filePreview = document.getElementById('filePreviewUpdate');
+            const fileNameEl = document.getElementById('fileNameUpdate');
+            const fileSizeEl = document.getElementById('fileSizeUpdate');
+
+            if (file) {
+                // Check file size (2MB limit)
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('File terlalu besar. Maksimal 2MB.');
+                    event.target.value = '';
+                    return;
+                }
+
+                const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif'];
+                if (!allowedTypes.includes(file.type)) {
+                    alert('Format file tidak didukung. Gunakan PNG, JPG, atau GIF.');
+                    event.target.value = '';
+                    return;
+                }
+
+                // Show file preview
+                uploadArea.classList.add('hidden');
+                filePreview.classList.add('show');
+                fileNameEl.textContent = file.name;
+                fileSizeEl.textContent = `${(file.size / 1024).toFixed(1)} KB`;
+            } else {
                 uploadArea.classList.remove('hidden');
                 filePreview.classList.remove('show');
             }

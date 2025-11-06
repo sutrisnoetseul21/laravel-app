@@ -17,6 +17,7 @@ class CartController extends Controller {
 
         // (BARU) Ambil pesanan yang masih menunggu pembayaran atau konfirmasi
         $pendingOrders = $user->orders()
+                             ->with('paymentProof') // Load relasi payment proof
                              ->whereIn('status', ['waiting_payment', 'waiting_confirmation'])
                              ->orderBy('created_at', 'desc')
                              ->get();

@@ -122,20 +122,37 @@ class CheckoutController extends Controller
             'payment_proof_image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048', // Maks 2MB
         ]);
 
-        // Cek apakah order masih menunggu pembayaran
-        if ($order->status != 'waiting_payment') {
+        // Cek apakah order masih menunggu pembayaran atau menunggu konfirmasi (untuk update)
+        if (!in_array($order->status, ['waiting_payment', 'waiting_confirmation'])) {
              return back()->with('error', 'Status pesanan ini sudah berubah.');
         }
 
         // 1. Simpan gambar
         $path = $request->file('payment_proof_image')->store('payment_proofs', 'public');
 
-        // 2. Buat record di database
-        PaymentProof::create([
-            'order_id' => $order->id,
-            'proof_image_path' => $path,
-            'status' => 'pending',
-        ]);
+        // 2. Cek apakah sudah ada payment proof sebelumnya
+        $existingProof = $order->paymentProof;
+        
+        if ($existingProof) {
+            // Update existing proof
+            // Hapus file lama jika ada
+            if ($existingProof->proof_image_path && \Storage::disk('public')->exists($existingProof->proof_image_path)) {
+                \Storage::disk('public')->delete($existingProof->proof_image_path);
+            }
+            
+            $existingProof->update([
+                'proof_image_path' => $path,
+                'status' => 'pending', // Reset status ke pending
+                'admin_notes' => null, // Reset admin notes
+            ]);
+        } else {
+            // Buat record baru
+            PaymentProof::create([
+                'order_id' => $order->id,
+                'proof_image_path' => $path,
+                'status' => 'pending',
+            ]);
+        }
 
         // 3. Update status Order
         $order->status = 'waiting_confirmation'; // Status: Menunggu Konfirmasi Admin
