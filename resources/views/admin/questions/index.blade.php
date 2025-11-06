@@ -122,9 +122,9 @@
                 <div class="ml-3">
                     <p class="text-sm font-medium text-blue-800 mb-2">Format Template Terbaru:</p>
                     <ul class="text-xs text-blue-700 space-y-1">
-                        <li>✅ <strong>Gunakan SINGKATAN mata pelajaran</strong> (TIU, TWK, TKP, TEKNIS)</li>
-                        <li>✅ <strong>Kolom TAG</strong> ditambahkan untuk mengelompokkan soal (misal: Paket1, Paket2)</li>
-                        <li>✅ Template sudah disesuaikan dengan struktur baru</li>
+                        <li>✅ <strong>Gunakan NAMA MATA PELAJARAN lengkap</strong> (seperti saat input manual)</li>
+                        <li>✅ <strong>Kolom TAG</strong> untuk mengelompokkan soal (misal: Paket1, Paket2)</li>
+                        <li>✅ <strong>SEMUA kolom opsi (A-E) dan skor (A-E) WAJIB diisi</strong></li>
                     </ul>
                 </div>
             </div>
@@ -140,19 +140,34 @@
                 </div>
                 <div class="ml-3">
                     <p class="text-xs font-semibold text-yellow-800 mb-1">⚠️ WAJIB Download Template Baru!</p>
-                    <p class="text-xs text-yellow-700">Jangan gunakan file Excel lama. Download template di bawah ini untuk memastikan format header sudah benar.</p>
+                    <p class="text-xs text-yellow-700">Template sudah diupdate. Pastikan semua opsi dan skor terisi lengkap (tidak boleh ada yang kosong).</p>
                 </div>
             </div>
         </div>
 
-        {{-- Daftar Singkatan --}}
+        {{-- Daftar Nama Mata Pelajaran --}}
         <div class="bg-gray-50 rounded-lg p-3 mb-4">
-            <p class="text-xs font-semibold text-gray-700 mb-2">Singkatan Mata Pelajaran:</p>
-            <div class="grid grid-cols-2 gap-2 text-xs">
-                <div class="flex items-center"><span class="bg-blue-100 text-blue-800 px-2 py-1 rounded font-mono">TIU</span><span class="ml-2 text-gray-600">= TES INTELEGENSI UMUM</span></div>
-                <div class="flex items-center"><span class="bg-green-100 text-green-800 px-2 py-1 rounded font-mono">TWK</span><span class="ml-2 text-gray-600">= TES WAWASAN KEBANGSAAN</span></div>
-                <div class="flex items-center"><span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded font-mono">TKP</span><span class="ml-2 text-gray-600">= TES KARAKTERISTIK PRIBADI</span></div>
-                <div class="flex items-center"><span class="bg-purple-100 text-purple-800 px-2 py-1 rounded font-mono">TEKNIS</span><span class="ml-2 text-gray-600">= Kompetensi Teknis</span></div>
+            <p class="text-xs font-semibold text-gray-700 mb-2">Nama Mata Pelajaran yang Bisa Digunakan:</p>
+            <div class="grid grid-cols-1 gap-2 text-xs">
+                <div class="flex items-center">
+                    <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded font-semibold mr-2 w-32">TIU</span>
+                    <span class="text-gray-600">TES INTELEGENSI UMUM</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded font-semibold mr-2 w-32">TWK</span>
+                    <span class="text-gray-600">TES WAWASAN KEBANGSAAN</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded font-semibold mr-2 w-32">TKP</span>
+                    <span class="text-gray-600">TES KARAKTERISTIK PRIBADI</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded font-semibold mr-2 w-32">TEKNIS</span>
+                    <span class="text-gray-600">Kompetensi Teknis</span>
+                </div>
+                <div class="mt-2 text-xs text-gray-500 italic">
+                    💡 Gunakan nama lengkap atau singkatan, sistem akan otomatis mencocokkan
+                </div>
             </div>
         </div>
 

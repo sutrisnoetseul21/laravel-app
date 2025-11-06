@@ -22,52 +22,121 @@ class QuestionsImport implements ToCollection, WithHeadingRow
     {
         $rowNumber = 1; // Mulai dari baris 1 (setelah header)
         
+        // Debug: Log header pertama untuk cek format
+        if ($rows->isNotEmpty()) {
+            $firstRow = $rows->first();
+            Log::info("Excel Headers detected: " . json_encode(array_keys($firstRow->toArray())));
+        }
+        
         foreach ($rows as $row) 
         {
             $rowNumber++;
             
             try {
-                // Validasi kolom yang wajib ada
-                $requiredColumns = [
-                    'singkatan_mapel', 'pertanyaan',
-                    'opsi_a', 'skor_a', 'opsi_b', 'skor_b',
-                    'opsi_c', 'skor_c', 'opsi_d', 'skor_d',
-                    'opsi_e', 'skor_e'
-                ];
+                // Normalisasi keys - WithHeadingRow mungkin mengubah format
+                // Ubah semua key menjadi array dengan berbagai kemungkinan format
+                $rowArray = $row->toArray();
                 
-                foreach ($requiredColumns as $col) {
-                    if (!isset($row[$col]) || $row[$col] === null || $row[$col] === '') {
-                        throw new \Exception("Kolom '{$col}' kosong atau tidak ditemukan");
+                // Fungsi helper untuk mencari key dengan berbagai format
+                $getValue = function($key) use ($rowArray) {
+                    // Coba berbagai format key
+                    $possibleKeys = [
+                        $key,                          // singkatan_mapel
+                        str_replace('_', '', $key),    // singkatanmapel
+                        str_replace('_', ' ', $key),   // singkatan mapel
+                        ucfirst($key),                 // Singkatan_mapel
+                        strtoupper($key),              // SINGKATAN_MAPEL
+                    ];
+                    
+                    foreach ($possibleKeys as $possibleKey) {
+                        if (isset($rowArray[$possibleKey])) {
+                            return $rowArray[$possibleKey];
+                        }
                     }
+                    return null;
+                };
+                
+                // Ambil nilai dengan fungsi helper
+                $singkatanMapel = $getValue('singkatan_mapel');
+                $mataPelajaran = $getValue('mata_pelajaran'); // Tambahan: bisa pakai nama lengkap
+                $tag = $getValue('tag');
+                $pertanyaan = $getValue('pertanyaan');
+                $opsiA = $getValue('opsi_a');
+                $skorA = $getValue('skor_a');
+                $opsiB = $getValue('opsi_b');
+                $skorB = $getValue('skor_b');
+                $opsiC = $getValue('opsi_c');
+                $skorC = $getValue('skor_c');
+                $opsiD = $getValue('opsi_d');
+                $skorD = $getValue('skor_d');
+                $opsiE = $getValue('opsi_e');
+                $skorE = $getValue('skor_e');
+                $pembahasan = $getValue('pembahasan');
+                
+                // Validasi: harus ada singkatan_mapel ATAU mata_pelajaran
+                if ((!$singkatanMapel || $singkatanMapel === '') && (!$mataPelajaran || $mataPelajaran === '')) {
+                    throw new \Exception("Kolom 'singkatan_mapel' atau 'mata_pelajaran' harus diisi. Keys yang ada: " . implode(', ', array_keys($rowArray)));
                 }
                 
-                // Cari subject berdasarkan singkatan (abbreviation) dari Excel
-                $abbreviation = strtoupper(trim($row['singkatan_mapel'])); // Normalisasi ke huruf besar
-                $subject = Subject::where('abbreviation', $abbreviation)->first();
+                if (!$pertanyaan || $pertanyaan === '') {
+                    throw new \Exception("Kolom 'pertanyaan' kosong");
+                }
+                
+                // Validasi detail untuk opsi dan skor
+                $missingFields = [];
+                if (!$opsiA || $opsiA === '') $missingFields[] = 'opsi_a';
+                if ($skorA === null || $skorA === '') $missingFields[] = 'skor_a';
+                if (!$opsiB || $opsiB === '') $missingFields[] = 'opsi_b';
+                if ($skorB === null || $skorB === '') $missingFields[] = 'skor_b';
+                if (!$opsiC || $opsiC === '') $missingFields[] = 'opsi_c';
+                if ($skorC === null || $skorC === '') $missingFields[] = 'skor_c';
+                if (!$opsiD || $opsiD === '') $missingFields[] = 'opsi_d';
+                if ($skorD === null || $skorD === '') $missingFields[] = 'skor_d';
+                if (!$opsiE || $opsiE === '') $missingFields[] = 'opsi_e';
+                if ($skorE === null || $skorE === '') $missingFields[] = 'skor_e';
+                
+                if (count($missingFields) > 0) {
+                    throw new \Exception("Kolom tidak lengkap atau kosong: " . implode(', ', $missingFields));
+                }
+                
+                // Cari subject berdasarkan singkatan ATAU nama lengkap
+                $subject = null;
+                
+                if ($singkatanMapel && $singkatanMapel !== '') {
+                    // Coba cari berdasarkan singkatan (abbreviation)
+                    $abbreviation = strtoupper(trim($singkatanMapel));
+                    $subject = Subject::where('abbreviation', $abbreviation)->first();
+                }
+                
+                if (!$subject && $mataPelajaran && $mataPelajaran !== '') {
+                    // Jika tidak ketemu, coba cari berdasarkan nama lengkap
+                    $subject = Subject::where('name', 'LIKE', '%' . trim($mataPelajaran) . '%')->first();
+                }
                 
                 if (!$subject) {
-                    throw new \Exception("Mata pelajaran dengan singkatan '{$abbreviation}' tidak ditemukan. Gunakan: TIU, TWK, TKP, atau TEKNIS");
+                    $searchTerm = $singkatanMapel ?: $mataPelajaran;
+                    throw new \Exception("Mata pelajaran '{$searchTerm}' tidak ditemukan. Gunakan singkatan (TIU, TWK, TKP, TEKNIS) atau nama lengkap yang sesuai");
                 }
 
                 // Gunakan database transaction untuk memastikan semua data tersimpan dengan benar
-                DB::transaction(function () use ($row, $subject) {
+                DB::transaction(function () use ($singkatanMapel, $tag, $pertanyaan, $opsiA, $skorA, $opsiB, $skorB, $opsiC, $skorC, $opsiD, $skorD, $opsiE, $skorE, $pembahasan, $subject) {
                     // 1. Buat soal utama
                     $question = Question::create([
                         'subject_id' => $subject->id,
-                        'tag'        => isset($row['tag']) && $row['tag'] !== '' ? $row['tag'] : null,
-                        'content'    => $row['pertanyaan'],
+                        'tag'        => $tag && $tag !== '' ? $tag : null,
+                        'content'    => $pertanyaan,
                     ]);
 
                     // 2. Buat opsi jawaban
-                    $question->options()->create(['content' => $row['opsi_a'], 'score' => (int)$row['skor_a']]);
-                    $question->options()->create(['content' => $row['opsi_b'], 'score' => (int)$row['skor_b']]);
-                    $question->options()->create(['content' => $row['opsi_c'], 'score' => (int)$row['skor_c']]);
-                    $question->options()->create(['content' => $row['opsi_d'], 'score' => (int)$row['skor_d']]);
-                    $question->options()->create(['content' => $row['opsi_e'], 'score' => (int)$row['skor_e']]);
+                    $question->options()->create(['content' => $opsiA, 'score' => (int)$skorA]);
+                    $question->options()->create(['content' => $opsiB, 'score' => (int)$skorB]);
+                    $question->options()->create(['content' => $opsiC, 'score' => (int)$skorC]);
+                    $question->options()->create(['content' => $opsiD, 'score' => (int)$skorD]);
+                    $question->options()->create(['content' => $opsiE, 'score' => (int)$skorE]);
 
                     // 3. Buat pembahasan
-                    $pembahasan = isset($row['pembahasan']) && $row['pembahasan'] !== '' ? $row['pembahasan'] : '-';
-                    $question->explanation()->create(['content' => $pembahasan]);
+                    $pembahasanContent = $pembahasan && $pembahasan !== '' ? $pembahasan : '-';
+                    $question->explanation()->create(['content' => $pembahasanContent]);
                 });
                 
                 $this->successCount++;
