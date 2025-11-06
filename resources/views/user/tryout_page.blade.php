@@ -125,11 +125,10 @@
           </div>
           
           <div class="border-l-2 border-gray-300 pl-6">
-            <div class="flex items-center space-x-3 mb-1">
-              <h1 class="text-lg font-bold text-gray-800">{{ $exam->title }}</h1>
-              <span class="px-3 py-1 bg-gradient-to-r from-green-500 to-green-600 text-white text-xs font-semibold rounded-full shadow-md">
-                👤 {{ $testResult->user->name }}
-              </span>
+            <div class="flex items-center space-x-2 mb-1">
+              <span class="text-base font-bold text-gray-800 uppercase">{{ $testResult->user->name }}</span>
+              <span class="text-gray-400">-</span>
+              <h1 class="text-lg font-bold text-gray-800 uppercase">Ujian {{ $exam->title }}</h1>
             </div>
             <div class="flex items-center space-x-4 text-sm text-gray-600">
               <span class="flex items-center space-x-1">
@@ -306,6 +305,8 @@
   const saveUrl = "{{ route('tryout.save.ajax', $testResult->id) }}";
   const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
   const endTime = new Date('{{ $endTime->toIso8601String() }}');
+  const startedAt = new Date('{{ $testResult->started_at->toIso8601String() }}');
+  const maxDurationSeconds = 3 * 60 * 60; // 3 jam dalam detik
   let timeLeft = Math.floor((endTime.getTime() - new Date().getTime()) / 1000);
 
   let savedAnswers = @json($savedAnswers);
@@ -529,12 +530,42 @@
 
   function startTimer() {
     const timerElement = document.getElementById('timer');
-    const updateTimer = () => {
-      if (timeLeft <= 0) { 
+    
+    // Fungsi untuk auto-finish jika waktu habis atau sudah lebih dari 3 jam
+    const checkAutoFinish = () => {
+      const now = new Date();
+      const elapsedSeconds = Math.floor((now.getTime() - startedAt.getTime()) / 1000);
+      
+      // Cek apakah sudah lebih dari 3 jam sejak mulai
+      if (elapsedSeconds >= maxDurationSeconds) {
+        console.log('Auto-finish: Sudah lebih dari 3 jam sejak mulai ujian');
+        showAutoFinishNotification('Waktu pengerjaan melebihi 3 jam. Ujian akan diselesaikan otomatis.');
+        setTimeout(() => {
+          document.getElementById('finishForm').submit();
+        }, 3000);
+        return true;
+      }
+      
+      // Cek apakah waktu ujian sudah habis
+      if (timeLeft <= 0) {
+        console.log('Auto-finish: Waktu ujian habis');
         timerElement.textContent = "00:00:00";
-        document.getElementById('finishForm').submit();
+        showAutoFinishNotification('Waktu ujian habis. Ujian akan diselesaikan otomatis.');
+        setTimeout(() => {
+          document.getElementById('finishForm').submit();
+        }, 2000);
+        return true;
+      }
+      
+      return false;
+    };
+    
+    const updateTimer = () => {
+      // Cek auto-finish terlebih dahulu
+      if (checkAutoFinish()) {
         return;
       }
+      
       const hours = Math.floor(timeLeft / 3600);
       const minutes = Math.floor((timeLeft % 3600) / 60);
       const seconds = timeLeft % 60;
@@ -553,8 +584,21 @@
       
       timeLeft--;
     };
+    
     updateTimer();
     setInterval(updateTimer, 1000);
+    
+    // Cek setiap 30 detik apakah sudah lebih dari 3 jam
+    setInterval(() => {
+      const now = new Date();
+      const elapsedSeconds = Math.floor((now.getTime() - startedAt.getTime()) / 1000);
+      if (elapsedSeconds >= maxDurationSeconds) {
+        showAutoFinishNotification('Waktu pengerjaan melebihi 3 jam. Ujian akan diselesaikan otomatis.');
+        setTimeout(() => {
+          document.getElementById('finishForm').submit();
+        }, 3000);
+      }
+    }, 30000); // Cek setiap 30 detik
   }
 
   function filterBySubject(subject, clickedButton) {
@@ -679,6 +723,38 @@
       }
     }, 5000);
   }
+
+  function showAutoFinishNotification(message) {
+    // Remove any existing auto-finish modal
+    const existing = document.querySelector('.auto-finish-modal');
+    if (existing) existing.remove();
+    
+    const modal = document.createElement('div');
+    modal.className = 'auto-finish-modal fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50';
+    modal.innerHTML = `
+      <div class="bg-white rounded-xl p-8 max-w-md mx-4">
+        <div class="text-center">
+          <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-12 h-12 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+          <h3 class="text-2xl font-bold text-red-800 mb-4">⏰ Waktu Habis</h3>
+          <p class="text-gray-700 text-lg mb-6">${message}</p>
+          <div class="flex items-center justify-center space-x-2 text-gray-600">
+            <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-red-600"></div>
+            <span>Mengumpulkan ujian...</span>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
+</script>
+
+</body>
+</html>
+```
 </script>
 
 </body>

@@ -107,36 +107,122 @@ class ScheduledExamUserController extends Controller
                                ->with('error', $message);
             }
 
-            $exam = $scheduledExam->exam;
-            $questionIds = $exam->questions()->pluck('id');
-            $initialAnswers = [];
-            
-            foreach ($questionIds as $id) {
-                $initialAnswers[$id] = [
-                    'answer_id' => null,
-                    'is_flagged' => false,
-                ];
-            }
-
-            $testResult = TestResult::create([
-                'user_id' => $user->id,
-                'exam_id' => $exam->id,
-                'scheduled_exam_id' => $scheduledExam->id,
-                'started_at' => Carbon::now(),
-                'score' => 0,
-                'status' => 'ongoing',
-                'answers' => $initialAnswers,
-                'score_breakdown' => [],
-            ]);
-
-            // LANGSUNG KE HALAMAN UJIAN (PERTAMA KALI)
-            return redirect()->route('tryout.page', [
-                'testResult' => $testResult->id,
-                'q' => 1
-            ])->with('success', 'Selamat mengerjakan! Waktu ujian dimulai sekarang.');
+            // ARAHKAN KE HALAMAN KONFIRMASI (PERTAMA KALI)
+            return redirect()->route('scheduled_exam.confirmation', $scheduledExam->id);
         }
     }
 
+
+    /**
+     * Menampilkan halaman konfirmasi sebelum memulai ujian serentak (pertama kali).
+     */
+    public function showConfirmation(ScheduledExam $scheduledExam)
+    {
+        $user = Auth::user();
+
+        // Validasi kepesertaan via GRUP
+        $userGroupIds = $user->groups()->pluck('id');
+        $isAllowed = $scheduledExam->assignedGroups()
+                                  ->whereIn('groups.id', $userGroupIds)
+                                  ->exists();
+        
+        if (!$isAllowed) {
+            return redirect()->route('user.dashboard', ['section' => 'tes-serentak'])
+                           ->with('error', 'Anda tidak terdaftar (via grup) untuk sesi ujian ini.');
+        }
+
+        // Cek apakah user sudah pernah mengerjakan
+        $existingResult = TestResult::where('user_id', $user->id)
+                                    ->where('scheduled_exam_id', $scheduledExam->id)
+                                    ->first();
+
+        if ($existingResult) {
+            // Jika sudah pernah, redirect ke halaman reattempt
+            return redirect()->route('scheduled_exam.show_reattempt', $scheduledExam->id);
+        }
+
+        // Validasi status sesi
+        $now = Carbon::now();
+        $isSessionActive = $scheduledExam->status == 'ongoing' 
+                          && $now->isBetween($scheduledExam->start_time, $scheduledExam->end_time);
+
+        if (!$isSessionActive) {
+            return redirect()->route('user.dashboard', ['section' => 'tes-serentak'])
+                           ->with('error', 'Sesi ujian tidak aktif.');
+        }
+
+        $exam = $scheduledExam->exam;
+        
+        return view('user.scheduled_exam.confirmation', compact('scheduledExam', 'exam', 'user'));
+    }
+
+    /**
+     * Memulai ujian setelah konfirmasi.
+     */
+    public function startConfirmedExam(ScheduledExam $scheduledExam)
+    {
+        $user = Auth::user();
+
+        // Validasi kepesertaan via GRUP
+        $userGroupIds = $user->groups()->pluck('id');
+        $isAllowed = $scheduledExam->assignedGroups()
+                                  ->whereIn('groups.id', $userGroupIds)
+                                  ->exists();
+        
+        if (!$isAllowed) {
+            return redirect()->route('user.dashboard', ['section' => 'tes-serentak'])
+                           ->with('error', 'Anda tidak terdaftar untuk sesi ujian ini.');
+        }
+
+        // Cek apakah sudah ada test result
+        $existingResult = TestResult::where('user_id', $user->id)
+                                    ->where('scheduled_exam_id', $scheduledExam->id)
+                                    ->first();
+
+        if ($existingResult) {
+            return redirect()->route('tryout.page', [
+                'testResult' => $existingResult->id,
+                'q' => 1
+            ]);
+        }
+
+        // Validasi status sesi
+        $now = Carbon::now();
+        $isSessionActive = $scheduledExam->status == 'ongoing' 
+                          && $now->isBetween($scheduledExam->start_time, $scheduledExam->end_time);
+
+        if (!$isSessionActive) {
+            return redirect()->route('user.dashboard', ['section' => 'tes-serentak'])
+                           ->with('error', 'Sesi ujian sudah tidak aktif.');
+        }
+
+        $exam = $scheduledExam->exam;
+        $questionIds = $exam->questions()->pluck('id');
+        $initialAnswers = [];
+        
+        foreach ($questionIds as $id) {
+            $initialAnswers[$id] = [
+                'answer_id' => null,
+                'is_flagged' => false,
+            ];
+        }
+
+        $testResult = TestResult::create([
+            'user_id' => $user->id,
+            'exam_id' => $exam->id,
+            'scheduled_exam_id' => $scheduledExam->id,
+            'started_at' => Carbon::now(),
+            'score' => 0,
+            'status' => 'ongoing',
+            'answers' => $initialAnswers,
+            'score_breakdown' => [],
+        ]);
+
+        return redirect()->route('tryout.page', [
+            'testResult' => $testResult->id,
+            'q' => 1
+        ])->with('success', 'Selamat mengerjakan! Waktu ujian dimulai sekarang.');
+    }
 
     /**
      * Menampilkan halaman hasil sebelumnya & tombol Ulangi.

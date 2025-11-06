@@ -137,6 +137,11 @@ Route::middleware(['auth'])->group(function () {
     // Route untuk verifikasi token (tidak berubah)
     Route::post('/tes-serentak/verify', [ScheduledExamUserController::class, 'verifyTokenAndStart'])->name('scheduled_exam.verify');
     
+    // Route untuk halaman konfirmasi (pertama kali masuk)
+    Route::get('/tes-serentak/konfirmasi/{scheduledExam}', [ScheduledExamUserController::class, 'showConfirmation'])->name('scheduled_exam.confirmation');
+    
+    // Route untuk memulai ujian setelah konfirmasi
+    Route::post('/tes-serentak/mulai/{scheduledExam}', [ScheduledExamUserController::class, 'startConfirmedExam'])->name('scheduled_exam.start_confirmed');
     
     // ... (Route Paket & Kategori Paket Anda)
     
