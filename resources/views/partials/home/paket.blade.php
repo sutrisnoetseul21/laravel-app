@@ -9,7 +9,7 @@
 
             {{-- Loop 3 paket dari HomeController --}}
             @forelse ($packages as $package)
-            <div class="package-card bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300">
+            <div class="package-card bg-white rounded-2xl shadow-lg overflow-hidden card-hover">
                 <div class="relative h-48">
                     {{-- (REVISI) Logika gambar dari file lama Anda --}}
                     @if ($package->thumbnail)
