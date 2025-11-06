@@ -38,53 +38,121 @@
     
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         <div class="overflow-x-auto">
-            {{-- (FIX 1) Tambahkan table-fixed --}}
-            <table class="w-full table-fixed">
+            <table class="w-full">
                 <thead class="bg-gray-50">
                     <tr>
-                        {{-- (FIX 2) Tentukan lebar setiap kolom header --}}
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-16">No</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4">Nama Ujian</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/4">Nama Paket</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">Kategori Paket</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/6">Kategori Soal</th>
-                        <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider w-24">Jumlah Soal</th>
-                        <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider w-24">Durasi</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-36">Aksi</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Ujian</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Komposisi Soal</th>
+                        <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Total Soal</th>
+                        <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Durasi</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse ($exams as $index => $exam)
-                    <tr class="hover:bg-gray-50 text-sm">
-                        <td class="px-6 py-4 whitespace-nowrap text-gray-900">{{ $exams->firstItem() + $index }}</td>
-                        {{-- (FIX 3) Tambahkan 'truncate' pada kolom teks panjang --}}
-                        <td class="px-6 py-4 whitespace-nowrap text-gray-900 truncate"><div class="font-medium" title="{{ $exam->title }}">{{ $exam->title }}</div></td>
-                        <td class="px-6 py-4 whitespace-nowrap text-gray-700 truncate" title="{{ $exam->package->title ?? 'N/A' }}">{{ $exam->package->title ?? 'N/A' }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
-                                {{ $exam->package->category->name ?? '-' }}
-                            </span>
+                    @php
+                        // Hitung komposisi soal per mata pelajaran
+                        $subjectComposition = $exam->questions->groupBy('subject_id')->map(function($questions) {
+                            return [
+                                'name' => $questions->first()->subject->name ?? 'N/A',
+                                'abbreviation' => $questions->first()->subject->abbreviation ?? 'N/A',
+                                'count' => $questions->count()
+                            ];
+                        })->sortByDesc('count');
+                    @endphp
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium">
+                            {{ $exams->firstItem() + $index }}
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-gray-700 truncate" title="{{ $exam->questions->pluck('subject.name')->unique()->implode(', ') }}">
-                             {{ $exam->questions->pluck('subject.name')->unique()->implode(', ') ?: '-' }}
+                        <td class="px-6 py-4 text-sm">
+                            <div class="font-semibold text-gray-900">{{ $exam->title }}</div>
+                            @if($exam->description)
+                                <div class="text-xs text-gray-500 mt-1">{{ Str::limit($exam->description, 60) }}</div>
+                            @endif
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-gray-900 text-center font-semibold">{{ $exam->questions_count ?? $exam->questions->count() }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-gray-900 text-center">{{ $exam->duration ? $exam->duration . ' m' : '-' }}</td>
-                        <td class="px-6 py-2 whitespace-nowrap text-sm font-medium">
-                            <div class="flex flex-wrap gap-1">
-                                <a href="{{ route('admin.exams.show', $exam->id) }}" class="action-btn bg-green-100 text-green-600 px-2 py-1 rounded text-xs hover:bg-green-200" title="Lihat Hasil">📊 Hasil</a>
-                                <a href="{{ route('admin.exams.manageQuestions', $exam->id) }}" class="action-btn bg-purple-100 text-purple-600 px-2 py-1 rounded text-xs hover:bg-purple-200" title="Kelola Soal">➕ Soal</a>
-                                <a href="{{ route('admin.exams.edit', $exam->id) }}" class="action-btn bg-yellow-100 text-yellow-600 px-2 py-1 rounded text-xs hover:bg-yellow-200" title="Edit Ujian">✏️ Edit</a>
-                                <button onclick="openDeleteExamModal('{{ $exam->id }}', '{{ $exam->title }}')" class="action-btn bg-red-100 text-red-600 px-2 py-1 rounded text-xs hover:bg-red-200" title="Hapus">🗑️ Hapus</button>
+                        <td class="px-6 py-4 text-sm">
+                            @if($subjectComposition->count() > 0)
+                                <div class="flex flex-wrap gap-2">
+                                    @foreach($subjectComposition as $subject)
+                                        <div class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium
+                                            {{ $subject['abbreviation'] == 'TIU' ? 'bg-blue-100 text-blue-800' : '' }}
+                                            {{ $subject['abbreviation'] == 'TWK' ? 'bg-green-100 text-green-800' : '' }}
+                                            {{ $subject['abbreviation'] == 'TKP' ? 'bg-yellow-100 text-yellow-800' : '' }}
+                                            {{ $subject['abbreviation'] == 'TEKNIS' ? 'bg-purple-100 text-purple-800' : '' }}
+                                            {{ !in_array($subject['abbreviation'], ['TIU', 'TWK', 'TKP', 'TEKNIS']) ? 'bg-gray-100 text-gray-800' : '' }}
+                                        ">
+                                            <span class="font-semibold">{{ $subject['abbreviation'] }}</span>
+                                            <span class="mx-1">:</span>
+                                            <span>{{ $subject['count'] }} soal</span>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <span class="text-xs text-gray-400 italic">Belum ada soal</span>
+                            @endif
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-center">
+                            <span class="text-lg font-bold text-gray-900">{{ $exam->questions_count ?? $exam->questions->count() }}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-900">
+                            @if($exam->duration)
+                                <div class="flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-gray-400 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    <span class="font-medium">{{ $exam->duration }} menit</span>
+                                </div>
+                            @else
+                                <span class="text-gray-400">-</span>
+                            @endif
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <div class="flex flex-wrap gap-1.5">
+                                <a href="{{ route('admin.exams.show', $exam->id) }}" 
+                                   class="inline-flex items-center px-2.5 py-1.5 bg-green-100 text-green-700 rounded-md hover:bg-green-200 transition-colors text-xs font-medium" 
+                                   title="Lihat Hasil Ujian">
+                                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                    </svg>
+                                    Hasil
+                                </a>
+                                <a href="{{ route('admin.exams.manageQuestions', $exam->id) }}" 
+                                   class="inline-flex items-center px-2.5 py-1.5 bg-purple-100 text-purple-700 rounded-md hover:bg-purple-200 transition-colors text-xs font-medium" 
+                                   title="Kelola Soal Ujian">
+                                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                    </svg>
+                                    Soal
+                                </a>
+                                <a href="{{ route('admin.exams.edit', $exam->id) }}" 
+                                   class="inline-flex items-center px-2.5 py-1.5 bg-yellow-100 text-yellow-700 rounded-md hover:bg-yellow-200 transition-colors text-xs font-medium" 
+                                   title="Edit Ujian">
+                                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                    Edit
+                                </a>
+                                <button onclick="openDeleteExamModal('{{ $exam->id }}', '{{ $exam->title }}')" 
+                                        class="inline-flex items-center px-2.5 py-1.5 bg-red-100 text-red-700 rounded-md hover:bg-red-200 transition-colors text-xs font-medium" 
+                                        title="Hapus Ujian">
+                                    <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                    Hapus
+                                </button>
                             </div>
                         </td>
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="8" class="px-6 py-8 text-center text-gray-500"> {{-- Update colspan jadi 8 --}}
+                        <td colspan="6" class="px-6 py-12 text-center text-gray-500">
                              <div class="flex flex-col items-center">
-                                <svg class="w-12 h-12 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">...</svg>
-                                <p>Belum ada ujian yang dibuat.</p>
+                                <svg class="w-16 h-16 text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                <p class="text-lg font-medium text-gray-900 mb-1">Belum ada ujian yang dibuat</p>
+                                <p class="text-sm text-gray-500">Klik tombol "Tambah Ujian Baru" untuk membuat ujian pertama Anda</p>
                             </div>
                         </td>
                     </tr>
