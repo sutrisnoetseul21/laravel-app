@@ -122,7 +122,10 @@
                         @if($ownershipStatus == 'active')
                             {{-- KASUS 1: Dimiliki dan MASIH AKTIF --}}
                             <a href="{{ route('user.dashboard') }}" 
-                               class="btn-success-gradient w-full text-white py-4 px-6 rounded-xl font-semibold text-lg shadow-lg block text-center">
+                               class="w-full py-4 px-6 rounded-xl font-semibold text-lg shadow-lg block text-center"
+                               style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; color: white !important;"
+                               onmouseover="this.style.background='linear-gradient(135deg, #5568d3 0%, #6a4291 100%)'"
+                               onmouseout="this.style.background='linear-gradient(135deg, #667eea 0%, #764ba2 100%)'">
                                 ✅ Sudah Dimiliki (Buka Paket)
                             </a>
 
@@ -203,12 +206,17 @@
                                         
                                         {{-- Breakdown Soal per Mata Pelajaran --}}
                                         @php
-                                            $subjectBreakdown = $exam->questions->groupBy('subject_id')->map(function($questions) {
-                                                return [
-                                                    'subject' => $questions->first()->subject,
-                                                    'count' => $questions->count()
-                                                ];
-                                            });
+                                            $subjectBreakdown = $exam->questions
+                                                ->filter(function($question) {
+                                                    return $question->subject !== null; // Filter hanya question yang punya subject
+                                                })
+                                                ->groupBy('subject_id')
+                                                ->map(function($questions) {
+                                                    return [
+                                                        'subject' => $questions->first()->subject,
+                                                        'count' => $questions->count()
+                                                    ];
+                                                });
                                         @endphp
                                         
                                         @if($subjectBreakdown->isNotEmpty())
@@ -220,15 +228,21 @@
                                                         
                                                         // Tentukan warna badge berdasarkan nama/singkatan
                                                         $badgeClass = 'bg-gray-100 text-gray-800';
-                                                        if (stripos($subject->name, 'TIU') !== false || stripos($subject->abbreviation, 'TIU') !== false) {
+                                                        
+                                                        // Null check untuk subject properties
+                                                        $subjectName = $subject->name ?? '';
+                                                        $subjectAbbr = $subject->abbreviation ?? '';
+                                                        
+                                                        if (stripos($subjectName, 'TIU') !== false || stripos($subjectAbbr, 'TIU') !== false) {
                                                             $badgeClass = 'bg-blue-100 text-blue-800';
-                                                        } elseif (stripos($subject->name, 'TWK') !== false || stripos($subject->abbreviation, 'TWK') !== false) {
+                                                        } elseif (stripos($subjectName, 'TWK') !== false || stripos($subjectAbbr, 'TWK') !== false) {
                                                             $badgeClass = 'bg-green-100 text-green-800';
-                                                        } elseif (stripos($subject->name, 'TKP') !== false || stripos($subject->abbreviation, 'TKP') !== false) {
+                                                        } elseif (stripos($subjectName, 'TKP') !== false || stripos($subjectAbbr, 'TKP') !== false) {
                                                             $badgeClass = 'bg-yellow-100 text-yellow-800';
-                                                        } elseif (stripos($subject->name, 'TEKNIS') !== false || stripos($subject->abbreviation, 'TEKNIS') !== false) {
+                                                        } elseif (stripos($subjectName, 'TEKNIS') !== false || stripos($subjectAbbr, 'TEKNIS') !== false) {
                                                             $badgeClass = 'bg-purple-100 text-purple-800';
                                                         }
+                                                    @endphp
                                                     @endphp
                                                     <div class="flex items-center justify-between text-xs">
                                                         <span class="inline-flex items-center px-2 py-1 rounded-full font-medium {{ $badgeClass }}">
