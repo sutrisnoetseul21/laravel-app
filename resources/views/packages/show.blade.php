@@ -123,9 +123,9 @@
                             {{-- KASUS 1: Dimiliki dan MASIH AKTIF --}}
                             <a href="{{ route('user.dashboard') }}" 
                                class="w-full py-4 px-6 rounded-xl font-semibold text-lg shadow-lg block text-center"
-                               style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; color: white !important;"
-                               onmouseover="this.style.background='linear-gradient(135deg, #5568d3 0%, #6a4291 100%)'"
-                               onmouseout="this.style.background='linear-gradient(135deg, #667eea 0%, #764ba2 100%)'">
+                               style="background-color: #10b981 !important; color: white !important;"
+                               onmouseover="this.style.backgroundColor='#059669'"
+                               onmouseout="this.style.backgroundColor='#10b981'">
                                 ✅ Sudah Dimiliki (Buka Paket)
                             </a>
 

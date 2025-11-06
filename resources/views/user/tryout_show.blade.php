@@ -6,23 +6,35 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { 
+            box-sizing: border-box; 
+            font-family: 'Inter', sans-serif;
+            background-color: #e5e7eb;
+        }
         .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-        .sidebar-link { transition: all 0.2s ease; padding-top: 0.65rem; padding-bottom: 0.65rem; }
+        .sidebar-link { transition: all 0.2s ease; padding-top: 0.5rem; padding-bottom: 0.5rem; }
         .sidebar-active-tailwind { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); }
         .tab-button { transition: all 0.3s ease; }
         .tab-button.active { border-color: #3b82f6; color: #3b82f6; background-color: #eff6ff; }
+        .card-enhanced {
+            background: white;
+            border: 2px solid #e5e7eb;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .card-enhanced:hover {
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+        }
     </style>
     @endpush
 
     <div class="container mx-auto px-6 py-8">
-        <div class="flex flex-col md:flex-row min-h-screen">
+        <div class="flex flex-col md:flex-row">
             
-            <aside class="w-full md:w-64 bg-white shadow-sm rounded-xl p-4 mb-6 md:mb-0 md:mr-6 flex-shrink-0 self-start sticky top-24">
-                <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4 px-3">Menu Navigasi</h2>
-                <nav class="space-y-1">
+                    <aside class="w-full md:w-64 bg-white shadow-lg rounded-xl p-3 mb-6 md:mb-0 md:mr-6 border-2 border-gray-200 card-enhanced self-start">
+                <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3 px-2">Menu Navigasi</h2>
+                <nav class="space-y-0.5">
                     <a href="{{ route('user.dashboard') }}" 
-                       class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-lg 
+                       class="sidebar-link flex items-center space-x-3 px-2 py-2 rounded-lg 
                               {{ (request()->routeIs('user.dashboard') || request()->routeIs('user.package.show') || request()->routeIs('user.tryout.show')) ? 'sidebar-active-tailwind' : 'hover:bg-gray-100 text-gray-700' }}">
                         {{-- (REVISI) Kita tandai aktif juga jika sedang di 'user.tryout.show' --}}
                         <span class="w-5 h-5 text-base">📚</span>
@@ -30,7 +42,7 @@
                     </a>
                     @if($showScheduledExamLink)
                         <a href="{{ route('scheduled_exam.entry') }}" 
-                           class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-lg 
+                           class="sidebar-link flex items-center space-x-3 px-2 py-2 rounded-lg 
                                   {{ request()->routeIs('scheduled_exam.entry') ? 'sidebar-active-tailwind' : 'hover:bg-gray-100 text-gray-700' }}">
                             <span class="w-5 h-5 text-base">🎯</span>
                             <span class="font-medium text-sm">Ujian Online (Token)</span>
@@ -38,19 +50,19 @@
                         </a>
                     @endif
                     <a href="{{ route('user.history') }}" 
-                       class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-lg 
+                       class="sidebar-link flex items-center space-x-3 px-2 py-2 rounded-lg 
                               {{ request()->routeIs('user.history') ? 'sidebar-active-tailwind' : 'hover:bg-gray-100 text-gray-700' }}">
                         <span class="w-5 h-5 text-base">📊</span>
                         <span class="font-medium text-sm">Riwayat Ujian</span>
                     </a>
                     <a href="{{ route('profile.index') }}" 
-                       class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-lg 
+                       class="sidebar-link flex items-center space-x-3 px-2 py-2 rounded-lg 
                               {{ request()->routeIs('profile.index') ? 'sidebar-active-tailwind' : 'hover:bg-gray-100 text-gray-700' }}">
                         <span class="w-5 h-5 text-base">👤</span>
                         <span class="font-medium text-sm">Profil Saya</span>
                     </a>
                     <a href="{{ route('logout') }}" 
-                       class="sidebar-link flex items-center space-x-3 px-3 py-2.5 rounded-lg hover:bg-red-50 text-red-600"
+                       class="sidebar-link flex items-center space-x-3 px-2 py-2 rounded-lg hover:bg-red-50 text-red-600"
                        onclick="event.preventDefault(); document.getElementById('logoutForm').submit();">
                         <span class="w-5 h-5 text-base">🚪</span>
                         <span class="font-medium text-sm">Logout</span>
@@ -65,7 +77,7 @@
                     {{-- (REVISI) Tombol kembali ini mengarah ke user.package.show, TAPI butuh $package->id --}}
                     {{-- Kita asumsikan $exam->packages->first() adalah paketnya --}}
                     <a href="{{ $exam->packages->first() ? route('user.package.show', $exam->packages->first()->id) : route('user.dashboard') }}" 
-                       class="p-2 rounded-full bg-white shadow-sm border text-gray-600 hover:bg-gray-50 mr-4">
+                       class="p-2 rounded-full bg-white shadow-md border-2 border-gray-200 text-gray-600 hover:bg-gray-50 mr-4">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
                     </a>
                     <div>
@@ -89,7 +101,7 @@
                 {{-- TAMPILAN JIKA USER SUDAH PERNAH MENGERJAKAN --}}
                 @if($latestAttempt)
                     
-                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 mb-6">
+                    <div class="bg-white rounded-xl shadow-lg border-2 border-gray-200 mb-6 card-enhanced">
                         <div class="p-6">
                             <div class="flex flex-col md:flex-row md:items-center md:justify-between">
                                 <div class="mb-4 md:mb-0 text-center md:text-left">
@@ -141,7 +153,7 @@
                 {{-- TAMPILAN JIKA USER BELUM PERNAH MENGERJAKAN --}}
                 @else
                     
-                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 mb-6">
+                    <div class="bg-white rounded-xl shadow-lg border-2 border-gray-200 mb-6 card-enhanced">
                         <div class="p-6">
                             <h3 class="text-xl font-bold text-gray-800 mb-4">Persiapan Tryout</h3>
                             <ul class="space-y-3 text-gray-700">

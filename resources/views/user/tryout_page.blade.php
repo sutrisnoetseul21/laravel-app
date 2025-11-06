@@ -8,16 +8,20 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ asset('css/tampilan-soal.css') }}">
-  <style>
+    <style>
     body {
       font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
     }
     .question-number {
       transition: all 0.3s ease;
       position: relative;
     }
     .question-number:hover {
-      transform: scale(1.05);
+      transform: scale(1.1);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     }
     .palette-answer {
       position: absolute;
@@ -37,60 +41,115 @@
       box-shadow: 0 2px 4px rgba(0,0,0,0.1);
     }
     .question-answered {
-      background: #10b981;
+      background: linear-gradient(135deg, #10b981, #059669);
       color: white;
+      box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);
     }
     .question-current {
-      background: #3b82f6;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
       color: white;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.4);
+      transform: scale(1.1);
     }
     .question-flagged {
-      background: #f59e0b;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
       color: white;
+      animation: pulse-warning 2s infinite;
+    }
+    @keyframes pulse-warning {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
     }
     .question-unanswered {
-      background: #e5e7eb;
+      background: white;
       color: #374151;
+      border: 2px solid #e5e7eb;
     }
     .subject-filter.active {
-      background: #3b82f6;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
       color: white;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+      transform: translateY(-2px);
+    }
+    .card-main {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      animation: fadeInUp 0.5s ease;
+    }
+    .card-sidebar {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .option-card {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 2px solid #e5e7eb;
+    }
+    .option-card:hover {
+      border-color: #3b82f6;
+      background: #f0f9ff;
+      transform: translateX(4px);
+    }
+    .option-card.selected {
+      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+      border-color: #3b82f6;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+    .timer-warning {
+      animation: pulse-red 1s infinite;
+    }
+    @keyframes pulse-red {
+      0%, 100% { background-color: #fee2e2; }
+      50% { background-color: #fecaca; }
     }
   </style>
 </head>
-<body class="bg-gray-50 font-sans text-gray-800">
+<body class="font-sans text-gray-800 min-h-screen">
 
-  <!-- Header Ujian (Style Versi 10) -->
-  <header class="bg-white shadow-sm sticky top-0 z-50">
+  <!-- Header Ujian (Enhanced) -->
+  <header class="bg-white shadow-lg sticky top-0 z-50 border-b-4 border-blue-500">
     <div class="container mx-auto px-6 py-4">
       <div class="flex items-center justify-between">
         <!-- Logo dan Info Ujian -->
         <div class="flex items-center space-x-6">
           <div class="flex items-center space-x-3">
-            <img src="{{ asset('images/logo-excellent1.png') }}" alt="Logo Bimbel Excellent" class="w-10 h-10 rounded-lg">
-            <span class="text-xl font-bold text-gray-800">Bimbel Excellent</span>
+            <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
+              <img src="{{ asset('images/logo-excellent1.png') }}" alt="Logo" class="w-10 h-10 rounded-lg">
+            </div>
+            <span class="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Bimbel Excellent</span>
           </div>
           
-          <div class="border-l border-gray-300 pl-6">
+          <div class="border-l-2 border-gray-300 pl-6">
             <h1 class="text-lg font-bold text-gray-800">{{ $exam->title }}</h1>
             <div class="flex items-center space-x-4 text-sm text-gray-600">
-              <span>⏱️ Total Waktu: {{ $exam->duration }} menit</span>
-              <span>📝 Jumlah Soal: {{ $totalQuestions }}</span>
+              <span class="flex items-center space-x-1">
+                <span class="text-lg">⏱️</span>
+                <span>{{ $exam->duration }} menit</span>
+              </span>
+              <span class="flex items-center space-x-1">
+                <span class="text-lg">📝</span>
+                <span>{{ $totalQuestions }} soal</span>
+              </span>
             </div>
           </div>
         </div>
 
         <!-- Timer dan Tombol Selesai -->
         <div class="flex items-center space-x-4">
-          <div class="bg-blue-50 border border-blue-200 rounded-lg px-4 py-2">
-            <div class="text-sm text-blue-600 font-medium">Sisa Waktu</div>
-            <div id="timer" class="text-xl font-bold text-blue-800">--:--:--</div>
+          <div class="bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-300 rounded-xl px-6 py-3 shadow-md">
+            <div class="text-xs text-blue-600 font-semibold uppercase tracking-wide">Sisa Waktu</div>
+            <div id="timer" class="text-2xl font-bold text-blue-800">--:--:--</div>
           </div>
           <form id="finishForm" action="{{ route('tryout.finish', $testResult->id) }}" method="POST">
             @csrf
-            <button id="finishBtn" type="button" class="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition-colors font-semibold">
-              Selesai
+            <button id="finishBtn" type="button" 
+                    class="bg-gradient-to-r from-red-600 to-red-700 text-white px-8 py-3 rounded-xl hover:from-red-700 hover:to-red-800 transition-all duration-300 font-semibold shadow-lg hover:shadow-xl transform hover:scale-105">
+              🏁 Selesai
             </button>
           </form>
         </div>
@@ -99,44 +158,50 @@
   </header>
 
   <!-- Main Content -->
-  <div class="container mx-auto px-6 py-6">
+  <div class="container mx-auto px-6 py-8">
     <div class="grid lg:grid-cols-4 gap-6">
       <!-- Soal Area -->
       <section class="lg:col-span-3">
-        <div class="bg-white rounded-xl shadow-sm">
+        <div class="card-main">
           <!-- Question Header -->
-          <div class="border-b border-gray-200 p-6">
+          <div class="border-b-2 border-gray-100 p-6 bg-gradient-to-r from-gray-50 to-white">
             <div class="flex items-center justify-between">
-              <div class="flex items-center space-x-4">
-                <div class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-semibold">
+              <div class="flex items-center space-x-3">
+                <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-2 rounded-full text-sm font-bold shadow-md">
                   Soal <span id="qNo">...</span> dari <span>{{ $totalQuestions }}</span>
                 </div>
-                <div class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-semibold">
+                <div class="bg-gradient-to-r from-green-500 to-green-600 text-white px-4 py-2 rounded-full text-sm font-bold shadow-md">
                   <span id="qSubject">...</span>
                 </div>
+              </div>
+              <div class="text-sm font-semibold text-gray-500">
+                <span id="answeredCountTop" class="text-green-600">0</span> terjawab
               </div>
             </div>
           </div>
 
           <!-- Question Content -->
-          <div class="p-6">
-            <div id="qText" class="question-text text-lg font-semibold text-gray-800 mb-6">Memuat soal...</div>
-            <div id="options" class="options-list space-y-3"></div>
+          <div class="p-8">
+            <div id="qText" class="question-text text-xl font-semibold text-gray-800 mb-8 leading-relaxed">Memuat soal...</div>
+            <div id="options" class="options-list space-y-4"></div>
           </div>
 
           <!-- Navigation Controls -->
-          <div class="border-t border-gray-200 p-6">
+          <div class="border-t-2 border-gray-100 p-6 bg-gradient-to-r from-white to-gray-50">
             <div class="flex items-center justify-between">
-              <button id="prevBtn" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition-colors font-semibold" disabled>
+              <button id="prevBtn" 
+                      class="bg-gradient-to-r from-gray-200 to-gray-300 text-gray-700 px-8 py-3 rounded-xl hover:from-gray-300 hover:to-gray-400 transition-all duration-300 font-semibold shadow-md hover:shadow-lg transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed" 
+                      disabled>
                 ← Sebelumnya
               </button>
               
-              <label class="flex items-center space-x-2 cursor-pointer">
-                <input type="checkbox" id="flagRagu" class="text-yellow-600 focus:ring-yellow-500 rounded">
-                <span class="text-sm font-medium text-gray-700">Ragu-ragu</span>
+              <label class="flex items-center space-x-3 cursor-pointer bg-yellow-50 px-4 py-2 rounded-xl border-2 border-yellow-200 hover:bg-yellow-100 transition-colors">
+                <input type="checkbox" id="flagRagu" class="w-5 h-5 text-yellow-600 focus:ring-yellow-500 rounded">
+                <span class="text-sm font-semibold text-yellow-800">🚩 Ragu-ragu</span>
               </label>
               
-              <button id="nextBtn" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors font-semibold">
+              <button id="nextBtn" 
+                      class="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-8 py-3 rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all duration-300 font-semibold shadow-lg hover:shadow-xl transform hover:scale-105">
                 Simpan & Lanjutkan →
               </button>
             </div>
@@ -144,45 +209,85 @@
         </div>
       </section>
 
-      <!-- Sidebar (Style Versi 10) -->
+      <!-- Sidebar (Version 2) -->
       <aside class="lg:col-span-1">
         <!-- Petunjuk -->
-        <div class="bg-white rounded-xl shadow-sm mb-6">
-          <div class="p-4">
-            <button id="togglePetunjuk" class="w-full flex items-center justify-between text-left">
-              <h3 class="font-semibold text-gray-800">💡 Petunjuk Singkat</h3>
-              <svg id="arrowPetunjuk" class="w-5 h-5 text-gray-500 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="card-sidebar mb-6">
+          <div class="p-5">
+            <button id="togglePetunjuk" class="w-full flex items-center justify-between text-left group">
+              <h3 class="font-bold text-gray-800 flex items-center space-x-2">
+                <span class="text-xl">💡</span>
+                <span>Petunjuk</span>
+              </h3>
+              <svg id="arrowPetunjuk" class="w-5 h-5 text-gray-500 transform transition-transform group-hover:text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
               </svg>
             </button>
             
             <div id="petunjukContent" class="mt-4 text-sm text-gray-600 space-y-2 hidden">
-              <p>• Pilih salah satu jawaban yang paling tepat</p>
-              <p>• Klik "Ragu-ragu" jika tidak yakin dengan jawaban</p>
-              <p>• Gunakan navigasi soal untuk berpindah</p>
-              <p>• Huruf di pojok kanan atas nomor menunjukkan jawaban Anda</p>
-              <p>• Pastikan semua soal terjawab sebelum selesai</p>
+              <div class="flex items-start space-x-2">
+                <span class="text-blue-500">✓</span>
+                <p>Pilih satu jawaban yang paling tepat</p>
+              </div>
+              <div class="flex items-start space-x-2">
+                <span class="text-blue-500">✓</span>
+                <p>Tandai "Ragu-ragu" jika tidak yakin</p>
+              </div>
+              <div class="flex items-start space-x-2">
+                <span class="text-blue-500">✓</span>
+                <p>Huruf di pojok nomor = jawaban Anda</p>
+              </div>
+              <div class="flex items-start space-x-2">
+                <span class="text-blue-500">✓</span>
+                <p>Klik nomor soal untuk berpindah</p>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- Question Navigation -->
-        <div class="bg-white rounded-xl shadow-sm">
-          <div class="p-4">
+        <div class="card-sidebar">
+          <div class="p-5">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="font-semibold text-gray-800">Daftar Soal</h3>
-              <span class="text-sm font-semibold text-green-600"><span id="answeredCount">0</span>/{{ $totalQuestions }} selesai</span>
+              <h3 class="font-bold text-gray-800">Daftar Soal</h3>
             </div>
             
             <!-- Subject Tabs -->
             <div class="mb-4">
-              <div id="subjectFilters" class="flex flex-wrap gap-1 text-xs">
-                <!-- Will be generated dynamically from questions data -->
+              <div id="subjectFilters" class="flex flex-wrap gap-2 text-xs">
+                <!-- Will be generated dynamically -->
               </div>
             </div>
 
             <!-- Question Numbers Grid -->
-            <div id="palette" class="grid grid-cols-5 gap-2"></div>
+            <div id="palette" class="grid grid-cols-5 gap-2 mb-4"></div>
+            
+            <!-- Legend - MOVED HERE -->
+            <div class="pt-4 border-t border-gray-200">
+              <div class="text-xs space-y-2">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center space-x-2">
+                    <div class="w-6 h-6 rounded bg-gradient-to-br from-green-500 to-green-600"></div>
+                    <span class="text-gray-600">Terjawab</span>
+                  </div>
+                  <span id="answeredCount" class="font-bold text-green-600">0</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center space-x-2">
+                    <div class="w-6 h-6 rounded bg-gradient-to-br from-yellow-500 to-yellow-600"></div>
+                    <span class="text-gray-600">Ragu-ragu</span>
+                  </div>
+                  <span id="flaggedCount" class="font-bold text-yellow-600">0</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center space-x-2">
+                    <div class="w-6 h-6 rounded bg-white border-2 border-gray-300"></div>
+                    <span class="text-gray-600">Belum dijawab</span>
+                  </div>
+                  <span id="unansweredCount" class="font-bold text-gray-600">{{ $totalQuestions }}</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </aside>
@@ -234,19 +339,18 @@
     
     // Add "Semua" button
     const allBtn = document.createElement('button');
-    allBtn.className = 'subject-filter active bg-blue-600 text-white px-2 py-1 rounded transition-colors';
-    allBtn.textContent = 'Semua';
+    allBtn.className = 'subject-filter active px-4 py-2 rounded-lg transition-all duration-300 font-semibold text-sm';
+    allBtn.textContent = '📚 Semua';
     allBtn.onclick = () => filterBySubject('all', allBtn);
     filtersContainer.appendChild(allBtn);
     
     // Add button for each unique subject
     subjects.forEach(subject => {
       const btn = document.createElement('button');
-      btn.className = 'subject-filter bg-gray-200 text-gray-700 px-2 py-1 rounded hover:bg-gray-300 transition-colors';
-      // Shorten subject name if too long (e.g., "Tes Karakteristik Pribadi" -> "TKP")
+      btn.className = 'subject-filter bg-white border-2 border-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:border-blue-300 transition-all duration-300 font-semibold text-sm';
       const shortName = getSubjectShortName(subject);
       btn.textContent = shortName;
-      btn.title = subject; // Full name on hover
+      btn.title = subject;
       btn.onclick = () => filterBySubject(subject, btn);
       filtersContainer.appendChild(btn);
     });
@@ -341,23 +445,23 @@
 
     question.options.forEach((option, index) => {
       const label = document.createElement('label');
-      label.className = 'flex items-start space-x-3 p-4 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors';
+      label.className = 'option-card flex items-start space-x-4 p-5 rounded-xl cursor-pointer';
       
       const isSelected = currentAnswers[questionId] == option.id;
       if (isSelected) {
-        label.classList.add('bg-blue-50', 'border-blue-500');
+        label.classList.add('selected');
       }
 
+      const optionLetter = String.fromCharCode(65 + index);
       label.innerHTML = `
-        <input type="radio" name="answer" value="${option.id}" ${isSelected ? 'checked' : ''} class="mt-1 text-blue-600 focus:ring-blue-500">
-        <div class="flex-1">
-          <div class="flex items-start space-x-2">
-            <span class="font-semibold text-gray-700">${String.fromCharCode(65 + index)}.</span>
-            <div>
-              <p class="text-gray-800">${option.text}</p>
-              ${option.image ? `<img src="${option.image}" alt="Gambar Opsi" class="mt-2 rounded border border-gray-200 max-w-xs h-auto">` : ''}
-            </div>
+        <div class="flex-shrink-0">
+          <div class="w-10 h-10 rounded-full border-2 flex items-center justify-center font-bold text-lg ${isSelected ? 'bg-blue-600 text-white border-blue-600' : 'bg-gray-100 text-gray-700 border-gray-300'}">
+            ${optionLetter}
           </div>
+        </div>
+        <div class="flex-1">
+          <p class="text-gray-800 font-medium">${option.text}</p>
+          ${option.image ? `<img src="${option.image}" alt="Gambar Opsi" class="mt-3 rounded-lg border-2 border-gray-200 max-w-md h-auto shadow-sm">` : ''}
         </div>
       `;
 
@@ -418,7 +522,12 @@
 
   function updateAnsweredCount() {
     const answered = Object.values(currentAnswers).filter(ans => ans !== null && ans !== undefined).length;
-    document.getElementById('answeredCount').textContent = `${answered}/${totalQuestions} selesai`;
+    const unanswered = totalQuestions - answered;
+    
+    document.getElementById('answeredCount').textContent = answered;
+    document.getElementById('answeredCountTop').textContent = answered;
+    document.getElementById('flaggedCount').textContent = flaggedQuestions.size;
+    document.getElementById('unansweredCount').textContent = unanswered;
   }
 
   function startTimer() {
@@ -434,9 +543,14 @@
       const seconds = timeLeft % 60;
       timerElement.textContent = `${String(hours).padStart(2,'0')}:${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
       
-      // Warning 5 minutes
+      // Warning 5 minutes - add timer-warning class
+      if (timeLeft <= 300) {
+        timerElement.parentElement.classList.add('timer-warning');
+        timerElement.classList.add('text-red-800');
+      }
+      
+      // Critical notification at 5 minutes
       if (timeLeft === 300) {
-        timerElement.classList.add('text-red-600');
         showNotification('⚠️ Waktu tersisa 5 menit!', 'warning');
       }
       
@@ -451,11 +565,13 @@
     
     // Update active button
     document.querySelectorAll('.subject-filter').forEach(btn => {
-      btn.classList.remove('active', 'bg-blue-600', 'text-white');
-      btn.classList.add('bg-gray-200', 'text-gray-700');
+      btn.classList.remove('active');
+      btn.classList.add('bg-white', 'border-2', 'border-gray-200', 'text-gray-700');
+      btn.classList.remove('bg-gradient-to-r', 'from-blue-600', 'to-blue-700', 'text-white', 'border-0');
     });
-    clickedButton.classList.add('active', 'bg-blue-600', 'text-white');
-    clickedButton.classList.remove('bg-gray-200', 'text-gray-700');
+    clickedButton.classList.add('active');
+    clickedButton.classList.remove('bg-white', 'border-2', 'border-gray-200', 'text-gray-700');
+    clickedButton.classList.add('bg-gradient-to-r', 'from-blue-600', 'to-blue-700', 'text-white', 'border-0');
     
     updatePalette();
   }
