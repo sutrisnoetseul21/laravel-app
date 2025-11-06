@@ -25,15 +25,23 @@
             <div class="grid gap-3 mt-6">
                 @php 
                     $counter = 1;
-                    $colors = ['blue', 'green', 'purple', 'pink', 'indigo', 'yellow'];
+                    $colorSchemes = [
+                        ['bg' => 'bg-blue-100', 'text' => 'text-blue-600', 'badge-from' => 'from-blue-500', 'badge-to' => 'to-blue-600', 'border' => 'border-blue-300'],
+                        ['bg' => 'bg-green-100', 'text' => 'text-green-600', 'badge-from' => 'from-green-500', 'badge-to' => 'to-green-600', 'border' => 'border-green-300'],
+                        ['bg' => 'bg-purple-100', 'text' => 'text-purple-600', 'badge-from' => 'from-purple-500', 'badge-to' => 'to-purple-600', 'border' => 'border-purple-300'],
+                        ['bg' => 'bg-pink-100', 'text' => 'text-pink-600', 'badge-from' => 'from-pink-500', 'badge-to' => 'to-pink-600', 'border' => 'border-pink-300'],
+                        ['bg' => 'bg-indigo-100', 'text' => 'text-indigo-600', 'badge-from' => 'from-indigo-500', 'badge-to' => 'to-indigo-600', 'border' => 'border-indigo-300'],
+                        ['bg' => 'bg-yellow-100', 'text' => 'text-yellow-600', 'badge-from' => 'from-yellow-500', 'badge-to' => 'to-yellow-600', 'border' => 'border-yellow-300'],
+                    ];
                 @endphp
                 @foreach($attempt->score_breakdown as $pelajaran => $skor)
                 @php
-                    $color = $colors[($counter - 1) % count($colors)];
+                    $colorIndex = ($counter - 1) % count($colorSchemes);
+                    $colors = $colorSchemes[$colorIndex];
                 @endphp
-                <div class="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-white rounded-lg border-2 border-gray-200 hover:border-{{ $color }}-300 transition-all">
+                <div class="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-white rounded-lg border-2 border-gray-200 hover:{{ $colors['border'] }} transition-all">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-{{ $color }}-100 text-{{ $color }}-600 flex items-center justify-center font-bold text-sm">
+                        <div class="w-10 h-10 rounded-full {{ $colors['bg'] }} {{ $colors['text'] }} flex items-center justify-center font-bold text-sm">
                             {{ $counter++ }}
                         </div>
                         <div>
@@ -42,7 +50,7 @@
                         </div>
                     </div>
                     <div class="text-right">
-                        <div class="bg-gradient-to-r from-{{ $color }}-500 to-{{ $color }}-600 text-white px-5 py-2 rounded-lg font-bold text-xl shadow-md">
+                        <div class="bg-gradient-to-r {{ $colors['badge-from'] }} {{ $colors['badge-to'] }} text-white px-5 py-2 rounded-lg font-bold text-xl shadow-md">
                             {{ $skor['score'] ?? 0 }}
                         </div>
                     </div>
