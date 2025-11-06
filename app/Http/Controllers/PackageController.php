@@ -46,7 +46,7 @@ class PackageController extends Controller
     {
         $package = Package::where('slug', $slug)
                             ->where('status', 'published')
-                            ->with('exams') // <-- (REVISI dari sebelumnya) Pastikan ini 'exams' (jamak)
+                            ->with(['exams.questions.subject']) // Load exams dengan questions dan subject
                             ->firstOrFail(); 
 
         // (REVISI) Logika baru untuk status kepemilikan

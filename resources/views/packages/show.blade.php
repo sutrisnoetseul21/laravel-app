@@ -142,15 +142,18 @@
                             {{-- KASUS 3: BELUM DIMILIKI, TAPI ADA DI KERANJANG --}}
                             <a href="{{ route('cart.index') }}" 
                                class="block w-full text-center text-white py-4 px-6 rounded-xl font-semibold text-lg shadow-lg 
-                                      bg-pink-600 hover:bg-pink-700"> {{-- <-- INI PERBAIKANNYA --}}
+                                      bg-pink-600 hover:bg-pink-700">
                                 🛒 Lihat Keranjang
                             </a>
                         
                         @else
-                            {{-- KASUS 4: BELUM DIMILIKI & BUKAN TAMU --}}
-                            <button type="submit" 
+                            {{-- KASUS 4: BELUM DIMILIKI & BELUM DI KERANJANG --}}
+                            <form action="{{ route('cart.store') }}" method="POST">
+                                @csrf
+                                <input type="hidden" name="package_id" value="{{ $package->id }}">
+                                <button type="submit" 
                                         class="w-full text-white py-4 px-6 rounded-xl font-semibold text-lg shadow-lg 
-                                               bg-blue-600 hover:bg-blue-700"> {{-- <-- Kelas Biru --}}
+                                               bg-blue-600 hover:bg-blue-700">
                                     🛒 Masukkan ke Keranjang
                                 </button>
                             </form>
@@ -186,15 +189,56 @@
                             <div class="space-y-4">
                                 @forelse($package->exams as $exam)
                                     <div class="material-card bg-white rounded-xl p-4 shadow-sm border border-gray-200">
-                                        <div class="flex items-center space-x-3">
+                                        <div class="flex items-center space-x-3 mb-3">
                                             <div class="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded-xl flex items-center justify-center text-white font-bold text-lg">
                                                 {{ $loop->iteration }}
                                             </div>
-                                            <div>
+                                            <div class="flex-1">
                                                 <h3 class="font-semibold text-gray-800">{{ $exam->title }}</h3>
-                                                <p class="text-sm text-gray-500">{{ $exam->questions_count ?? $exam->questions->count() }} Soal • {{ $exam->duration }} Menit</p>
+                                                <p class="text-sm text-gray-500">
+                                                    {{ $exam->questions_count ?? $exam->questions->count() }} Soal • {{ $exam->duration }} Menit
+                                                </p>
                                             </div>
                                         </div>
+                                        
+                                        {{-- Breakdown Soal per Mata Pelajaran --}}
+                                        @php
+                                            $subjectBreakdown = $exam->questions->groupBy('subject_id')->map(function($questions) {
+                                                return [
+                                                    'subject' => $questions->first()->subject,
+                                                    'count' => $questions->count()
+                                                ];
+                                            });
+                                        @endphp
+                                        
+                                        @if($subjectBreakdown->isNotEmpty())
+                                            <div class="pl-15 space-y-1">
+                                                @foreach($subjectBreakdown as $data)
+                                                    @php
+                                                        $subject = $data['subject'];
+                                                        $count = $data['count'];
+                                                        
+                                                        // Tentukan warna badge berdasarkan nama/singkatan
+                                                        $badgeClass = 'bg-gray-100 text-gray-800';
+                                                        if (stripos($subject->name, 'TIU') !== false || stripos($subject->abbreviation, 'TIU') !== false) {
+                                                            $badgeClass = 'bg-blue-100 text-blue-800';
+                                                        } elseif (stripos($subject->name, 'TWK') !== false || stripos($subject->abbreviation, 'TWK') !== false) {
+                                                            $badgeClass = 'bg-green-100 text-green-800';
+                                                        } elseif (stripos($subject->name, 'TKP') !== false || stripos($subject->abbreviation, 'TKP') !== false) {
+                                                            $badgeClass = 'bg-yellow-100 text-yellow-800';
+                                                        } elseif (stripos($subject->name, 'TEKNIS') !== false || stripos($subject->abbreviation, 'TEKNIS') !== false) {
+                                                            $badgeClass = 'bg-purple-100 text-purple-800';
+                                                        }
+                                                    @endphp
+                                                    <div class="flex items-center justify-between text-xs">
+                                                        <span class="inline-flex items-center px-2 py-1 rounded-full font-medium {{ $badgeClass }}">
+                                                            {{ $subject->abbreviation ?? $subject->name }}
+                                                        </span>
+                                                        <span class="text-gray-600">{{ $count }} soal</span>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        @endif
                                     </div>
                                 @empty
                                     <p class="text-sm text-gray-500">Belum ada materi ujian yang ditambahkan ke paket ini.</p>
