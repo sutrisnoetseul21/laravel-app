@@ -55,8 +55,11 @@ class HtmlHelper
                 'color', 'background-color', 'font-size', 'font-family', 'font-weight',
                 'text-align', 'text-decoration', 'margin', 'padding', 'border',
                 'width', 'height', 'max-width', 'max-height', 'aspect-ratio',
-                'display', 'vertical-align', 'list-style-type'
+                'vertical-align', 'list-style-type', 'float', 'clear'
             ]),
+            
+            // Izinkan semua CSS properties yang aman (solusi error display)
+            'CSS.Trusted' => true,
             
             // Keamanan tambahan
             'URI.AllowedSchemes' => 'http,https,mailto', // BLOKIR javascript:, data:, dll

@@ -25,10 +25,10 @@ return [
     'settings'      => [
         'default' => [
             'HTML.Doctype'             => 'HTML 4.01 Transitional',
-            'HTML.Allowed'             => 'div,b,strong,i,em,u,a[href|title],ul,ol,li,p[style],br,span[style],img[width|height|alt|src]',
-            'CSS.AllowedProperties'    => 'font,font-size,font-weight,font-style,font-family,text-decoration,padding-left,color,background-color,text-align',
-            'AutoFormat.AutoParagraph' => true,
-            'AutoFormat.RemoveEmpty'   => true,
+            'HTML.Allowed'             => 'div,b,strong,i,em,u,a[href|title],ul,ol,li,p[style],br,span[style],img[width|height|alt|src|style],figure[class|style],figcaption,table[style|border|cellpadding|cellspacing],thead,tbody,tfoot,tr,th[style],td[style|colspan|rowspan],h1[style],h2[style],h3[style],h4[style],h5[style],h6[style],blockquote[style],code,pre,hr,del,ins,mark,small,sub,sup',
+            'CSS.AllowedProperties'    => 'font,font-size,font-weight,font-style,font-family,text-decoration,padding-left,color,background-color,text-align,margin,padding,border,width,height,max-width,max-height,aspect-ratio,vertical-align,list-style-type,float,clear,display',
+            'AutoFormat.AutoParagraph' => false,
+            'AutoFormat.RemoveEmpty'   => false,
         ],
         'test'    => [
             'Attr.EnableID' => 'true',
