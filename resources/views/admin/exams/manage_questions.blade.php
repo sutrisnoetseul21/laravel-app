@@ -17,8 +17,8 @@
     }
     .checkbox-custom:hover { border-color: #3b82f6; }
     .category-header { background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%); }
-    .save-button { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); transition: all 0.3s ease; }
-    .save-button:hover { transform: translateY(-1px); box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3); }
+    .save-button { background-color: #3b82f6 !important; transition: all 0.3s ease; }
+    .save-button:hover { background-color: #2563eb !important; transform: translateY(-1px); box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3); }
     .back-button:hover { background-color: #f3f4f6; }
     .selected-count { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
 </style>
@@ -89,21 +89,74 @@
                 </div>
             </div>
             
-            {{-- Category Selection (Dropdown Filter) --}}
+            {{-- Search and Filters --}}
             <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-8">
-                <h2 class="text-lg font-semibold text-gray-800 mb-4">📂 Pilih Mata Pelajaran</h2>
-                <div class="flex items-center space-x-4">
-                    <label for="category-dropdown" class="text-sm font-medium text-gray-700 whitespace-nowrap">Tampilkan:</label>
-                    <select id="category-dropdown" onchange="handleCategoryChange()" class="flex-1 max-w-md px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-gray-900 shadow-sm">
-                        <option value="all">-- Tampilkan Semua Mata Pelajaran --</option>
-                        
-                        {{-- (REVISI) Loop dari $subjectData yang sudah dihitung --}}
-                        @foreach ($subjectData as $id => $data)
-                            <option value="subject-block-{{ $id }}">
-                                {{ $data['subject']->name }} ({{ $data['count'] }} soal) {{-- <-- COUNT DITAMBAHKAN --}}
-                            </option>
-                        @endforeach
-                    </select>
+                <h2 class="text-lg font-semibold text-gray-800 mb-4">� Cari & Filter Soal</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {{-- Search Bar --}}
+                    <div class="md:col-span-1">
+                        <label for="search-input" class="block text-sm font-medium text-gray-700 mb-2">Cari Soal</label>
+                        <input type="text" 
+                               id="search-input" 
+                               placeholder="Ketik untuk mencari soal..." 
+                               onkeyup="applyFilters()"
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-gray-900 shadow-sm">
+                    </div>
+                    
+                    {{-- Filter Mata Pelajaran --}}
+                    <div class="md:col-span-1">
+                        <label for="subject-filter" class="block text-sm font-medium text-gray-700 mb-2">Mata Pelajaran</label>
+                        <select id="subject-filter" 
+                                onchange="applyFilters()" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-gray-900 shadow-sm">
+                            <option value="all">-- Semua Mata Pelajaran --</option>
+                            @foreach ($subjectData as $id => $data)
+                                <option value="{{ $id }}">{{ $data['subject']->name }} ({{ $data['count'] }} soal)</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    
+                    {{-- Filter Tag --}}
+                    <div class="md:col-span-1">
+                        <label for="tag-filter" class="block text-sm font-medium text-gray-700 mb-2">Tag</label>
+                        <select id="tag-filter" 
+                                onchange="applyFilters()" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-gray-900 shadow-sm">
+                            <option value="all">-- Semua Tag --</option>
+                            @php
+                                // Collect all unique tags
+                                $allTags = [];
+                                foreach ($subjectData as $data) {
+                                    foreach ($data['questions'] as $q) {
+                                        if (!empty($q->tag) && !in_array($q->tag, $allTags)) {
+                                            $allTags[] = $q->tag;
+                                        }
+                                    }
+                                }
+                                sort($allTags);
+                            @endphp
+                            @foreach ($allTags as $tag)
+                                <option value="{{ $tag }}">{{ $tag }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                
+                {{-- Clear Filters Button --}}
+                <div class="mt-4 flex justify-end">
+                    <button type="button" 
+                            onclick="clearAllFilters()" 
+                            class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium text-sm">
+                        🔄 Reset Filter
+                    </button>
+                </div>
+                
+                {{-- Results Info --}}
+                <div class="mt-4 pt-4 border-t border-gray-200">
+                    <p class="text-sm text-gray-600">
+                        Menampilkan <span id="visible-count" class="font-bold text-blue-600">0</span> dari <span id="total-questions" class="font-bold text-gray-900">{{ $totalAvailableQuestions }}</span> soal
+                    </p>
                 </div>
             </div>
 
@@ -127,8 +180,12 @@
                             </div>
                             <div class="divide-y divide-gray-100 p-4">
                                 @foreach ($allQuestionsForSubject as $question)
-                                <div class="question-card px-2 py-3 flex items-center space-x-4">
-                                    <input type="checkbox" class="checkbox-custom"
+                                <div class="question-card px-2 py-3 flex items-center space-x-4"
+                                     data-question-id="{{ $question->id }}"
+                                     data-subject-id="{{ $question->subject_id }}"
+                                     data-tag="{{ $question->tag ?? '' }}"
+                                     data-content="{{ strtolower(strip_tags($question->content)) }}">
+                                    <input type="checkbox" class="checkbox-custom question-checkbox"
                                            name="questions[]"
                                            value="{{ $question->id }}"
                                            id="question-{{ $question->id }}"
@@ -140,6 +197,11 @@
                                             <span class="text-gray-800 text-sm" title="{{ strip_tags($question->content) }}">
                                                 {{ Str::limit(strip_tags($question->content), 100) }}
                                             </span>
+                                            @if ($question->tag)
+                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                                                    🏷️ {{ $question->tag }}
+                                                </span>
+                                            @endif
                                             @if ($question->image)
                                                  <span class="text-blue-500" title="Soal ini memiliki gambar">🖼️</span>
                                             @endif
@@ -184,7 +246,11 @@
                         <button type="button" onclick="toggleSelectAll(false)" class="flex-1 bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors font-medium text-sm"> ❌ Batal Pilih </button>
                         <button type="button" onclick="toggleSelectAll(true)" class="flex-1 bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors font-medium text-sm"> ✅ Pilih Semua </button>
                     </div>
-                    <button type="submit" class="save-button text-white px-6 py-3 rounded-lg font-semibold text-base shadow-lg w-full sm:w-auto">
+                    <button type="submit" 
+                            class="px-6 py-3 rounded-lg font-semibold text-base shadow-lg w-full sm:w-auto transition-all"
+                            style="background-color: #3b82f6 !important; color: white !important;"
+                            onmouseover="this.style.backgroundColor='#2563eb'"
+                            onmouseout="this.style.backgroundColor='#3b82f6'">
                         💾 Simpan Pilihan Soal
                     </button>
                 </div>
@@ -198,33 +264,96 @@
 <script>
     // (REVISI) Ambil total soal dari variabel PHP
     const totalAvailable = {{ $totalAvailableQuestions }};
-    let currentCategoryBlockId = 'all'; // Default 'all'
 
-    // Fungsi untuk memfilter tampilan berdasarkan dropdown
-    function handleCategoryChange() {
-        const dropdown = document.getElementById('category-dropdown');
-        currentCategoryBlockId = dropdown.value; // Simpan ID blok (e.g., 'subject-block-1' or 'all')
+    // Fungsi untuk apply semua filter
+    function applyFilters() {
+        const searchTerm = document.getElementById('search-input').value.toLowerCase();
+        const selectedSubject = document.getElementById('subject-filter').value;
+        const selectedTag = document.getElementById('tag-filter').value;
         
+        const allQuestionCards = document.querySelectorAll('.question-card');
         const allSubjectBlocks = document.querySelectorAll('.question-subject-block');
-
-        if (currentCategoryBlockId === 'all') {
-            allSubjectBlocks.forEach(block => {
-                block.classList.remove('hidden');
-            });
-        } else {
-            allSubjectBlocks.forEach(block => {
-                block.classList.add('hidden');
-            });
-            const selectedBlock = document.getElementById(currentCategoryBlockId);
-            if (selectedBlock) {
-                selectedBlock.classList.remove('hidden');
+        
+        let visibleCount = 0;
+        
+        // Hide all subject blocks first
+        allSubjectBlocks.forEach(block => {
+            block.classList.add('hidden');
+        });
+        
+        // Filter questions
+        allQuestionCards.forEach(card => {
+            const questionContent = card.getAttribute('data-content') || '';
+            const questionSubjectId = card.getAttribute('data-subject-id');
+            const questionTag = card.getAttribute('data-tag') || '';
+            
+            let shouldShow = true;
+            
+            // Apply search filter
+            if (searchTerm && !questionContent.includes(searchTerm)) {
+                shouldShow = false;
             }
-        }
+            
+            // Apply subject filter
+            if (selectedSubject !== 'all' && questionSubjectId !== selectedSubject) {
+                shouldShow = false;
+            }
+            
+            // Apply tag filter
+            if (selectedTag !== 'all' && questionTag !== selectedTag) {
+                shouldShow = false;
+            }
+            
+            // Show/hide question card
+            if (shouldShow) {
+                card.classList.remove('hidden');
+                visibleCount++;
+                
+                // Show parent subject block
+                const parentBlock = card.closest('.question-subject-block');
+                if (parentBlock) {
+                    parentBlock.classList.remove('hidden');
+                }
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+        
+        // Update visible count
+        document.getElementById('visible-count').textContent = visibleCount;
+        
+        // Hide empty subject blocks
+        allSubjectBlocks.forEach(block => {
+            const visibleCards = block.querySelectorAll('.question-card:not(.hidden)');
+            if (visibleCards.length === 0) {
+                block.classList.add('hidden');
+            }
+        });
+    }
+    
+    // Fungsi untuk clear semua filter
+    function clearAllFilters() {
+        document.getElementById('search-input').value = '';
+        document.getElementById('subject-filter').value = 'all';
+        document.getElementById('tag-filter').value = 'all';
+        applyFilters();
     }
 
     // Fungsi untuk update hitungan
     function updateSelectedCount() {
-        const selectedCount = document.querySelectorAll('#question-form input[type="checkbox"]:checked').length;
+        // Only count visible checkboxes
+        const visibleCheckboxes = document.querySelectorAll('.question-checkbox:not(.hidden)');
+        const allCheckboxes = document.querySelectorAll('.question-checkbox');
+        
+        let selectedCount = 0;
+        allCheckboxes.forEach(cb => {
+            // Check parent card visibility
+            const parentCard = cb.closest('.question-card');
+            if (cb.checked) {
+                selectedCount++;
+            }
+        });
+        
         const remaining = totalAvailable - selectedCount;
 
         document.getElementById('selected-count').textContent = selectedCount;
@@ -232,26 +361,20 @@
         document.getElementById('total-remaining').textContent = remaining;
     }
 
-    // Fungsi untuk Pilih Semua / Batal Pilih Semua
+    // Fungsi untuk Pilih Semua / Batal Pilih Semua (only visible questions)
     function toggleSelectAll(shouldBeChecked) {
-        let checkboxesToToggle;
+        const visibleCheckboxes = document.querySelectorAll('.question-card:not(.hidden) .question-checkbox');
         
-        if (currentCategoryBlockId === 'all') {
-            checkboxesToToggle = document.querySelectorAll('#question-form input[type="checkbox"]');
-        } else {
-            const selectedBlock = document.getElementById(currentCategoryBlockId);
-            if (selectedBlock) {
-                checkboxesToToggle = selectedBlock.querySelectorAll('input[type="checkbox"]');
-            } else {
-                checkboxesToToggle = [];
-            }
-        }
-        checkboxesToToggle.forEach(checkbox => { checkbox.checked = shouldBeChecked; });
+        visibleCheckboxes.forEach(checkbox => { 
+            checkbox.checked = shouldBeChecked; 
+        });
+        
         updateSelectedCount(); // Update hitungan
     }
 
-    // Panggil updateSelectedCount() saat halaman pertama kali dimuat
+    // Panggil updateSelectedCount() dan applyFilters() saat halaman pertama kali dimuat
     document.addEventListener('DOMContentLoaded', function() {
+        applyFilters(); // Initialize filter and count visible questions
         updateSelectedCount();
     });
 </script>
