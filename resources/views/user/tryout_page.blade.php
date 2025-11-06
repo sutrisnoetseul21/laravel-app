@@ -296,7 +296,7 @@
 
 <script>
   // Data dari Laravel
-  const questions = @json($questionsForJs);
+  const questions = {!! json_encode($questionsForJs, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!};
   const totalQuestions = {{ $totalQuestions }};
   const saveUrl = "{{ route('tryout.save.ajax', $testResult->id) }}";
   const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');

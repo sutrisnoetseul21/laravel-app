@@ -1,9 +1,43 @@
 @extends('layouts.admin')
 @section('title', 'Edit Soal')
 
+@push('styles')
+<style>
+    .ck-editor__editable {
+        min-height: 300px;
+    }
+    .ck.ck-editor {
+        border-radius: 0.5rem;
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="max-w-4xl mx-auto">
-    <h1 class="text-2xl font-bold text-gray-800 mb-4">Edit Soal</h1>
+    <div class="flex items-center justify-between mb-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">Edit Soal</h1>
+            <p class="text-sm text-gray-600 mt-1">Gunakan Rich Text Editor untuk formatting yang lebih baik</p>
+        </div>
+        <button type="button" onclick="toggleEditorHelp()" class="text-blue-600 hover:text-blue-700 text-sm font-medium flex items-center gap-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            Panduan Editor
+        </button>
+    </div>
+
+    <!-- Info Box Editor -->
+    <div id="editor-help" class="hidden mb-4 bg-blue-50 border-l-4 border-blue-500 p-4 rounded-lg">
+        <h3 class="font-semibold text-blue-900 mb-2">📝 Fitur Rich Text Editor:</h3>
+        <ul class="text-sm text-blue-800 space-y-1 ml-4">
+            <li>✅ <strong>Upload Gambar:</strong> Klik icon gambar atau drag & drop langsung ke editor</li>
+            <li>✅ <strong>Format Teks:</strong> Bold, italic, underline, strikethrough, warna, dll</li>
+            <li>✅ <strong>List & Tabel:</strong> Buat daftar bernomor, bullet points, atau tabel</li>
+            <li>✅ <strong>Link & Media:</strong> Insert link URL atau embed video</li>
+            <li>✅ <strong>Copy-Paste Gambar:</strong> Langsung paste gambar dari clipboard</li>
+        </ul>
+    </div>
 
      @if (session('error')) <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4" role="alert"><p>{{ session('error') }}</p></div> @endif
 
@@ -33,8 +67,11 @@
 
                 {{-- Isi Pertanyaan --}}
                 <div class="mb-4">
-                    <label for="content" class="block text-sm font-medium text-gray-700 mb-2">Isi Pertanyaan <span class="text-red-500">*</span></label>
-                    <textarea name="content" id="content" rows="5" required class="w-full px-3 py-2 border {{ $errors->has('content') ? 'border-red-500 ring-1 ring-red-500' : 'border-gray-300' }} rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">{{ old('content', $question->content) }}</textarea>
+                    <label for="content" class="block text-sm font-medium text-gray-700 mb-2">
+                        Isi Pertanyaan <span class="text-red-500">*</span>
+                        <span class="text-xs text-gray-500 font-normal ml-2">(Gunakan editor untuk formatting & upload gambar)</span>
+                    </label>
+                    <textarea name="content" id="content">{{ old('content', $question->content) }}</textarea>
                     @error('content') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
                 </div>
 
@@ -113,8 +150,11 @@
                  <h2 class="text-lg font-semibold text-gray-800 mb-2">Pembahasan (Opsional)</h2>
                 {{-- Pembahasan Teks --}}
                 <div class="mb-4">
-                    <label for="explanation" class="sr-only">Teks Pembahasan</label>
-                    <textarea name="explanation" id="explanation" rows="5" class="w-full px-3 py-2 border {{ $errors->has('explanation') ? 'border-red-500 ring-1 ring-red-500' : 'border-gray-300' }} rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Masukkan teks pembahasan">{{ old('explanation', $question->explanation->content ?? '') }}</textarea>
+                    <label for="explanation" class="block text-sm font-medium text-gray-700 mb-2">
+                        Teks Pembahasan
+                        <span class="text-xs text-gray-500 font-normal ml-2">(Gunakan editor untuk formatting & upload gambar)</span>
+                    </label>
+                    <textarea name="explanation" id="explanation">{{ old('explanation', $question->explanation->content ?? '') }}</textarea>
                     @error('explanation') <p class="text-red-500 text-sm mt-1">{{ $message }}</p> @enderror
                 </div>
                  {{-- Gambar Pembahasan --}}
@@ -151,8 +191,128 @@
 @endsection
 
 @push('scripts')
-{{-- Script Preview Gambar untuk halaman edit --}}
+<!-- CKEditor 5 CDN -->
+<script src="https://cdn.ckeditor.com/ckeditor5/40.1.0/classic/ckeditor.js"></script>
+
 <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // CKEditor 5 Custom Upload Adapter
+        class MyUploadAdapter {
+            constructor(loader) {
+                this.loader = loader;
+            }
+
+            upload() {
+                return this.loader.file.then(file => new Promise((resolve, reject) => {
+                    const data = new FormData();
+                    data.append('file', file);
+
+                    fetch('{{ route('admin.questions.upload-image') }}', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        body: data
+                    })
+                    .then(response => response.json())
+                    .then(result => {
+                        resolve({
+                            default: result.location
+                        });
+                    })
+                    .catch(error => {
+                        reject(error);
+                    });
+                }));
+            }
+
+            abort() {
+                // Reject promise on abort
+            }
+        }
+
+        function MyCustomUploadAdapterPlugin(editor) {
+            editor.plugins.get('FileRepository').createUploadAdapter = (loader) => {
+                return new MyUploadAdapter(loader);
+            };
+        }
+
+        // Initialize CKEditor for content
+        const contentElement = document.querySelector('#content');
+        if (contentElement) {
+            ClassicEditor
+                .create(contentElement, {
+                    extraPlugins: [MyCustomUploadAdapterPlugin],
+                    toolbar: {
+                        items: [
+                            'heading', '|',
+                            'bold', 'italic', 'underline', 'strikethrough', '|',
+                            'fontSize', 'fontColor', 'fontBackgroundColor', '|',
+                            'alignment', '|',
+                            'bulletedList', 'numberedList', '|',
+                            'indent', 'outdent', '|',
+                            'link', 'imageUpload', 'insertTable', 'blockQuote', '|',
+                            'undo', 'redo'
+                        ]
+                    },
+                    image: {
+                        toolbar: [
+                            'imageTextAlternative', 'imageStyle:inline', 'imageStyle:block', 'imageStyle:side'
+                        ]
+                    },
+                    table: {
+                        contentToolbar: [
+                            'tableColumn', 'tableRow', 'mergeTableCells'
+                        ]
+                    },
+                    placeholder: 'Tulis pertanyaan soal di sini...'
+                })
+                .catch(error => {
+                    console.error('Error initializing content editor:', error);
+                });
+        }
+
+        // Initialize CKEditor for explanation
+        const explanationElement = document.querySelector('#explanation');
+        if (explanationElement) {
+            ClassicEditor
+                .create(explanationElement, {
+                    extraPlugins: [MyCustomUploadAdapterPlugin],
+                    toolbar: {
+                        items: [
+                            'heading', '|',
+                            'bold', 'italic', 'underline', '|',
+                            'fontSize', 'fontColor', '|',
+                            'bulletedList', 'numberedList', '|',
+                            'link', 'imageUpload', 'insertTable', '|',
+                            'undo', 'redo'
+                        ]
+                    },
+                    image: {
+                        toolbar: [
+                            'imageTextAlternative', 'imageStyle:inline', 'imageStyle:block'
+                        ]
+                    },
+                    table: {
+                        contentToolbar: [
+                            'tableColumn', 'tableRow', 'mergeTableCells'
+                        ]
+                    },
+                    placeholder: 'Tulis pembahasan jawaban di sini...'
+                })
+                .catch(error => {
+                    console.error('Error initializing explanation editor:', error);
+                });
+        }
+    });
+
+    // Toggle editor help
+    function toggleEditorHelp() {
+        const helpBox = document.getElementById('editor-help');
+        helpBox.classList.toggle('hidden');
+    }
+
+    // Script Preview Gambar untuk halaman edit
     function previewImage(input, previewId) {
         const previewContainer = document.getElementById(previewId);
         const previewImg = previewContainer ? previewContainer.querySelector('img') : null;

@@ -320,6 +320,44 @@ public function update(Request $request, Question $question)
 
 
     /**
+     * Upload gambar untuk TinyMCE editor (AJAX)
+     */
+    public function uploadImage(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|image|max:2048', // Max 2MB
+        ]);
+
+        try {
+            if ($request->hasFile('file')) {
+                $file = $request->file('file');
+                $destinationPath = public_path('storage/editor-images');
+                
+                // Buat folder jika belum ada
+                if (!file_exists($destinationPath)) {
+                    mkdir($destinationPath, 0775, true);
+                }
+                
+                // Generate unique filename
+                $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $file->move($destinationPath, $filename);
+                
+                // Return URL untuk TinyMCE
+                $imageUrl = asset('storage/editor-images/' . $filename);
+                
+                return response()->json([
+                    'location' => $imageUrl
+                ]);
+            }
+            
+            return response()->json(['error' => 'No file uploaded'], 400);
+            
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
      * Menghapus soal (redirect).
      */
     public function destroy(Question $question)

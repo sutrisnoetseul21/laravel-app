@@ -42,7 +42,6 @@ window.showDashboard = function() {
     
     // Initialize chart if not already done
     if (!window.chartInitialized) {
-        initializeSalesChart();
         window.chartInitialized = true;
     }
 }
@@ -59,8 +58,8 @@ window.showPage = function(pageId) {
     document.getElementById('other-content').classList.remove('hidden');
 }
 
-// Initialize sales chart (Canvas API)
-window.initializeSalesChart = function() {
+// Initialize sales chart (Canvas API) with custom data
+window.initSalesChart = function(labels = null, chartData = null) {
     const canvas = document.getElementById('salesChart');
     if (!canvas) return;
     
@@ -68,9 +67,9 @@ window.initializeSalesChart = function() {
     const width = canvas.width = canvas.offsetWidth;
     const height = canvas.height = canvas.offsetHeight;
     
-    // Sample data for 7 days
-    const data = [45, 52, 38, 67, 73, 89, 95];
-    const labels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    // Use provided data or fallback to sample data
+    const data = chartData || [0, 0, 0, 0, 0, 0, 0];
+    const labelArray = labels || ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
     
     // Clear canvas
     ctx.clearRect(0, 0, width, height);
@@ -79,13 +78,13 @@ window.initializeSalesChart = function() {
     const padding = 40;
     const chartWidth = width - padding * 2;
     const chartHeight = height - padding * 2;
-    const maxValue = Math.max(...data);
+    const maxValue = Math.max(...data, 1); // At least 1 to avoid division by zero
     const barWidth = chartWidth / data.length * 0.6;
     const barSpacing = chartWidth / data.length * 0.4;
     
     // Draw bars
     data.forEach((value, index) => {
-        const barHeight = (value / maxValue) * chartHeight;
+        const barHeight = maxValue > 0 ? (value / maxValue) * chartHeight : 0;
         const x = padding + index * (barWidth + barSpacing) + barSpacing / 2;
         const y = height - padding - barHeight;
         
@@ -100,13 +99,22 @@ window.initializeSalesChart = function() {
         
         // Draw value on top
         ctx.fillStyle = '#374151';
-        ctx.font = '12px Inter';
+        ctx.font = 'bold 12px Inter';
         ctx.textAlign = 'center';
         ctx.fillText(value, x + barWidth / 2, y - 5);
         
         // Draw label at bottom
-        ctx.fillText(labels[index], x + barWidth / 2, height - padding + 20);
+        ctx.font = '12px Inter';
+        ctx.fillText(labelArray[index], x + barWidth / 2, height - padding + 20);
     });
+    
+    // Draw title if all values are zero
+    if (Math.max(...data) === 0) {
+        ctx.fillStyle = '#9ca3af';
+        ctx.font = '14px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('Belum ada data penjualan', width / 2, height / 2);
+    }
 }
 
 // === FUNGSI LOGOUT ===
@@ -206,5 +214,11 @@ document.addEventListener('DOMContentLoaded', function() {
     // (Asumsi: halaman admin utama selalu memuat konten dashboard)
     if(document.getElementById('dashboard-content')) {
         showDashboard();
+    }
+    
+    // Initialize chart with data from backend if available
+    const salesChartCanvas = document.getElementById('salesChart');
+    if (salesChartCanvas && window.chartLabels && window.chartData) {
+        initSalesChart(window.chartLabels, window.chartData);
     }
 });

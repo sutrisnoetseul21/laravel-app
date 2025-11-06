@@ -20,6 +20,14 @@ class ScheduledExam extends Model
     ];
 
     /**
+     * The attributes that should be cast.
+     */
+    protected $casts = [
+        'start_time' => 'datetime',
+        'end_time' => 'datetime',
+    ];
+
+    /**
      * Sesi ujian ini menggunakan template soal dari Ujian (Exam) mana.
      */
     public function exam()

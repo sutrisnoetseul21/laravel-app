@@ -179,6 +179,7 @@ Route::prefix('admin')->middleware(['auth', 'isAdmin'])->group(function () {
     // (FIX) Bank Soal
     Route::resource('question-categories', AdminQuestionCategoryController::class)->names('admin.question-categories'); //
     Route::post('/questions/import', [AdminQuestionController::class, 'import'])->name('admin.questions.import'); //
+    Route::post('/questions/upload-image', [AdminQuestionController::class, 'uploadImage'])->name('admin.questions.upload-image'); //
     Route::resource('questions', AdminQuestionController::class)->names('admin.questions'); //
 
     // (FIX) Paket & Kategori Paket
