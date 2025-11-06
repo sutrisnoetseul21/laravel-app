@@ -188,14 +188,14 @@ class TryoutController extends Controller
         $questionsForJs = $allQuestions->map(function ($question) {
             return [
                 'id' => $question->id,
-                'text' => $question->content, 
+                'text' => safe_html($question->content), // ✅ Sanitasi HTML
                 'image' => $question->image ? asset('storage/' . $question->image) : null,
                 'subject' => $question->subject->abbreviation ?? $question->subject->name ?? 'Umum',
                 'subject_full' => $question->subject->name ?? 'Umum',
                 'options' => $question->options->map(function ($option) {
                     return [
                         'id' => $option->id,
-                        'text' => $option->content, 
+                        'text' => safe_html($option->content), // ✅ Sanitasi HTML
                         'image' => $option->image ? asset('storage/' . $option->image) : null,
                     ];
                 }),

@@ -160,7 +160,7 @@
 
                     <!-- Question Content -->
                     <div class="prose-content mb-6">
-                        {!! $currentQuestion->content !!}
+                        {!! safe_html($currentQuestion->content) !!}
                         @if($currentQuestion->image)
                             <img src="{{ asset('storage/' . $currentQuestion->image) }}" alt="Gambar Soal" class="rounded-lg border-2 border-gray-200">
                         @endif
@@ -195,7 +195,7 @@
                                     {{ chr(64 + $loop->iteration) }}
                                 </div>
                                 <div class="flex-1 prose-content">
-                                    {!! $option->content !!}
+                                    {!! safe_html($option->content) !!}
                                     @if($option->image)
                                         <img src="{{ asset('storage/' . $option->image) }}" alt="Gambar Opsi" class="rounded border-2 border-gray-200">
                                     @endif
@@ -221,7 +221,7 @@
                             </h4>
                             <div class="prose-content">
                                 @if(!empty($currentQuestion->explanation->content))
-                                    {!! $currentQuestion->explanation->content !!}
+                                    {!! safe_html($currentQuestion->explanation->content) !!}
                                 @endif
                                 @if($currentQuestion->explanation->image)
                                     <img src="{{ asset('storage/' . $currentQuestion->explanation->image) }}" alt="Gambar Pembahasan" class="rounded border-2 border-gray-200">

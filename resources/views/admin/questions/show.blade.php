@@ -30,7 +30,7 @@
             <div>
                 <h2 class="text-lg font-semibold text-gray-800 mb-2">Pertanyaan:</h2>
                 <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                    <div class="text-gray-900 prose max-w-none">{!! $question->content !!}</div>
+                    <div class="text-gray-900 prose max-w-none">{!! safe_html($question->content) !!}</div>
                     @if ($question->image)
                         <div class="mt-4">
                             <p class="text-sm text-gray-600 mb-1">Gambar Pertanyaan:</p>
@@ -49,7 +49,7 @@
                             <div class="flex items-start justify-between">
                                 <div class="flex-grow">
                                     <span class="font-bold text-gray-800">{{ chr(65 + $index) }}.</span>
-                                    <span class="ml-2 text-gray-900 prose max-w-none inline">{!! $option->content ?? '(Tidak ada teks)' !!}</span>
+                                    <span class="ml-2 text-gray-900 prose max-w-none inline">{!! safe_html($option->content ?? '(Tidak ada teks)') !!}</span>
                                     @if ($option->image)
                                         <div class="mt-2 ml-6">
                                             <p class="text-xs text-gray-500 mb-1">Gambar Opsi:</p>
@@ -74,7 +74,7 @@
                  @if ($question->explanation)
                     <div class="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
                         @if (!empty($question->explanation->content))
-                            <div class="text-gray-900 prose max-w-none">{!! $question->explanation->content !!}</div>
+                            <div class="text-gray-900 prose max-w-none">{!! safe_html($question->explanation->content) !!}</div>
                         @endif
                         @if ($question->explanation->image)
                             <div class="mt-4 {{ !empty($question->explanation->content) ? 'pt-4 border-t border-yellow-300' : '' }}">
