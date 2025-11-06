@@ -168,6 +168,9 @@ class TryoutController extends Controller
             return redirect()->route('user.tryout.show', $testResult->exam_id)->with('error', 'Sesi ujian ini tidak valid.');
         }
 
+        // Load user data for displaying name
+        $testResult->load('user');
+
         $exam = $testResult->exam->load([
             'questions' => function($q) {
                 $q->with(['options', 'subject']); 

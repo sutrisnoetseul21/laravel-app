@@ -125,7 +125,12 @@
           </div>
           
           <div class="border-l-2 border-gray-300 pl-6">
-            <h1 class="text-lg font-bold text-gray-800">{{ $exam->title }}</h1>
+            <div class="flex items-center space-x-3 mb-1">
+              <h1 class="text-lg font-bold text-gray-800">{{ $exam->title }}</h1>
+              <span class="px-3 py-1 bg-gradient-to-r from-green-500 to-green-600 text-white text-xs font-semibold rounded-full shadow-md">
+                👤 {{ $testResult->user->name }}
+              </span>
+            </div>
             <div class="flex items-center space-x-4 text-sm text-gray-600">
               <span class="flex items-center space-x-1">
                 <span class="text-lg">⏱️</span>
