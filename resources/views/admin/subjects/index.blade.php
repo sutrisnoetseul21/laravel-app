@@ -173,88 +173,171 @@
 @include('admin.subjects._modal-delete')
 
 {{-- Modal Tambah --}}
-<div id="add-modal" class="fixed inset-0 bg-black/40 hidden flex items-center justify-center z-50 transition-opacity duration-300 ease-out">
-    <div id="add-modal-content" class="bg-white rounded-xl p-6 max-w-md w-full mx-4 shadow-lg transform transition-all duration-200 scale-95 opacity-0">
-        <div class="flex items-center justify-between mb-4">
-            <h3 class="text-xl font-bold text-gray-800">Tambah Mata Pelajaran</h3>
-            <button onclick="closeAddModal()" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">×</button>
+<div id="add-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden flex items-center justify-center z-50 transition-opacity duration-300 ease-out">
+    <div id="add-modal-content" class="bg-white rounded-xl p-6 max-w-md w-full mx-4 shadow-2xl transform transition-all duration-200 scale-95 opacity-0 relative z-10">
+        <!-- Header dengan Gradient Icon -->
+        <div class="flex items-start justify-between mb-6">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-blue-100 to-indigo-200 rounded-xl p-3">
+                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">Tambah Mata Pelajaran</h3>
+            </div>
+            <button onclick="closeAddModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
         </div>
 
         <form id="add-form" action="{{ route('admin.subjects.store') }}" method="POST" onsubmit="submitAddForm(event)">
             @csrf
             <div class="mb-4">
-                <label for="add_name" class="block text-sm font-medium text-gray-700 mb-2">Nama Mata Pelajaran <span class="text-red-500">*</span></label>
-                <input type="text" id="add_name" name="name" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Mis: Tes Wawasan Kebangsaan">
+                <label for="add_name" class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                    <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                    Nama Mata Pelajaran <span class="text-red-500">*</span>
+                </label>
+                <input type="text" id="add_name" name="name" class="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" placeholder="Mis: Tes Wawasan Kebangsaan">
                 <div id="add_name_error" class="text-red-500 text-sm mt-1"></div>
             </div>
             <div class="mb-4">
-                <label for="add_description" class="block text-sm font-medium text-gray-700 mb-2">Deskripsi (Opsional)</label>
-                <textarea id="add_description" name="description" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Deskripsi singkat tentang mata pelajaran ini"></textarea>
+                <label for="add_description" class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                    <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                    </svg>
+                    Deskripsi (Opsional)
+                </label>
+                <textarea id="add_description" name="description" rows="3" class="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" placeholder="Deskripsi singkat tentang mata pelajaran ini"></textarea>
                 <div id="add_description_error" class="text-red-500 text-sm mt-1"></div>
             </div>
             <div class="mb-4">
-                <label for="add_abbreviation" class="block text-sm font-medium text-gray-700 mb-2">Singkatan (Opsional)</label>
-                <input type="text" id="add_abbreviation" name="abbreviation" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Mis: TWK">
+                <label for="add_abbreviation" class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                    <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path>
+                    </svg>
+                    Singkatan (Opsional)
+                </label>
+                <input type="text" id="add_abbreviation" name="abbreviation" class="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" placeholder="Mis: TWK">
                 <div id="add_abbreviation_error" class="text-red-500 text-sm mt-1"></div>
             </div>
             <div class="mb-4">
-                <label for="add_priority" class="block text-sm font-medium text-gray-700 mb-2">Prioritas Urutan</label>
-                <input type="number" id="add_priority" name="priority" value="999" min="1" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Mis: 1">
+                <label for="add_priority" class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                    <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
+                    </svg>
+                    Prioritas Urutan
+                </label>
+                <input type="number" id="add_priority" name="priority" value="999" min="1" class="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" placeholder="Mis: 1">
                 <small class="text-gray-500 text-xs">Angka kecil = tampil lebih dulu (contoh: TWK=1, TIU=2, TKP=3)</small>
                 <div id="add_priority_error" class="text-red-500 text-sm mt-1"></div>
             </div>
             <div class="mb-6">
-                <label for="add_passing_grade" class="block text-sm font-medium text-gray-700 mb-2">Passing Grade (Opsional)</label>
-                <input type="number" id="add_passing_grade" name="passing_grade" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Mis: 65">
+                <label for="add_passing_grade" class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                    <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Passing Grade (Opsional)
+                </label>
+                <input type="number" id="add_passing_grade" name="passing_grade" class="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" placeholder="Mis: 65">
                 <div id="add_passing_grade_error" class="text-red-500 text-sm mt-1"></div>
             </div>
             <div class="flex space-x-3">
-                <button type="button" onclick="closeAddModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">Batal</button>
-                <button type="submit" id="add-submit-btn" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">Simpan</button>
+                <button type="button" onclick="closeAddModal()" class="flex-1 bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 py-2.5 px-4 rounded-lg hover:from-gray-200 hover:to-gray-300 transition-all font-semibold transform hover:scale-105">
+                    Batal
+                </button>
+                <button type="submit" id="add-submit-btn" class="flex-1 bg-gradient-to-r from-blue-500 to-indigo-600 text-white py-2.5 px-4 rounded-lg hover:from-blue-600 hover:to-indigo-700 transition-all font-semibold shadow-lg hover:shadow-xl transform hover:scale-105">
+                    Simpan
+                </button>
             </div>
         </form>
     </div>
 </div>
 
 {{-- Modal Edit --}}
-<div id="edit-modal" class="fixed inset-0 bg-black/40 hidden flex items-center justify-center z-50 transition-opacity duration-300 ease-out">
-    <div id="edit-modal-content" class="bg-white rounded-xl p-6 max-w-md w-full mx-4 shadow-lg transform transition-all duration-200 scale-95 opacity-0">
-        <div class="flex items-center justify-between mb-4">
-             <h3 class="text-xl font-bold text-gray-800">Edit Mata Pelajaran</h3>
-             <button onclick="closeEditModal()" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">×</button>
+<div id="edit-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden flex items-center justify-center z-50 transition-opacity duration-300 ease-out">
+    <div id="edit-modal-content" class="bg-white rounded-xl p-6 max-w-md w-full mx-4 shadow-2xl transform transition-all duration-200 scale-95 opacity-0 relative z-10">
+        <!-- Header dengan Gradient Icon -->
+        <div class="flex items-start justify-between mb-6">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-amber-100 to-orange-200 rounded-xl p-3">
+                    <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">Edit Mata Pelajaran</h3>
+            </div>
+            <button onclick="closeEditModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
         </div>
+
         <form id="edit-form" method="POST" onsubmit="submitEditForm(event)">
             @csrf
             @method('PUT')
             <div class="mb-4">
-                <label for="edit_name" class="block text-sm font-medium text-gray-700 mb-2">Nama Mata Pelajaran <span class="text-red-500">*</span></label>
-                <input type="text" id="edit_name" name="name" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <label for="edit_name" class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                    <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                    Nama Mata Pelajaran <span class="text-red-500">*</span>
+                </label>
+                <input type="text" id="edit_name" name="name" class="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all">
                 <div id="edit_name_error" class="text-red-500 text-sm mt-1"></div>
             </div>
             <div class="mb-4">
-                <label for="edit_description" class="block text-sm font-medium text-gray-700 mb-2">Deskripsi (Opsional)</label>
-                <textarea id="edit_description" name="description" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                <label for="edit_description" class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                    <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                    </svg>
+                    Deskripsi (Opsional)
+                </label>
+                <textarea id="edit_description" name="description" rows="3" class="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"></textarea>
                 <div id="edit_description_error" class="text-red-500 text-sm mt-1"></div>
             </div>
             <div class="mb-4">
-                <label for="edit_abbreviation" class="block text-sm font-medium text-gray-700 mb-2">Singkatan (Opsional)</label>
-                <input type="text" id="edit_abbreviation" name="abbreviation" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <label for="edit_abbreviation" class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                    <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"></path>
+                    </svg>
+                    Singkatan (Opsional)
+                </label>
+                <input type="text" id="edit_abbreviation" name="abbreviation" class="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all">
                 <div id="edit_abbreviation_error" class="text-red-500 text-sm mt-1"></div>
             </div>
             <div class="mb-4">
-                <label for="edit_priority" class="block text-sm font-medium text-gray-700 mb-2">Prioritas Urutan</label>
-                <input type="number" id="edit_priority" name="priority" min="1" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <label for="edit_priority" class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                    <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
+                    </svg>
+                    Prioritas Urutan
+                </label>
+                <input type="number" id="edit_priority" name="priority" min="1" class="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all">
                 <small class="text-gray-500 text-xs">Angka kecil = tampil lebih dulu (contoh: TWK=1, TIU=2, TKP=3)</small>
                 <div id="edit_priority_error" class="text-red-500 text-sm mt-1"></div>
             </div>
             <div class="mb-6">
-                <label for="edit_passing_grade" class="block text-sm font-medium text-gray-700 mb-2">Passing Grade (Opsional)</label>
-                <input type="number" id="edit_passing_grade" name="passing_grade" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <label for="edit_passing_grade" class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                    <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Passing Grade (Opsional)
+                </label>
+                <input type="number" id="edit_passing_grade" name="passing_grade" class="w-full px-4 py-2.5 border-2 border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all">
                 <div id="edit_passing_grade_error" class="text-red-500 text-sm mt-1"></div>
             </div>
             <div class="flex space-x-3">
-                <button type="button" onclick="closeEditModal()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">Batal</button>
-                <button type="submit" id="edit-submit-btn" class="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors">Update</button>
+                <button type="button" onclick="closeEditModal()" class="flex-1 bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 py-2.5 px-4 rounded-lg hover:from-gray-200 hover:to-gray-300 transition-all font-semibold transform hover:scale-105">
+                    Batal
+                </button>
+                <button type="submit" id="edit-submit-btn" class="flex-1 bg-gradient-to-r from-amber-500 to-orange-600 text-white py-2.5 px-4 rounded-lg hover:from-amber-600 hover:to-orange-700 transition-all font-semibold shadow-lg hover:shadow-xl transform hover:scale-105">
+                    Update
+                </button>
             </div>
         </form>
     </div>
