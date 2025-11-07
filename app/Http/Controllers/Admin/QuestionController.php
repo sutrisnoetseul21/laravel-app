@@ -20,11 +20,43 @@ class QuestionController extends Controller
 {
     // index(), create(), show(), edit() SAMA SEPERTI SEBELUMNYA
 
-    public function index()
+    public function index(Request $request)
     {
-        $questions = Question::with('subject')->latest()->paginate(15);
+        $perPage = $request->get('per_page', 15); // Default 15 per halaman
+        $subjectFilter = $request->get('subject');
+        $tagFilter = $request->get('tag');
+
+        $query = Question::with('subject')->latest();
+
+        // Filter by subject
+        if ($subjectFilter) {
+            $query->whereHas('subject', function($q) use ($subjectFilter) {
+                $q->where('id', $subjectFilter);
+            });
+        }
+
+        // Filter by tag
+        if ($tagFilter) {
+            $query->where('tag', 'LIKE', '%' . $tagFilter . '%');
+        }
+
+        $questions = $query->paginate($perPage)->appends([
+            'per_page' => $perPage,
+            'subject' => $subjectFilter,
+            'tag' => $tagFilter
+        ]);
+
         $subjects = Subject::orderBy('name')->get();
-        return view('admin.questions.index', compact('questions', 'subjects'));
+        
+        // Get unique tags for filter dropdown
+        $tags = Question::whereNotNull('tag')
+                       ->distinct()
+                       ->pluck('tag')
+                       ->filter()
+                       ->sort()
+                       ->values();
+
+        return view('admin.questions.index', compact('questions', 'subjects', 'tags'));
     }
     public function create()
     {

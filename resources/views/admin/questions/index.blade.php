@@ -51,30 +51,90 @@
 
     <!-- Filter Section -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
-        <div class="flex flex-wrap gap-4">
-            <div class="flex-1 min-w-48">
-                <label for="filter-subject" class="block text-sm font-medium text-gray-700 mb-2">Filter Mata Pelajaran</label>
-                <select x-model="filters.subject" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="">Semua Mata Pelajaran</option>
-                    @foreach($subjects as $subject)
-                    <option value="{{ $subject->name }}">{{ $subject->name }}</option>
-                    @endforeach
-                </select>
+        <form method="GET" action="{{ route('admin.questions.index') }}" class="space-y-4">
+            <div class="flex flex-wrap gap-4">
+                <div class="flex-1 min-w-48">
+                    <label for="filter-subject" class="block text-sm font-medium text-gray-700 mb-2">Filter Mata Pelajaran</label>
+                    <select name="subject" id="filter-subject" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" onchange="this.form.submit()">
+                        <option value="">Semua Mata Pelajaran</option>
+                        @foreach($subjects as $subject)
+                        <option value="{{ $subject->id }}" {{ request('subject') == $subject->id ? 'selected' : '' }}>
+                            {{ $subject->name }} ({{ $subject->abbreviation }})
+                        </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="flex-1 min-w-48">
+                    <label for="filter-tag" class="block text-sm font-medium text-gray-700 mb-2">Filter Tag</label>
+                    <input type="text" name="tag" id="filter-tag" value="{{ request('tag') }}" placeholder="Ketik tag soal..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex-1 min-w-32">
+                    <label for="per-page" class="block text-sm font-medium text-gray-700 mb-2">Tampilkan</label>
+                    <select name="per_page" id="per-page" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" onchange="this.form.submit()">
+                        <option value="10" {{ request('per_page', 15) == 10 ? 'selected' : '' }}>10 baris</option>
+                        <option value="15" {{ request('per_page', 15) == 15 ? 'selected' : '' }}>15 baris</option>
+                        <option value="20" {{ request('per_page', 15) == 20 ? 'selected' : '' }}>20 baris</option>
+                        <option value="30" {{ request('per_page', 15) == 30 ? 'selected' : '' }}>30 baris</option>
+                        <option value="50" {{ request('per_page', 15) == 50 ? 'selected' : '' }}>50 baris</option>
+                        <option value="100" {{ request('per_page', 15) == 100 ? 'selected' : '' }}>100 baris</option>
+                    </select>
+                </div>
+                <div class="flex items-end space-x-2">
+                    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <span>Filter</span>
+                    </button>
+                    <a href="{{ route('admin.questions.index') }}" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors flex items-center space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        <span>Reset</span>
+                    </a>
+                </div>
             </div>
-            <div class="flex-1 min-w-48">
-                <label for="filter-tag" class="block text-sm font-medium text-gray-700 mb-2">Filter Tag</label>
-                <input type="text" x-model="filters.tag" placeholder="Ketik tag soal..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            
+            <!-- Filter Info -->
+            @if(request()->hasAny(['subject', 'tag']))
+            <div class="flex items-center space-x-2 text-sm">
+                <span class="text-gray-600">Filter aktif:</span>
+                @if(request('subject'))
+                    @php
+                        $selectedSubject = $subjects->find(request('subject'));
+                    @endphp
+                    <span class="bg-blue-100 text-blue-700 px-2 py-1 rounded-full flex items-center space-x-1">
+                        <span>{{ $selectedSubject->name ?? 'N/A' }}</span>
+                        <a href="{{ route('admin.questions.index', array_filter(['tag' => request('tag'), 'per_page' => request('per_page')])) }}" class="ml-1 hover:text-blue-900">×</a>
+                    </span>
+                @endif
+                @if(request('tag'))
+                    <span class="bg-green-100 text-green-700 px-2 py-1 rounded-full flex items-center space-x-1">
+                        <span>Tag: {{ request('tag') }}</span>
+                        <a href="{{ route('admin.questions.index', array_filter(['subject' => request('subject'), 'per_page' => request('per_page')])) }}" class="ml-1 hover:text-green-900">×</a>
+                    </span>
+                @endif
             </div>
-            <div class="flex items-end">
-                <button @click="resetFilters" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors">
-                    Reset Filter
-                </button>
-            </div>
-        </div>
+            @endif
+        </form>
     </div>
 
     <!-- Table -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <!-- Table Info -->
+        <div class="px-6 py-3 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+            <div class="text-sm text-gray-600">
+                Menampilkan <span class="font-semibold">{{ $questions->firstItem() ?? 0 }}</span> 
+                sampai <span class="font-semibold">{{ $questions->lastItem() ?? 0 }}</span> 
+                dari <span class="font-semibold">{{ $questions->total() }}</span> soal
+            </div>
+            @if(request()->hasAny(['subject', 'tag']))
+            <div class="text-sm text-blue-600 font-medium">
+                (Hasil filter)
+            </div>
+            @endif
+        </div>
+
         <div class="overflow-x-auto">
             <table class="w-full">
                 <thead class="bg-gray-50">
@@ -88,7 +148,7 @@
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse ($questions as $index => $question)
-                    <tr x-show="isVisible('{{ $question->subject->name ?? '' }}', '{{ $question->tag ?? '' }}')" class="hover:bg-gray-50 transition-colors">
+                    <tr class="hover:bg-gray-50 transition-colors">
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $questions->firstItem() + $index }}</td>
                         <td class="px-6 py-4">
                             <div class="text-sm text-gray-900 line-clamp-2 max-w-xs" title="{{ strip_tags($question->content) }}">
@@ -313,10 +373,6 @@
                 excel: false,
                 delete: false
             },
-            filters: {
-                subject: '',
-                tag: ''
-            },
             deleteData: {
                 id: null,
                 name: ''
@@ -339,17 +395,6 @@
             openDeleteModal(id, name) {
                 this.deleteData = { id, name };
                 this.openModal('delete');
-            },
-
-            resetFilters() {
-                this.filters.subject = '';
-                this.filters.tag = '';
-            },
-
-            isVisible(subject, tag) {
-                const subjectMatch = !this.filters.subject || subject === this.filters.subject;
-                const tagMatch = !this.filters.tag || tag.toLowerCase().includes(this.filters.tag.toLowerCase());
-                return subjectMatch && tagMatch;
             }
         }
     }
