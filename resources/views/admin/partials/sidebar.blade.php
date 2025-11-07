@@ -78,6 +78,18 @@
                 </a>
             </div>
 
+            <a href="{{ route('admin.exams.index') }}" 
+               class="sidebar-item p-3 rounded-lg cursor-pointer block {{ request()->routeIs('admin.exams.*') ? 'active' : '' }}"
+               :title="sidebarOpen ? '' : 'Manajemen Ujian'">
+                <div class="flex items-center space-x-3">
+                    <span class="text-lg">📝</span>
+                    <span class="font-medium transition-opacity duration-300"
+                          :class="sidebarOpen ? 'opacity-100' : 'opacity-0'"
+                          x-show="sidebarOpen"
+                          x-transition>Manajemen Ujian</span>
+                </div>
+            </a>
+
             {{-- Manajemen Paket - Collapsible --}}
             <div class="sidebar-item p-3 rounded-lg cursor-pointer {{ request()->routeIs('admin.package-categories.*', 'admin.packages.*') ? 'active' : '' }}" 
                  @click="if(sidebarOpen) manajemenPaket = !manajemenPaket"
@@ -112,18 +124,6 @@
                    • Semua Paket
                 </a>
             </div>
-
-            <a href="{{ route('admin.exams.index') }}" 
-               class="sidebar-item p-3 rounded-lg cursor-pointer block {{ request()->routeIs('admin.exams.*') ? 'active' : '' }}"
-               :title="sidebarOpen ? '' : 'Manajemen Ujian'">
-                <div class="flex items-center space-x-3">
-                    <span class="text-lg">📝</span>
-                    <span class="font-medium transition-opacity duration-300"
-                          :class="sidebarOpen ? 'opacity-100' : 'opacity-0'"
-                          x-show="sidebarOpen"
-                          x-transition>Manajemen Ujian</span>
-                </div>
-            </a>
 
             {{-- Tes Serentak - Collapsible --}}
             <div class="sidebar-item p-3 rounded-lg cursor-pointer {{ request()->routeIs('admin.scheduled-exams.*', 'admin.test-results.*') ? 'active' : '' }}" 
