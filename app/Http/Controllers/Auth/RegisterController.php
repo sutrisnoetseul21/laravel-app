@@ -51,7 +51,7 @@ class RegisterController extends Controller
         // 4. Login-kan user tersebut
         Auth::login($user);
 
-        // 5. Arahkan ke halaman dashboard user dengan pesan sukses
-        return redirect()->route('user.dashboard')->with('success', 'Selamat datang! Email konfirmasi telah dikirim ke ' . $user->email);
+        // 5. Arahkan ke halaman paket belajar dengan pesan sukses
+        return redirect()->route('packages.index.public')->with('success', 'Selamat datang! Kode verifikasi telah dikirim ke ' . $user->email);
     }
 }
