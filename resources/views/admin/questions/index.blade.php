@@ -121,24 +121,40 @@
 
     <!-- Table -->
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <!-- Table Info -->
-        <div class="px-6 py-3 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
-            <div class="text-sm text-gray-600">
-                Menampilkan <span class="font-semibold">{{ $questions->firstItem() ?? 0 }}</span> 
-                sampai <span class="font-semibold">{{ $questions->lastItem() ?? 0 }}</span> 
-                dari <span class="font-semibold">{{ $questions->total() }}</span> soal
+        <!-- Table Info & Bulk Actions -->
+        <div class="px-6 py-3 bg-gray-50 border-b border-gray-200">
+            <div class="flex justify-between items-center">
+                <div class="text-sm text-gray-600">
+                    Menampilkan <span class="font-semibold">{{ $questions->firstItem() ?? 0 }}</span> 
+                    sampai <span class="font-semibold">{{ $questions->lastItem() ?? 0 }}</span> 
+                    dari <span class="font-semibold">{{ $questions->total() }}</span> soal
+                    @if(request()->hasAny(['subject', 'tag']))
+                    <span class="text-blue-600 font-medium ml-2">(Hasil filter)</span>
+                    @endif
+                </div>
+                
+                <!-- Bulk Actions -->
+                <div x-show="selectedQuestions.length > 0" x-cloak class="flex items-center space-x-3">
+                    <span class="text-sm font-medium text-gray-700">
+                        <span x-text="selectedQuestions.length"></span> soal dipilih
+                    </span>
+                    <button @click="openBulkDeleteModal()" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors flex items-center space-x-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                        <span>Hapus Terpilih</span>
+                    </button>
+                </div>
             </div>
-            @if(request()->hasAny(['subject', 'tag']))
-            <div class="text-sm text-blue-600 font-medium">
-                (Hasil filter)
-            </div>
-            @endif
         </div>
 
         <div class="overflow-x-auto">
             <table class="w-full">
                 <thead class="bg-gray-50">
                     <tr>
+                        <th class="px-6 py-3 text-left">
+                            <input type="checkbox" @change="toggleAll($event)" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                        </th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pertanyaan</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mata Pelajaran</th>
@@ -148,7 +164,10 @@
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
                     @forelse ($questions as $index => $question)
-                    <tr class="hover:bg-gray-50 transition-colors">
+                    <tr class="hover:bg-gray-50 transition-colors" :class="{ 'bg-blue-50': selectedQuestions.includes({{ $question->id }}) }">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <input type="checkbox" value="{{ $question->id }}" @change="toggleQuestion({{ $question->id }})" :checked="selectedQuestions.includes({{ $question->id }})" class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                        </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $questions->firstItem() + $index }}</td>
                         <td class="px-6 py-4">
                             <div class="text-sm text-gray-900 line-clamp-2 max-w-xs" title="{{ strip_tags($question->content) }}">
@@ -362,6 +381,55 @@
             </div>
         </div>
     </div>
+
+    <!-- Modal Bulk Delete -->
+    <div x-show="modals.bulkDelete" x-cloak class="fixed inset-0 z-50 overflow-y-auto" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background overlay with blur -->
+            <div @click="closeModal('bulkDelete')" class="fixed inset-0 bg-gray-500/75 backdrop-blur-sm transition-opacity" aria-hidden="true"></div>
+
+            <!-- Center modal vertically -->
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <!-- Modal panel -->
+            <div class="relative inline-block align-bottom bg-white rounded-xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full z-10">
+                <div class="bg-white px-6 pt-5 pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                            <svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                            </svg>
+                        </div>
+                        <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900">Hapus Soal Terpilih</h3>
+                            <div class="mt-2">
+                                <p class="text-sm text-gray-500">
+                                    Apakah Anda yakin ingin menghapus <strong><span x-text="selectedQuestions.length"></span> soal yang dipilih</strong>? Tindakan ini tidak dapat dibatalkan.
+                                </p>
+                                <div class="mt-3 bg-red-50 border border-red-200 rounded-lg p-3">
+                                    <p class="text-xs text-red-700 font-semibold">⚠️ Peringatan:</p>
+                                    <p class="text-xs text-red-600 mt-1">Semua soal yang dipilih akan dihapus permanen beserta opsi jawaban dan pembahasannya.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-gray-50 px-6 py-3 sm:flex sm:flex-row-reverse">
+                    <form action="{{ route('admin.questions.bulk-delete') }}" method="POST" class="inline">
+                        @csrf
+                        @method('DELETE')
+                        <input type="hidden" name="question_ids" :value="JSON.stringify(selectedQuestions)">
+                        <button type="submit" class="w-full inline-flex justify-center rounded-lg border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm transition-colors">
+                            Hapus Semua
+                        </button>
+                    </form>
+                    <button @click="closeModal('bulkDelete')" type="button" class="mt-3 w-full inline-flex justify-center rounded-lg border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:mt-0 sm:w-auto sm:text-sm transition-colors">
+                        Batal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 @endsection
 
@@ -371,12 +439,14 @@
         return {
             modals: {
                 excel: false,
-                delete: false
+                delete: false,
+                bulkDelete: false
             },
             deleteData: {
                 id: null,
                 name: ''
             },
+            selectedQuestions: [],
 
             openModal(type) {
                 this.modals[type] = true;
@@ -395,6 +465,36 @@
             openDeleteModal(id, name) {
                 this.deleteData = { id, name };
                 this.openModal('delete');
+            },
+
+            openBulkDeleteModal() {
+                if (this.selectedQuestions.length === 0) {
+                    alert('Pilih minimal 1 soal untuk dihapus');
+                    return;
+                }
+                this.openModal('bulkDelete');
+            },
+
+            toggleQuestion(id) {
+                const index = this.selectedQuestions.indexOf(id);
+                if (index > -1) {
+                    this.selectedQuestions.splice(index, 1);
+                } else {
+                    this.selectedQuestions.push(id);
+                }
+            },
+
+            toggleAll(event) {
+                if (event.target.checked) {
+                    // Select all questions on current page
+                    this.selectedQuestions = [
+                        @foreach($questions as $q)
+                        {{ $q->id }},
+                        @endforeach
+                    ];
+                } else {
+                    this.selectedQuestions = [];
+                }
             }
         }
     }

@@ -441,4 +441,60 @@ public function update(Request $request, Question $question)
             return redirect()->route('admin.questions.index')->with('error', 'Terjadi kesalahan saat mengimpor file: ' . $e->getMessage());
         }
     }
+
+    /**
+     * Bulk delete questions
+     */
+    public function bulkDelete(Request $request)
+    {
+        $request->validate([
+            'question_ids' => 'required|json'
+        ]);
+
+        try {
+            $questionIds = json_decode($request->question_ids, true);
+            
+            if (empty($questionIds) || !is_array($questionIds)) {
+                return redirect()->route('admin.questions.index')->with('error', 'Tidak ada soal yang dipilih.');
+            }
+
+            $deletedCount = 0;
+
+            DB::transaction(function () use ($questionIds, &$deletedCount) {
+                $questions = Question::whereIn('id', $questionIds)->get();
+
+                foreach ($questions as $question) {
+                    // Hapus file gambar pertanyaan
+                    $questionImagePath = $question->image ? public_path('storage/' . $question->image) : null;
+                    if ($questionImagePath && File::exists($questionImagePath)) {
+                        File::delete($questionImagePath);
+                    }
+
+                    // Hapus file gambar opsi
+                    $question->options->each(function ($option) {
+                        $optionImagePath = $option->image ? public_path('storage/' . $option->image) : null;
+                        if ($optionImagePath && File::exists($optionImagePath)) {
+                            File::delete($optionImagePath);
+                        }
+                    });
+
+                    // Hapus file gambar pembahasan
+                    if ($question->explanation) {
+                        $explanationImagePath = $question->explanation->image ? public_path('storage/' . $question->explanation->image) : null;
+                        if ($explanationImagePath && File::exists($explanationImagePath)) {
+                            File::delete($explanationImagePath);
+                        }
+                    }
+
+                    // Hapus soal (cascade akan hapus options dan explanation)
+                    $question->delete();
+                    $deletedCount++;
+                }
+            });
+
+            return redirect()->route('admin.questions.index')->with('success', "{$deletedCount} soal berhasil dihapus.");
+        } catch (\Exception $e) {
+            return redirect()->route('admin.questions.index')->with('error', 'Gagal menghapus soal: ' . $e->getMessage());
+        }
+    }
 }
