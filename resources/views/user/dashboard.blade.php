@@ -37,12 +37,12 @@
 
                         @if($showScheduledExamLink)
                             <a href="#" data-section="tes-serentak" 
-                               class="sidebar-link group flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 {{ request()->get('section') == 'tes-serentak' ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg' : 'hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 text-gray-700' }}">
+                               class="sidebar-link group flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 {{ request()->get('section') == 'tes-serentak' ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg' : 'hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 text-gray-700' }}">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                 </svg>
                                 <span class="font-semibold text-sm flex-1">Ujian Online</span>
-                                <span class="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full animate-pulse">Live</span>
+                                <span class="bg-blue-500 text-white text-xs font-bold px-2 py-1 rounded-full animate-pulse shadow-lg">Live</span>
                             </a>
                         @endif
 
@@ -248,20 +248,20 @@
                     <!-- Header Section -->
                     <div class="mb-8">
                         <div class="flex items-center mb-4">
-                            <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mr-4 shadow-lg">
+                            <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-2xl flex items-center justify-center mr-4 shadow-lg">
                                 <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                 </svg>
                             </div>
                             <div>
-                                <h1 class="text-3xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent mb-1">Ujian Online (Token) Live</h1>
+                                <h1 class="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-1">Ujian Online (Token) Live</h1>
                                 <p class="text-gray-600 text-lg">Ikuti ujian online dengan sistem token live</p>
                             </div>
                         </div>
                     </div>
 
                     <!-- Hero Banner -->
-                    <div class="bg-gradient-to-r from-green-500 via-emerald-500 to-teal-500 rounded-2xl shadow-xl p-8 mb-8 text-white relative overflow-hidden">
+                    <div class="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600 rounded-2xl shadow-xl p-8 mb-8 text-white relative overflow-hidden">
                         <div class="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full -mr-32 -mt-32"></div>
                         <div class="absolute bottom-0 left-0 w-48 h-48 bg-white opacity-5 rounded-full -ml-24 -mb-24"></div>
                         <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
@@ -271,7 +271,7 @@
                                     <span class="text-sm font-bold">Live Sekarang</span>
                                 </div>
                                 <h2 class="text-3xl font-bold mb-3">Dashboard Ujian Online</h2>
-                                <p class="text-green-100 text-lg mb-4 leading-relaxed">
+                                <p class="text-blue-100 text-lg mb-4 leading-relaxed">
                                     Sistem ujian online menggunakan token yang akan diberikan melalui grup peserta tes bimbel. 
                                     Ujian dapat dilakukan secara online baik tatap muka maupun via daring.
                                 </p>
@@ -294,9 +294,9 @@
 
                     <!-- Info Cards -->
                     <div class="grid md:grid-cols-3 gap-6 mb-8">
-                        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500 hover:shadow-xl transition-shadow duration-200">
+                        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-indigo-500 hover:shadow-xl transition-shadow duration-200">
                             <div class="flex items-start gap-4">
-                                <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg">
+                                <div class="w-14 h-14 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg">
                                     <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
                                     </svg>
@@ -308,9 +308,9 @@
                             </div>
                         </div>
 
-                        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500 hover:shadow-xl transition-shadow duration-200">
+                        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500 hover:shadow-xl transition-shadow duration-200">
                             <div class="flex items-start gap-4">
-                                <div class="w-14 h-14 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg">
+                                <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg">
                                     <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
                                     </svg>
@@ -322,9 +322,9 @@
                             </div>
                         </div>
 
-                        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-orange-500 hover:shadow-xl transition-shadow duration-200">
+                        <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-purple-500 hover:shadow-xl transition-shadow duration-200">
                             <div class="flex items-start gap-4">
-                                <div class="w-14 h-14 bg-gradient-to-br from-orange-500 to-yellow-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg">
+                                <div class="w-14 h-14 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg">
                                     <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                     </svg>
@@ -341,12 +341,12 @@
                     <div class="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
                         <div class="max-w-2xl mx-auto">
                             <div class="text-center mb-8">
-                                <div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl mb-4 shadow-lg">
+                                <div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-2xl mb-4 shadow-lg">
                                     <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                                     </svg>
                                 </div>
-                                <h2 class="text-2xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent mb-2">Masukkan Token Ujian</h2>
+                                <h2 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">Masukkan Token Ujian</h2>
                                 <p class="text-gray-600 text-lg">Token ujian diberikan oleh instruktur sebelum sesi ujian dimulai</p>
                             </div>
 
@@ -398,7 +398,7 @@
                                 <div>
                                     <label for="token" class="block text-sm font-bold text-gray-700 mb-3">Token Ujian (6 karakter)</label>
                                     <input type="text"
-                                           class="w-full px-6 py-5 text-center text-2xl font-bold uppercase tracking-[0.5em] border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-green-500/50 focus:border-green-500 transition-all duration-200 @error('token') border-red-500 @enderror"
+                                           class="w-full px-6 py-5 text-center text-2xl font-bold uppercase tracking-[0.5em] border-2 border-gray-300 rounded-xl focus:ring-4 focus:ring-blue-500/50 focus:border-blue-500 transition-all duration-200 @error('token') border-red-500 @enderror"
                                            id="token" name="token"
                                            value="{{ old('token', session('attempted_token')) }}"
                                            maxlength="6"
@@ -415,7 +415,7 @@
                                 </div>
 
                                 <button type="submit" 
-                                        class="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white py-5 px-6 rounded-xl font-bold text-lg shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all duration-200 flex items-center justify-center">
+                                        class="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white py-5 px-6 rounded-xl font-bold text-lg shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all duration-200 flex items-center justify-center">
                                     <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                                     </svg>
