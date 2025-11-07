@@ -15,6 +15,7 @@ class Subject extends Model
         'description',
         'abbreviation',
         'passing_grade',
+        'priority',
     ];
 
     /**

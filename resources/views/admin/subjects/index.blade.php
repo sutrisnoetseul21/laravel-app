@@ -36,6 +36,7 @@
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Mata Pelajaran</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Deskripsi</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Singkatan</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prioritas</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Passing Grade</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
                 </tr>
@@ -51,6 +52,11 @@
                             <div class="text-sm text-gray-600 max-w-xs truncate">{{ $subject->description ?? '-' }}</div>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $subject->abbreviation ?? '-' }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+                                {{ $subject->priority ?? 999 }}
+                            </span>
+                        </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $subject->passing_grade ?? '-' }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                             <div class="flex space-x-2">
@@ -67,7 +73,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="px-6 py-4 text-center text-sm text-gray-500">
+                        <td colspan="7" class="px-6 py-4 text-center text-sm text-gray-500">
                             Tidak ada data mata pelajaran.
                         </td>
                     </tr>
@@ -109,6 +115,12 @@
                 <input type="text" id="add_abbreviation" name="abbreviation" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Mis: TWK">
                 <div id="add_abbreviation_error" class="text-red-500 text-sm mt-1"></div>
             </div>
+            <div class="mb-4">
+                <label for="add_priority" class="block text-sm font-medium text-gray-700 mb-2">Prioritas Urutan</label>
+                <input type="number" id="add_priority" name="priority" value="999" min="1" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Mis: 1">
+                <small class="text-gray-500 text-xs">Angka kecil = tampil lebih dulu (contoh: TWK=1, TIU=2, TKP=3)</small>
+                <div id="add_priority_error" class="text-red-500 text-sm mt-1"></div>
+            </div>
             <div class="mb-6">
                 <label for="add_passing_grade" class="block text-sm font-medium text-gray-700 mb-2">Passing Grade (Opsional)</label>
                 <input type="number" id="add_passing_grade" name="passing_grade" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Mis: 65">
@@ -147,6 +159,12 @@
                 <input type="text" id="edit_abbreviation" name="abbreviation" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                 <div id="edit_abbreviation_error" class="text-red-500 text-sm mt-1"></div>
             </div>
+            <div class="mb-4">
+                <label for="edit_priority" class="block text-sm font-medium text-gray-700 mb-2">Prioritas Urutan</label>
+                <input type="number" id="edit_priority" name="priority" min="1" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <small class="text-gray-500 text-xs">Angka kecil = tampil lebih dulu (contoh: TWK=1, TIU=2, TKP=3)</small>
+                <div id="edit_priority_error" class="text-red-500 text-sm mt-1"></div>
+            </div>
             <div class="mb-6">
                 <label for="edit_passing_grade" class="block text-sm font-medium text-gray-700 mb-2">Passing Grade (Opsional)</label>
                 <input type="number" id="edit_passing_grade" name="passing_grade" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -175,6 +193,7 @@
         document.getElementById('add_name_error').textContent = '';
         document.getElementById('add_description_error').textContent = '';
         document.getElementById('add_abbreviation_error').textContent = '';
+        document.getElementById('add_priority_error').textContent = '';
         document.getElementById('add_passing_grade_error').textContent = '';
 
         addForm.reset();
@@ -201,6 +220,7 @@
         document.getElementById('add_name_error').textContent = '';
         document.getElementById('add_description_error').textContent = '';
         document.getElementById('add_abbreviation_error').textContent = '';
+        document.getElementById('add_priority_error').textContent = '';
         document.getElementById('add_passing_grade_error').textContent = '';
 
         const addForm = document.getElementById('add-form');
@@ -220,6 +240,7 @@
                     if (data.errors.name) document.getElementById('add_name_error').textContent = data.errors.name[0];
                     if (data.errors.description) document.getElementById('add_description_error').textContent = data.errors.description[0];
                     if (data.errors.abbreviation) document.getElementById('add_abbreviation_error').textContent = data.errors.abbreviation[0];
+                    if (data.errors.priority) document.getElementById('add_priority_error').textContent = data.errors.priority[0];
                     if (data.errors.passing_grade) document.getElementById('add_passing_grade_error').textContent = data.errors.passing_grade[0];
                 }
             } else { // Sukses 200
@@ -245,6 +266,7 @@
         document.getElementById('edit_name_error').textContent = '';
         document.getElementById('edit_description_error').textContent = '';
         document.getElementById('edit_abbreviation_error').textContent = '';
+        document.getElementById('edit_priority_error').textContent = '';
         document.getElementById('edit_passing_grade_error').textContent = '';
         editForm.reset();
 
@@ -262,6 +284,7 @@
             document.getElementById('edit_name').value = subject.name;
             document.getElementById('edit_description').value = subject.description || '';
             document.getElementById('edit_abbreviation').value = subject.abbreviation || '';
+            document.getElementById('edit_priority').value = subject.priority || 999;
             document.getElementById('edit_passing_grade').value = subject.passing_grade || '';
 
             // 3. Set action form untuk update
@@ -295,6 +318,7 @@
         document.getElementById('edit_name_error').textContent = '';
         document.getElementById('edit_description_error').textContent = '';
         document.getElementById('edit_abbreviation_error').textContent = '';
+        document.getElementById('edit_priority_error').textContent = '';
         document.getElementById('edit_passing_grade_error').textContent = '';
         
         const editForm = document.getElementById('edit-form');
@@ -314,6 +338,7 @@
                     if (data.errors.name) document.getElementById('edit_name_error').textContent = data.errors.name[0];
                     if (data.errors.description) document.getElementById('edit_description_error').textContent = data.errors.description[0];
                     if (data.errors.abbreviation) document.getElementById('edit_abbreviation_error').textContent = data.errors.abbreviation[0];
+                    if (data.errors.priority) document.getElementById('edit_priority_error').textContent = data.errors.priority[0];
                     if (data.errors.passing_grade) document.getElementById('edit_passing_grade_error').textContent = data.errors.passing_grade[0];
                 }
             } else { // Sukses 200

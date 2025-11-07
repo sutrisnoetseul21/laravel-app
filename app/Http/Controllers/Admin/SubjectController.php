@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Validator;
 class SubjectController extends Controller {
 
     public function index() {
-        $subjects = Subject::latest()->get();
+        $subjects = Subject::orderBy('priority', 'asc')->orderBy('name', 'asc')->get();
         return view('admin.subjects.index', compact('subjects'));
     }
 
@@ -19,6 +19,7 @@ class SubjectController extends Controller {
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'abbreviation' => 'nullable|string|max:10',
+            'priority' => 'nullable|integer|min:1',
             'passing_grade' => 'nullable|integer|min:0',
         ]);
 
@@ -44,6 +45,7 @@ class SubjectController extends Controller {
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'abbreviation' => 'nullable|string|max:10',
+            'priority' => 'nullable|integer|min:1',
             'passing_grade' => 'nullable|integer|min:0',
         ]);
 

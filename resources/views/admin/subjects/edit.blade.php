@@ -26,6 +26,11 @@
             <input type="text" class="form-control" id="abbreviation" name="abbreviation" value="{{ $subject->abbreviation }}">
         </div>
         <div class="mb-3">
+            <label for="priority" class="form-label">Prioritas Urutan</label>
+            <input type="number" class="form-control" id="priority" name="priority" value="{{ $subject->priority ?? 999 }}" min="1">
+            <small class="text-muted">Angka kecil = tampil lebih dulu (contoh: TWK=1, TIU=2, TKP=3)</small>
+        </div>
+        <div class="mb-3">
             <label for="passing_grade" class="form-label">Passing Grade (Angka, Opsional)</label>
             <input type="number" class="form-control" id="passing_grade" name="passing_grade" value="{{ $subject->passing_grade }}">
         </div>
