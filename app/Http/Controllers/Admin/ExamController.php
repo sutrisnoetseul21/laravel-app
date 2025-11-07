@@ -58,8 +58,8 @@ class ExamController extends Controller
      */
     public function show(Exam $exam)
     {
+        // Ambil SEMUA hasil pengerjaan (mandiri + serentak)
         $results = TestResult::where('exam_id', $exam->id)
-                             ->whereNull('scheduled_exam_id')
                              ->with('user')
                              ->orderBy('score', 'desc')
                              ->get();
