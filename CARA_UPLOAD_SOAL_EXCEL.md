@@ -25,7 +25,7 @@ Fitur upload Excel untuk bank soal sudah diperbaiki dengan perubahan berikut:
 
 | Kolom | Keterangan | Contoh |
 |-------|------------|---------|
-| **singkatan_mapel** | Singkatan mata pelajaran (WAJIB sesuai daftar) | TIU, TWK, TKP, TEKNIS |
+| **singkatan_mapel** | Singkatan mata pelajaran (WAJIB sesuai daftar) | TWK, TIU, TKP, Teknis, Manajerial, Sosiokul |
 | **tag** | Label untuk kelompokkan soal (opsional) | Paket1, Paket2, Batch-01 |
 | **pertanyaan** | Isi soal | Pancasila tercantum dalam... |
 | **opsi_a sampai opsi_e** | Pilihan jawaban A-E | Pembukaan UUD 1945 |
@@ -35,13 +35,20 @@ Fitur upload Excel untuk bank soal sudah diperbaiki dengan perubahan berikut:
 #### ⚠️ PENTING - Daftar Singkatan Mata Pelajaran:
 
 ```
-TIU     = TES INTELEGENSI UMUM
-TWK     = TES WAWASAN KEBANGSAAN
-TKP     = TES KARAKTERISTIK PRIBADI
-TEKNIS  = Kompetensi Teknis
+TWK         = TES WAWASAN KEBANGSAAN
+TIU         = TES INTELEGENSI UMUM
+TKP         = TES KARAKTERISTIK PRIBADI
+Teknis      = Kompetensi Teknis
+Manajerial  = Kompetensi Manajerial
+Sosiokul    = Kompetensi Sosial Kultural
 ```
 
-**HARUS menggunakan singkatan yang PERSIS sama!** (huruf besar semua)
+**PENTING:** Singkatan bisa ditulis dengan huruf besar atau kecil (tidak case sensitive).
+
+Contoh yang VALID:
+- `TIU`, `tiu`, `Tiu` → semua diterima
+- `TWK`, `twk`, `Twk` → semua diterima
+- `Teknis`, `teknis`, `TEKNIS` → semua diterima
 
 ### 3. Contoh Pengisian
 
@@ -97,7 +104,7 @@ Nanti bisa filter:
 
 ### Sistem Penilaian
 
-**Untuk soal pilihan ganda biasa (TIU, TWK, TEKNIS):**
+**Untuk soal pilihan ganda biasa (TIU, TWK, Teknis, Manajerial, Sosiokul):**
 ```
 Jawaban BENAR: skor = 5
 Jawaban SALAH: skor = 0
@@ -118,17 +125,19 @@ Opsi buruk:        skor = 1
 
 ### 1. Singkatan Salah
 ```
-❌ SALAH: tiu, Tiu, tIu
-✅ BENAR: TIU
-
-❌ SALAH: twk, Twk
-✅ BENAR: TWK
+✅ BENAR: TIU, tiu, Tiu (semua diterima - tidak case sensitive)
+✅ BENAR: TWK, twk, Twk
+✅ BENAR: Teknis, teknis, TEKNIS
 ```
 
 ### 2. Mata Pelajaran Tidak Ada
 ```
-❌ ERROR: Mata pelajaran "Matematika" tidak ditemukan
-✅ SOLUSI: Gunakan singkatan yang valid (TIU/TWK/TKP/TEKNIS)
+❌ ERROR: Mata pelajaran "TEKNIS" tidak ditemukan
+💡 SOLUSI: Gunakan "Teknis" (bukan TEKNIS semua huruf besar)
+
+Singkatan yang valid:
+- TWK, TIU, TKP (huruf besar/kecil bebas)
+- Teknis, Manajerial, Sosiokul (huruf besar/kecil bebas)
 ```
 
 ### 3. Kolom Kurang

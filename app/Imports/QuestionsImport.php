@@ -103,9 +103,9 @@ class QuestionsImport implements ToCollection, WithHeadingRow
                 $subject = null;
                 
                 if ($singkatanMapel && $singkatanMapel !== '') {
-                    // Coba cari berdasarkan singkatan (abbreviation)
-                    $abbreviation = strtoupper(trim($singkatanMapel));
-                    $subject = Subject::where('abbreviation', $abbreviation)->first();
+                    // Coba cari berdasarkan singkatan (abbreviation) - case insensitive
+                    $abbreviation = trim($singkatanMapel);
+                    $subject = Subject::whereRaw('LOWER(abbreviation) = ?', [strtolower($abbreviation)])->first();
                 }
                 
                 if (!$subject && $mataPelajaran && $mataPelajaran !== '') {
@@ -115,7 +115,9 @@ class QuestionsImport implements ToCollection, WithHeadingRow
                 
                 if (!$subject) {
                     $searchTerm = $singkatanMapel ?: $mataPelajaran;
-                    throw new \Exception("Mata pelajaran '{$searchTerm}' tidak ditemukan. Gunakan singkatan (TIU, TWK, TKP, TEKNIS) atau nama lengkap yang sesuai");
+                    // Tampilkan daftar abbreviation yang valid
+                    $validAbbr = Subject::pluck('abbreviation')->implode(', ');
+                    throw new \Exception("Mata pelajaran '{$searchTerm}' tidak ditemukan. Singkatan yang valid: {$validAbbr}");
                 }
 
                 // Gunakan database transaction untuk memastikan semua data tersimpan dengan benar
