@@ -39,11 +39,15 @@ class PackageCategoryController extends Controller
             'description' => 'nullable|string',
         ]);
 
-        PackageCategory::create([
+        $category = PackageCategory::create([
             'name' => $validated['name'],
             'slug' => Str::slug($validated['name']),
             'description' => $validated['description'],
         ]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'category' => $category]);
+        }
 
         return redirect()->route('admin.package-categories.index')->with('success', 'Kategori paket berhasil ditambahkan!');
     }
@@ -53,7 +57,10 @@ class PackageCategoryController extends Controller
      */
     public function edit(PackageCategory $packageCategory) // Route Model Binding
     {
-         // Gunakan path view dengan underscore
+        if (request()->expectsJson()) {
+            return response()->json($packageCategory);
+        }
+        // Gunakan path view dengan underscore
         return view('admin.package_categories.edit', compact('packageCategory'));
     }
 
@@ -73,6 +80,10 @@ class PackageCategoryController extends Controller
             'description' => $validated['description'],
         ]);
 
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'category' => $packageCategory]);
+        }
+
         return redirect()->route('admin.package-categories.index')->with('success', 'Kategori paket berhasil diperbarui!');
     }
 
@@ -81,19 +92,30 @@ class PackageCategoryController extends Controller
      */
     public function destroy(PackageCategory $packageCategory)
     {
-         // Tambahkan try-catch untuk penanganan error jika kategori masih terpakai
+        // Tambahkan try-catch untuk penanganan error jika kategori masih terpakai
         try {
             // Cek relasi ke Paket (jika ada)
             // if ($packageCategory->packages()->exists()) {
             //     return redirect()->route('admin.package-categories.index')->with('error', 'Kategori tidak dapat dihapus karena masih digunakan oleh paket.');
             // }
             $packageCategory->delete();
+            
+            if (request()->expectsJson()) {
+                return response()->json(['success' => true, 'message' => 'Kategori paket berhasil dihapus!']);
+            }
+            
             return redirect()->route('admin.package-categories.index')->with('success', 'Kategori paket berhasil dihapus!');
         } catch (\Illuminate\Database\QueryException $e) {
-             // Tangani error foreign key constraint (jika ada relasi)
-             return redirect()->route('admin.package-categories.index')->with('error', 'Gagal menghapus kategori. Pastikan tidak ada paket yang menggunakan kategori ini.');
+            // Tangani error foreign key constraint (jika ada relasi)
+            if (request()->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Gagal menghapus kategori. Pastikan tidak ada paket yang menggunakan kategori ini.'], 422);
+            }
+            return redirect()->route('admin.package-categories.index')->with('error', 'Gagal menghapus kategori. Pastikan tidak ada paket yang menggunakan kategori ini.');
         } catch (\Exception $e) {
-             return redirect()->route('admin.package-categories.index')->with('error', 'Gagal menghapus kategori.');
+            if (request()->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Gagal menghapus kategori.'], 500);
+            }
+            return redirect()->route('admin.package-categories.index')->with('error', 'Gagal menghapus kategori.');
         }
     }
 }
