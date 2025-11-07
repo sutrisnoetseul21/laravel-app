@@ -2,11 +2,9 @@
 <header class="bg-white shadow-sm sticky top-0 z-50">
     <div class="px-6 py-4">
         <div class="flex items-center justify-between">
-            <div class="flex items-center space-x-2">
-                <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
-                    <span class="text-white font-bold text-lg">A</span>
-                </div>
-                <span class="text-xl font-bold text-gray-800">ASN Academy</span>
+            <div class="flex items-center space-x-3">
+                <img src="{{ asset('images/logo-excellent1.png') }}" alt="Bimbel Excellent" class="h-10 w-auto">
+                <span class="text-xl font-bold text-gray-800">Bimbel Excellent</span>
             </div>
 
             <div class="flex items-center space-x-4">

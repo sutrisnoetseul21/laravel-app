@@ -27,10 +27,10 @@
         <div class="container mx-auto px-6">
             <div class="text-center max-w-4xl mx-auto">
                 <h1 class="text-4xl font-bold text-gray-800 mb-4">
-                    Paket Belajar <span class="text-blue-600">ASN Academy</span>
+                    Paket Belajar <span class="text-blue-600">Bimbel Excellent</span>
                 </h1>
                 <p class="text-xl text-gray-600 mb-8">
-                    Pilih paket belajar yang sesuai dengan kebutuhan dan target karir ASN Anda
+                    Bimbel Excellent merupakan bimbel belajar terpercaya untuk persiapan tes CPNS dan PPPK dengan metode pembelajaran modern dan mentor berpengalaman.
                 </p>
             </div>
         </div>

@@ -184,10 +184,10 @@
                             </div>
                             <div class="space-y-4">
                                 <div class="border border-gray-200 rounded-lg p-4">
-                                    <h4 class="font-semibold text-gray-800">Bank BCA: 1234567890 (a.n. ASN Academy)</h4>
+                                    <h4 class="font-semibold text-gray-800">Bank BCA: 1234567890 (a.n. Bimbel Excellent)</h4>
                                 </div>
                                 <div class="border border-gray-200 rounded-lg p-4">
-                                    <h4 class="font-semibold text-gray-800">Bank Mandiri: 0987654321 (a.n. ASN Academy)</h4>
+                                    <h4 class="font-semibold text-gray-800">Bank Mandiri: 0987654321 (a.n. Bimbel Excellent)</h4>
                                 </div>
                             </div>
                         </div>
