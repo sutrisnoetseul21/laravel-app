@@ -1,5 +1,10 @@
 // resources/js/admin.js
 
+// Import Alpine.js
+import Alpine from 'alpinejs';
+window.Alpine = Alpine;
+Alpine.start();
+
 // === FUNGSI UTAMA ===
 
 // Toggle submenu
