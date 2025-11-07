@@ -115,30 +115,35 @@ class ExamController extends Controller
      */
     public function manageQuestions(Exam $exam)
     {
-        $attachedQuestionIds = $exam->questions()->pluck('id')->toArray();
+        // Get attached questions with their current order
+        $attachedQuestions = $exam->questions()->with('subject')->get();
+        $attachedQuestionIds = $attachedQuestions->pluck('id')->toArray();
+        
         $availableQuestions = Question::whereNotIn('id', $attachedQuestionIds)
                                     ->with('subject')
                                     ->orderBy('subject_id')
                                     ->get();
-        $subjects = Subject::orderBy('name')->get(); 
+        
+        // Get subjects sorted by priority
+        $subjects = Subject::orderBy('priority', 'asc')->orderBy('name', 'asc')->get(); 
 
-        return view('admin.exams.manage_questions', compact('exam', 'attachedQuestionIds', 'availableQuestions', 'subjects'));
+        return view('admin.exams.manage_questions', compact('exam', 'attachedQuestions', 'attachedQuestionIds', 'availableQuestions', 'subjects'));
     }
 
     /**
      * Menyinkronkan soal-soal terpilih ke ujian.
-     * Order ditentukan berdasarkan urutan manual user dari drag-and-drop UI
+     * Order berdasarkan subject priority, dalam setiap subject bisa diatur manual
      */
     public function syncQuestions(Request $request, Exam $exam)
     {
         $request->validate([
             'questions' => 'nullable|array', 
             'questions.*' => 'exists:questions,id',
-            'question_order' => 'nullable|string' // JSON string containing ordered question IDs
+            'subject_orders' => 'nullable|string' // JSON: {subject_id: [question_ids]}
         ]);
 
         $questionIds = $request->input('questions', []);
-        $questionOrderJson = $request->input('question_order', null);
+        $subjectOrdersJson = $request->input('subject_orders', null);
         
         if (empty($questionIds)) {
             $exam->questions()->sync([]);
@@ -146,34 +151,63 @@ class ExamController extends Controller
                            ->with('success', 'Semua soal telah dihapus dari ujian.');
         }
 
-        // Parse question order from drag-and-drop UI
-        $orderedIds = [];
-        if ($questionOrderJson) {
-            $orderedIds = json_decode($questionOrderJson, true) ?: [];
+        // Parse subject orders from UI
+        $subjectOrders = [];
+        if ($subjectOrdersJson) {
+            $subjectOrders = json_decode($subjectOrdersJson, true) ?: [];
         }
         
-        // Build sync array with custom order
-        $syncData = [];
+        // Get all selected questions with their subjects
+        $questions = \App\Models\Question::with('subject')
+                                        ->whereIn('id', $questionIds)
+                                        ->get();
         
-        if (!empty($orderedIds)) {
-            // Use custom order from drag-and-drop
-            foreach ($orderedIds as $index => $questionId) {
-                if (in_array($questionId, $questionIds)) {
-                    $syncData[$questionId] = ['order' => $index + 1];
-                }
+        // Group questions by subject and assign global order
+        $syncData = [];
+        $globalOrder = 1;
+        
+        // Get subjects sorted by priority
+        $subjects = \App\Models\Subject::orderBy('priority', 'asc')->orderBy('name', 'asc')->get();
+        
+        foreach ($subjects as $subject) {
+            $subjectId = $subject->id;
+            
+            // Get questions for this subject
+            $subjectQuestions = $questions->where('subject_id', $subjectId);
+            
+            if ($subjectQuestions->isEmpty()) {
+                continue;
             }
             
-            // Add any remaining questions not in ordered list
-            foreach ($questionIds as $questionId) {
-                if (!isset($syncData[$questionId])) {
-                    $syncData[$questionId] = ['order' => count($syncData) + 1];
+            // Check if we have custom order for this subject
+            if (isset($subjectOrders[$subjectId]) && is_array($subjectOrders[$subjectId])) {
+                // Use custom order from drag-and-drop
+                $orderedIds = $subjectOrders[$subjectId];
+                
+                foreach ($orderedIds as $questionId) {
+                    if (in_array($questionId, $questionIds)) {
+                        $syncData[$questionId] = ['order' => $globalOrder++];
+                    }
+                }
+                
+                // Add any questions from this subject not in custom order
+                foreach ($subjectQuestions as $question) {
+                    if (!isset($syncData[$question->id])) {
+                        $syncData[$question->id] = ['order' => $globalOrder++];
+                    }
+                }
+            } else {
+                // No custom order, use question ID order
+                foreach ($subjectQuestions->sortBy('id') as $question) {
+                    $syncData[$question->id] = ['order' => $globalOrder++];
                 }
             }
-        } else {
-            // If no custom order, use simple sequential order
-            $order = 1;
-            foreach ($questionIds as $questionId) {
-                $syncData[$questionId] = ['order' => $order++];
+        }
+        
+        // Add any remaining questions (subjects not found)
+        foreach ($questionIds as $questionId) {
+            if (!isset($syncData[$questionId])) {
+                $syncData[$questionId] = ['order' => $globalOrder++];
             }
         }
 
