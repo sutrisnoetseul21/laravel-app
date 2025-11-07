@@ -9,6 +9,11 @@
     
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
+    {{-- Alpine.js cloak CSS --}}
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
+    
     {{-- Memuat Aset dari Vite --}}
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
     
