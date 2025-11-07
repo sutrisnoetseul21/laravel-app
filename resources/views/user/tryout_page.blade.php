@@ -107,6 +107,13 @@
       0%, 100% { background-color: #fee2e2; }
       50% { background-color: #fecaca; }
     }
+    @keyframes scale-in {
+      0% { opacity: 0; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .animate-scale-in {
+      animation: scale-in 0.3s ease-out;
+    }
   </style>
 </head>
 <body class="font-sans text-gray-800 min-h-screen">
@@ -152,8 +159,11 @@
           <form id="finishForm" action="{{ route('tryout.finish', $testResult->id) }}" method="POST">
             @csrf
             <button id="finishBtn" type="button" 
-                    class="bg-gradient-to-r from-red-600 to-red-700 text-white px-8 py-3 rounded-xl hover:from-red-700 hover:to-red-800 transition-all duration-300 font-semibold shadow-lg hover:shadow-xl transform hover:scale-105">
-              🏁 Selesai
+                    class="bg-gradient-to-r from-red-500 to-red-600 text-white px-8 py-3.5 rounded-xl hover:from-red-600 hover:to-red-700 transition-all duration-300 font-bold shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center space-x-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+              <span>Selesai Ujian</span>
             </button>
           </form>
         </div>
@@ -651,35 +661,83 @@
     const unansweredCount = totalQuestions - answeredCount;
     
     const modal = document.createElement('div');
-    modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+    modal.className = 'fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center z-50 p-4';
     modal.innerHTML = `
-      <div class="bg-white rounded-xl p-6 max-w-md mx-4">
-        <div class="text-center">
-          <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <span class="text-3xl">⚠️</span>
-          </div>
-          <h3 class="text-xl font-bold text-gray-800 mb-2">Konfirmasi Selesai Ujian</h3>
-          <div class="text-left bg-gray-50 rounded-lg p-4 mb-4 space-y-2">
-            <div class="flex justify-between">
-              <span class="text-gray-600">Soal Terjawab:</span>
-              <span class="font-semibold text-green-600">${answeredCount}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-gray-600">Belum Terjawab:</span>
-              <span class="font-semibold text-red-600">${unansweredCount}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-gray-600">Ragu-ragu:</span>
-              <span class="font-semibold text-yellow-600">${flaggedQuestions.size}</span>
+      <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full transform transition-all animate-scale-in">
+        <div class="p-8">
+          <!-- Icon Header -->
+          <div class="flex justify-center mb-6">
+            <div class="w-20 h-20 bg-gradient-to-br from-orange-100 to-orange-200 rounded-full flex items-center justify-center shadow-lg">
+              <svg class="w-12 h-12 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+              </svg>
             </div>
           </div>
-          <p class="text-gray-600 mb-6">Apakah Anda yakin ingin menyelesaikan ujian?</p>
+          
+          <!-- Title -->
+          <h3 class="text-2xl font-bold text-gray-800 text-center mb-6">Konfirmasi Selesai Ujian</h3>
+          
+          <!-- Statistics -->
+          <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl p-6 mb-6 space-y-4">
+            <div class="flex items-center justify-between p-3 bg-white rounded-lg shadow-sm">
+              <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center">
+                  <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                  </svg>
+                </div>
+                <span class="text-gray-700 font-medium">Soal Terjawab</span>
+              </div>
+              <span class="text-2xl font-bold text-green-600">${answeredCount}</span>
+            </div>
+            
+            <div class="flex items-center justify-between p-3 bg-white rounded-lg shadow-sm">
+              <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-red-500 to-red-600 rounded-full flex items-center justify-center">
+                  <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                  </svg>
+                </div>
+                <span class="text-gray-700 font-medium">Belum Terjawab</span>
+              </div>
+              <span class="text-2xl font-bold text-red-600">${unansweredCount}</span>
+            </div>
+            
+            <div class="flex items-center justify-between p-3 bg-white rounded-lg shadow-sm">
+              <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-full flex items-center justify-center">
+                  <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"></path>
+                  </svg>
+                </div>
+                <span class="text-gray-700 font-medium">Ragu-ragu</span>
+              </div>
+              <span class="text-2xl font-bold text-yellow-600">${flaggedQuestions.size}</span>
+            </div>
+          </div>
+          
+          <!-- Warning Text -->
+          <div class="bg-orange-50 border-l-4 border-orange-500 p-4 mb-6 rounded-r-lg">
+            <p class="text-orange-800 text-sm font-medium">
+              <strong>Perhatian:</strong> Setelah menyelesaikan ujian, Anda tidak dapat mengubah jawaban lagi.
+            </p>
+          </div>
+          
+          <!-- Action Buttons -->
           <div class="flex space-x-3">
-            <button onclick="this.closest('.fixed').remove()" class="flex-1 bg-gray-200 text-gray-800 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors">
-              Lanjut Ujian
+            <button onclick="this.closest('.fixed').remove()" 
+                    class="flex-1 bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 py-3.5 px-4 rounded-xl hover:from-gray-200 hover:to-gray-300 transition-all duration-300 font-bold shadow-md hover:shadow-lg transform hover:scale-105 flex items-center justify-center space-x-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+              </svg>
+              <span>Lanjut Ujian</span>
             </button>
-            <button onclick="submitExam()" class="flex-1 bg-red-600 text-white py-2 px-4 rounded-lg hover:bg-red-700 transition-colors">
-              Ya, Selesai
+            <button onclick="submitExam()" 
+                    class="flex-1 bg-gradient-to-r from-red-500 to-red-600 text-white py-3.5 px-4 rounded-xl hover:from-red-600 hover:to-red-700 transition-all duration-300 font-bold shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center justify-center space-x-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+              <span>Ya, Selesai</span>
             </button>
           </div>
         </div>
@@ -692,15 +750,28 @@
     document.querySelector('.fixed').remove();
     
     const successModal = document.createElement('div');
-    successModal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+    successModal.className = 'fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center z-50 p-4';
     successModal.innerHTML = `
-      <div class="bg-white rounded-xl p-6 max-w-md mx-4">
-        <div class="text-center">
-          <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <span class="text-3xl">✅</span>
+      <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full transform transition-all animate-scale-in">
+        <div class="p-8">
+          <!-- Success Icon with Animation -->
+          <div class="flex justify-center mb-6">
+            <div class="w-24 h-24 bg-gradient-to-br from-green-100 to-green-200 rounded-full flex items-center justify-center shadow-lg animate-pulse">
+              <svg class="w-16 h-16 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
           </div>
-          <h3 class="text-xl font-bold text-gray-800 mb-2">Ujian Berhasil Diselesaikan</h3>
-          <p class="text-gray-600 mb-6">Jawaban Anda telah tersimpan. Hasil ujian sedang diproses...</p>
+          
+          <!-- Success Message -->
+          <h3 class="text-2xl font-bold text-gray-800 text-center mb-4">Ujian Berhasil Diselesaikan!</h3>
+          <p class="text-gray-600 text-center mb-8">Jawaban Anda telah tersimpan dengan aman. Hasil ujian sedang diproses...</p>
+          
+          <!-- Loading Indicator -->
+          <div class="flex items-center justify-center space-x-3">
+            <div class="animate-spin rounded-full h-8 w-8 border-b-3 border-green-600"></div>
+            <span class="text-gray-600 font-medium">Mengalihkan ke hasil...</span>
+          </div>
         </div>
       </div>
     `;
@@ -730,20 +801,31 @@
     if (existing) existing.remove();
     
     const modal = document.createElement('div');
-    modal.className = 'auto-finish-modal fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50';
+    modal.className = 'auto-finish-modal fixed inset-0 bg-black bg-opacity-70 backdrop-blur-sm flex items-center justify-center z-50 p-4';
     modal.innerHTML = `
-      <div class="bg-white rounded-xl p-8 max-w-md mx-4">
-        <div class="text-center">
-          <div class="w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg class="w-12 h-12 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-            </svg>
+      <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full transform transition-all animate-scale-in">
+        <div class="p-8">
+          <!-- Warning Icon -->
+          <div class="flex justify-center mb-6">
+            <div class="w-24 h-24 bg-gradient-to-br from-red-100 to-red-200 rounded-full flex items-center justify-center shadow-lg">
+              <svg class="w-16 h-16 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
           </div>
-          <h3 class="text-2xl font-bold text-red-800 mb-4">⏰ Waktu Habis</h3>
-          <p class="text-gray-700 text-lg mb-6">${message}</p>
-          <div class="flex items-center justify-center space-x-2 text-gray-600">
-            <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-red-600"></div>
-            <span>Mengumpulkan ujian...</span>
+          
+          <!-- Title -->
+          <h3 class="text-2xl font-bold text-red-800 text-center mb-4">⏰ Waktu Habis</h3>
+          
+          <!-- Message -->
+          <p class="text-gray-700 text-center text-lg mb-8">${message}</p>
+          
+          <!-- Loading Indicator -->
+          <div class="bg-gradient-to-r from-red-50 to-orange-50 rounded-xl p-6">
+            <div class="flex items-center justify-center space-x-3">
+              <div class="animate-spin rounded-full h-8 w-8 border-b-3 border-red-600"></div>
+              <span class="text-red-700 font-semibold">Mengumpulkan ujian...</span>
+            </div>
           </div>
         </div>
       </div>
