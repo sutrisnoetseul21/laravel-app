@@ -56,9 +56,9 @@
             <div class="flex items-center justify-between">
                 <div>
                     <h1 class="text-xl font-bold text-gray-900 mb-1">Kelola Soal: <span class="text-blue-600">{{ $exam->title }}</span></h1>
-                    <a href="{{ route('admin.exams.show', $exam->id) }}" class="back-button flex items-center space-x-2 text-gray-600 hover:text-gray-800 transition-colors px-3 py-1 rounded-lg -ml-3 text-sm">
+                    <a href="{{ route('admin.exams.index') }}" class="back-button flex items-center space-x-2 text-gray-600 hover:text-gray-800 transition-colors px-3 py-1 rounded-lg -ml-3 text-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
-                        <span>Kembali ke Detail Ujian</span>
+                        <span>Kembali ke Daftar Ujian</span>
                     </a>
                 </div>
                 <div class="selected-count text-white px-4 py-2 rounded-lg font-semibold text-sm">
@@ -79,12 +79,37 @@
             @csrf
             
             {{-- Instructions --}}
-            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
                 <div class="flex items-start space-x-3">
                     <svg class="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">...</svg>
                     <div>
                         <h3 class="font-medium text-blue-900 mb-1">Instruksi</h3>
                         <p class="text-blue-800 text-sm">Centang soal yang ingin dimasukkan ke dalam ujian ini. Soal yang sudah dipilih akan tercentang secara otomatis.</p>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Question Order Info --}}
+            <div class="bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-200 rounded-lg p-4 mb-6">
+                <div class="flex items-start space-x-3">
+                    <svg class="w-5 h-5 text-purple-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"></path>
+                    </svg>
+                    <div class="flex-1">
+                        <h3 class="font-medium text-purple-900 mb-2">📋 Urutan Pengerjaan Soal</h3>
+                        <div class="text-purple-800 text-sm space-y-1">
+                            <p class="mb-2">Soal akan ditampilkan secara otomatis dengan urutan:</p>
+                            <div class="flex flex-wrap gap-2 mb-2">
+                                <span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-semibold">1️⃣ TWK (Tes Wawasan Kebangsaan)</span>
+                                <span class="text-purple-600">→</span>
+                                <span class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-semibold">2️⃣ TIU (Tes Intelegensi Umum)</span>
+                                <span class="text-purple-600">→</span>
+                                <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold">3️⃣ TKP (Tes Karakteristik Pribadi)</span>
+                                <span class="text-purple-600">→</span>
+                                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">4️⃣ Teknis/Lainnya</span>
+                            </div>
+                            <p class="text-xs text-purple-600 mt-2">💡 Urutan ini mengikuti standar CAT CPNS. Peserta akan mengerjakan TWK terlebih dahulu, kemudian TIU, lalu TKP.</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -168,13 +193,39 @@
                         $subject = $data['subject'];
                         $allQuestionsForSubject = $data['questions'];
                         $count = $data['count'];
+                        
+                        // Define order badge based on abbreviation
+                        $orderBadge = '';
+                        $badgeColor = '';
+                        switch($subject->abbreviation) {
+                            case 'TWK':
+                                $orderBadge = '1️⃣ Pertama';
+                                $badgeColor = 'bg-purple-100 text-purple-700';
+                                break;
+                            case 'TIU':
+                                $orderBadge = '2️⃣ Kedua';
+                                $badgeColor = 'bg-indigo-100 text-indigo-700';
+                                break;
+                            case 'TKP':
+                                $orderBadge = '3️⃣ Ketiga';
+                                $badgeColor = 'bg-blue-100 text-blue-700';
+                                break;
+                            default:
+                                $orderBadge = '4️⃣ Terakhir';
+                                $badgeColor = 'bg-green-100 text-green-700';
+                        }
                     @endphp
 
                     <div class="question-subject-block" id="subject-block-{{ $id }}">
                         <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
                             <div class="category-header px-6 py-3 border-b border-gray-200">
                                 <div class="flex items-center justify-between">
-                                    <h2 class="text-lg font-semibold text-gray-800">{{ $subject->name }}</h2>
+                                    <div class="flex items-center space-x-3">
+                                        <h2 class="text-lg font-semibold text-gray-800">{{ $subject->name }}</h2>
+                                        <span class="{{ $badgeColor }} text-xs px-3 py-1 rounded-full font-semibold">
+                                            {{ $orderBadge }}
+                                        </span>
+                                    </div>
                                     <span class="bg-gray-600 text-white text-xs px-3 py-1 rounded-full font-medium">{{ $count }} soal</span>
                                 </div>
                             </div>

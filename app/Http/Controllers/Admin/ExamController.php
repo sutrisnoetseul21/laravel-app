@@ -127,11 +127,59 @@ class ExamController extends Controller
 
     /**
      * Menyinkronkan soal-soal terpilih ke ujian.
+     * Auto-assign order berdasarkan subject priority (TWK=1, TIU=2, TKP=3, dll)
      */
     public function syncQuestions(Request $request, Exam $exam)
     {
-        $request->validate(['questions' => 'nullable|array', 'questions.*' => 'exists:questions,id']);
-        $exam->questions()->sync($request->input('questions', []));
-        return redirect()->route('admin.exams.manageQuestions', $exam->id)->with('success', 'Soal-soal untuk ujian "' . $exam->title . '" berhasil diperbarui!');
+        $request->validate([
+            'questions' => 'nullable|array', 
+            'questions.*' => 'exists:questions,id'
+        ]);
+
+        $questionIds = $request->input('questions', []);
+        
+        if (empty($questionIds)) {
+            $exam->questions()->sync([]);
+            return redirect()->route('admin.exams.manageQuestions', $exam->id)
+                           ->with('success', 'Semua soal telah dihapus dari ujian.');
+        }
+
+        // Load questions dengan subject untuk sorting
+        $questions = \App\Models\Question::with('subject')
+                                        ->whereIn('id', $questionIds)
+                                        ->get();
+
+        // Define subject priority (TWK=1, TIU=2, TKP=3, dst)
+        $subjectPriority = [
+            'TWK' => 1,
+            'TIU' => 2,
+            'TKP' => 3,
+            'Teknis' => 4,
+            'Manajerial' => 5,
+            'Sosiokul' => 6,
+        ];
+
+        // Sort questions by subject priority, then by id
+        $sortedQuestions = $questions->sort(function($a, $b) use ($subjectPriority) {
+            $priorityA = $subjectPriority[$a->subject->abbreviation] ?? 999;
+            $priorityB = $subjectPriority[$b->subject->abbreviation] ?? 999;
+            
+            if ($priorityA === $priorityB) {
+                return $a->id <=> $b->id; // Sort by ID if same subject
+            }
+            return $priorityA <=> $priorityB;
+        });
+
+        // Build sync array with order
+        $syncData = [];
+        $order = 1;
+        foreach ($sortedQuestions as $question) {
+            $syncData[$question->id] = ['order' => $order++];
+        }
+
+        $exam->questions()->sync($syncData);
+        
+        return redirect()->route('admin.exams.manageQuestions', $exam->id)
+                       ->with('success', 'Soal-soal untuk ujian "' . $exam->title . '" berhasil diperbarui! Urutan soal: TWK → TIU → TKP');
     }
 }
