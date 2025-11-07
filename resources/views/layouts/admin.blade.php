@@ -15,7 +15,7 @@
     {{-- Slot untuk script per halaman (jika perlu) --}}
     @stack('scripts')
 </head>
-<body class="bg-gray-50">
+<body class="bg-gray-50" x-data="{ sidebarOpen: true }">
     
     {{-- Memuat Header Partial --}}
     @include('admin.partials.header')
