@@ -142,14 +142,22 @@ class PackageController extends Controller
 
     public function destroy(Package $package)
     {
-        // ... (Logika destroy Anda sudah benar) ...
         try {
             $thumbnailPathAbs = $package->thumbnail ? public_path('storage/' . $package->thumbnail) : null;
             if ($thumbnailPathAbs && File::exists($thumbnailPathAbs)) { File::delete($thumbnailPathAbs); }
             $package->delete();
+            
+            // Support AJAX request
+            if (request()->expectsJson()) {
+                return response()->json(['success' => true, 'message' => 'Paket belajar berhasil dihapus!']);
+            }
+            
             return redirect()->route('admin.packages.index')->with('success', 'Paket belajar berhasil dihapus!');
         } catch (\Exception $e) {
-             return redirect()->route('admin.packages.index')->with('error', 'Gagal menghapus paket.');
+            if (request()->expectsJson()) {
+                return response()->json(['success' => false, 'message' => 'Gagal menghapus paket: ' . $e->getMessage()], 500);
+            }
+            return redirect()->route('admin.packages.index')->with('error', 'Gagal menghapus paket.');
         }
     }
 }
