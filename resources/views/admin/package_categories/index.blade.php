@@ -10,7 +10,38 @@
     showViewModal: false,
     deleteId: null,
     deleteName: '',
-    viewCategory: null
+    viewCategory: null,
+    async handleDelete() {
+        const btn = this.$refs.deleteBtn;
+        btn.disabled = true;
+        btn.textContent = 'Menghapus...';
+        
+        try {
+            const response = await fetch(`/admin/package-categories/${this.deleteId}`, {
+                method: 'DELETE',
+                headers: { 
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                location.reload();
+            } else {
+                alert(data.message || 'Gagal menghapus kategori');
+                btn.disabled = false;
+                btn.textContent = 'Ya, Hapus';
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Terjadi kesalahan saat menghapus data');
+            btn.disabled = false;
+            btn.textContent = 'Ya, Hapus';
+        }
+    }
 }">
 
     {{-- Header dengan Gradient --}}
@@ -144,97 +175,97 @@
         </div>
     </div>
 
-</div>
-
-{{-- Modal View Detail --}}
-<div x-show="showViewModal" 
-     x-cloak
-     @keydown.escape.window="showViewModal = false"
-     x-transition:enter="transition ease-out duration-300"
-     x-transition:enter-start="opacity-0"
-     x-transition:enter-end="opacity-100"
-     x-transition:leave="transition ease-in duration-200"
-     x-transition:leave-start="opacity-100"
-     x-transition:leave-end="opacity-0"
-     class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
-    <div @click.away="showViewModal = false"
+    {{-- Modal View Detail --}}
+    <div x-show="showViewModal" 
+         x-cloak
+         @keydown.escape.window="showViewModal = false"
          x-transition:enter="transition ease-out duration-300"
-         x-transition:enter-start="opacity-0 scale-95"
-         x-transition:enter-end="opacity-100 scale-100"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
          x-transition:leave="transition ease-in duration-200"
-         x-transition:leave-start="opacity-100 scale-100"
-         x-transition:leave-end="opacity-0 scale-95"
-         class="bg-white rounded-xl p-6 max-w-md w-full mx-4 shadow-2xl relative z-10">
-        
-        <!-- Header -->
-        <div class="flex items-start justify-between mb-6">
-            <div class="flex items-center gap-3">
-                <div class="bg-gradient-to-br from-blue-100 to-indigo-200 rounded-xl p-3">
-                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
+        <div @click.away="showViewModal = false"
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             class="bg-white rounded-xl p-6 max-w-md w-full mx-4 shadow-2xl relative z-10">
+            
+            <!-- Header -->
+            <div class="flex items-start justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="bg-gradient-to-br from-blue-100 to-indigo-200 rounded-xl p-3">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">Detail Kategori</h3>
+                </div>
+                <button @click="showViewModal = false" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
-                </div>
-                <h3 class="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">Detail Kategori</h3>
+                </button>
             </div>
-            <button @click="showViewModal = false" class="text-gray-400 hover:text-gray-600 transition-colors">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                </svg>
-            </button>
-        </div>
 
-        <!-- Content -->
-        <template x-if="viewCategory">
-            <div class="space-y-4">
-                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 border-2 border-blue-200">
-                    <label class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
-                        <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
-                        </svg>
-                        Nama Kategori
-                    </label>
-                    <p class="text-gray-900 font-bold" x-text="viewCategory?.name"></p>
-                </div>
-                
-                <div class="bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg p-4 border-2 border-purple-200">
-                    <label class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
-                        <svg class="w-4 h-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
-                        </svg>
-                        Deskripsi
-                    </label>
-                    <p class="text-gray-900" x-text="viewCategory?.description || '-'"></p>
-                </div>
+            <!-- Content -->
+            <template x-if="viewCategory">
+                <div class="space-y-4">
+                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 border-2 border-blue-200">
+                        <label class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                            <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                            </svg>
+                            Nama Kategori
+                        </label>
+                        <p class="text-gray-900 font-bold" x-text="viewCategory?.name"></p>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg p-4 border-2 border-purple-200">
+                        <label class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                            <svg class="w-4 h-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                            </svg>
+                            Deskripsi
+                        </label>
+                        <p class="text-gray-900" x-text="viewCategory?.description || '-'"></p>
+                    </div>
 
-                <div class="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg p-4 border-2 border-indigo-200">
-                    <label class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
-                        <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                        </svg>
-                        Slug
-                    </label>
-                    <p class="text-gray-900 font-mono text-sm" x-text="viewCategory?.slug"></p>
+                    <div class="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg p-4 border-2 border-indigo-200">
+                        <label class="flex items-center gap-2 text-sm font-semibold text-gray-700 mb-2">
+                            <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                            Slug
+                        </label>
+                        <p class="text-gray-900 font-mono text-sm" x-text="viewCategory?.slug"></p>
+                    </div>
                 </div>
+            </template>
+
+            <div class="mt-6">
+                <button @click="showViewModal = false" class="w-full bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 py-2.5 px-4 rounded-lg hover:from-gray-200 hover:to-gray-300 transition-all font-semibold transform hover:scale-105">
+                    Tutup
+                </button>
             </div>
-        </template>
-
-        <div class="mt-6">
-            <button @click="showViewModal = false" class="w-full bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 py-2.5 px-4 rounded-lg hover:from-gray-200 hover:to-gray-300 transition-all font-semibold transform hover:scale-105">
-                Tutup
-            </button>
         </div>
     </div>
+
+    {{-- Modal Tambah --}}
+    @include('admin.package_categories._modal-add')
+
+    {{-- Modal Edit --}}
+    @include('admin.package_categories._modal-edit')
+
+    {{-- Modal Delete --}}
+    @include('admin.package_categories._modal-delete')
+
 </div>
-
-{{-- Modal Tambah --}}
-@include('admin.package_categories._modal-add')
-
-{{-- Modal Edit --}}
-@include('admin.package_categories._modal-edit')
-
-{{-- Modal Delete --}}
-@include('admin.package_categories._modal-delete')
 
 <style>
     [x-cloak] { display: none !important; }

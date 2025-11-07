@@ -38,49 +38,10 @@
                 <button @click="showDeleteModal = false" class="flex-1 bg-gradient-to-r from-gray-100 to-gray-200 text-gray-700 py-2.5 px-4 rounded-lg hover:from-gray-200 hover:to-gray-300 transition-all font-semibold transform hover:scale-105">
                     Batal
                 </button>
-                <button @click="deleteCategory()" id="delete-submit-btn" class="flex-1 bg-gradient-to-r from-red-500 to-rose-600 text-white py-2.5 px-4 rounded-lg hover:from-red-600 hover:to-rose-700 transition-all font-semibold shadow-lg hover:shadow-xl transform hover:scale-105">
+                <button @click="handleDelete()" x-ref="deleteBtn" class="flex-1 bg-gradient-to-r from-red-500 to-rose-600 text-white py-2.5 px-4 rounded-lg hover:from-red-600 hover:to-rose-700 transition-all font-semibold shadow-lg hover:shadow-xl transform hover:scale-105">
                     Ya, Hapus
                 </button>
             </div>
         </div>
     </div>
 </div>
-
-@push('scripts')
-<script>
-async function deleteCategory() {
-    const deleteId = document.querySelector('[x-data]').__x.$data.deleteId;
-    const submitButton = document.getElementById('delete-submit-btn');
-    
-    submitButton.disabled = true;
-    submitButton.textContent = 'Menghapus...';
-    
-    try {
-        const response = await fetch(`/admin/package-categories/${deleteId}`, {
-            method: 'DELETE',
-            headers: { 
-                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                'Accept': 'application/json',
-                'Content-Type': 'application/json'
-            }
-        });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-            // Sukses - reload halaman
-            location.reload();
-        } else {
-            alert(data.message || 'Gagal menghapus kategori');
-            submitButton.disabled = false;
-            submitButton.textContent = 'Ya, Hapus';
-        }
-    } catch (error) {
-        console.error('Error:', error);
-        alert('Terjadi kesalahan saat menghapus data');
-        submitButton.disabled = false;
-        submitButton.textContent = 'Ya, Hapus';
-    }
-}
-</script>
-@endpush
