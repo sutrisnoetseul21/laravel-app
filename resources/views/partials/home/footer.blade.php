@@ -2,13 +2,11 @@
     <div class="container mx-auto px-6">
         <div class="grid md:grid-cols-4 gap-8">
             <div>
-                <div class="flex items-center space-x-2 mb-4">
-                    <div class="w-8 h-8 gradient-bg rounded-lg flex items-center justify-center">
-                        <span class="text-white font-bold">A</span>
-                    </div>
-                    <span class="text-xl font-bold">ASN Academy</span>
+                <div class="flex items-center space-x-3 mb-4">
+                    <img src="{{ asset('images/logo-excellent1.png') }}" alt="Bimbel Excellent" class="h-10 w-auto">
+                    <span class="text-xl font-bold">Bimbel Excellent</span>
                 </div>
-                <p class="text-gray-400">Bimbingan belajar terpercaya untuk persiapan tes CPNS dan PPPK</p>
+                <p class="text-gray-400">Bimbel Excellent merupakan bimbel belajar terpercaya untuk persiapan tes CPNS dan PPPK</p>
             </div>
             
             <div>
@@ -42,7 +40,7 @@
         </div>
         
         <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
-            <p>&copy; {{ date('Y') }} ASN Academy. All rights reserved.</p>
+            <p>&copy; {{ date('Y') }} Bimbel Excellent. All rights reserved.</p>
         </div>
     </div>
 </footer>

@@ -5,7 +5,7 @@
                 Wujudkan Impian Menjadi <span class="text-blue-600">ASN</span>
             </h1>
             <p class="text-xl text-gray-600 mb-8 leading-relaxed">
-                Bimbingan belajar terpercaya untuk persiapan tes CPNS dan PPPK dengan metode pembelajaran modern dan mentor berpengalaman
+                Bimbel Excellent merupakan bimbel belajar terpercaya untuk persiapan tes CPNS dan PPPK dengan metode pembelajaran modern dan mentor berpengalaman.
             </p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center">
                 <a href="{{ route('register') }}" class="bg-blue-600 text-white px-8 py-4 rounded-lg hover:bg-blue-700 transition-colors font-semibold text-lg">

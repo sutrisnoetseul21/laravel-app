@@ -16,7 +16,7 @@
                         <p class="text-gray-600">Lulus CPNS Kemenkeu 2023</p>
                     </div>
                 </div>
-                <p class="text-gray-700 italic">"Alhamdulillah berkat bimbingan dari ASN Academy, saya berhasil lulus CPNS di Kementerian Keuangan. Materinya lengkap dan mentornya sangat membantu!"</p>
+                <p class="text-gray-700 italic">"Alhamdulillah berkat bimbingan dari Bimbel Excellent, saya berhasil lulus CPNS di Kementerian Keuangan. Materinya lengkap dan mentornya sangat membantu!"</p>
             </div>
             
             <div class="bg-white p-8 rounded-xl shadow-lg">
@@ -29,7 +29,7 @@
                         <p class="text-gray-600">Lulus PPPK Guru 2023</p>
                     </div>
                 </div>
-                <p class="text-gray-700 italic">"Tryout yang disediakan sangat mirip dengan tes aslinya. Saya jadi lebih percaya diri saat menghadapi tes PPPK. Terima kasih ASN Academy!"</p>
+                <p class="text-gray-700 italic">"Tryout yang disediakan sangat mirip dengan tes aslinya. Saya jadi lebih percaya diri saat menghadapi tes PPPK. Terima kasih Bimbel Excellent!"</p>
             </div>
         </div>
     </div>
