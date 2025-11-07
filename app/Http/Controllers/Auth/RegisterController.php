@@ -4,11 +4,12 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Mail\WelcomeEmail; // Import WelcomeEmail
+use App\Mail\VerificationCodeEmail; // Import VerificationCodeEmail
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail; // Import Mail facade
+use Carbon\Carbon;
 
 class RegisterController extends Controller
 {
@@ -40,18 +41,26 @@ class RegisterController extends Controller
             'role' => 'user',
         ]);
 
-        // 3. Kirim Welcome Email
+        // 3. Generate 6-digit OTP code
+        $verificationCode = str_pad(rand(0, 999999), 6, '0', STR_PAD_LEFT);
+        
+        // 4. Simpan kode verifikasi dan waktu kadaluarsa (15 menit dari sekarang)
+        $user->verification_code = $verificationCode;
+        $user->verification_code_expires_at = Carbon::now()->addMinutes(15);
+        $user->save();
+
+        // 5. Kirim Email Kode Verifikasi
         try {
-            Mail::to($user->email)->send(new WelcomeEmail($user));
+            Mail::to($user->email)->send(new VerificationCodeEmail($user, $verificationCode));
         } catch (\Exception $e) {
             // Jika email gagal, log error tapi tetap lanjutkan registrasi
-            \Log::error('Failed to send welcome email: ' . $e->getMessage());
+            \Log::error('Failed to send verification email: ' . $e->getMessage());
         }
 
-        // 4. Login-kan user tersebut
+        // 6. Login-kan user tersebut
         Auth::login($user);
 
-        // 5. Arahkan ke halaman paket belajar dengan pesan sukses
-        return redirect()->route('packages.index.public')->with('success', 'Selamat datang! Kode verifikasi telah dikirim ke ' . $user->email);
+        // 7. Arahkan ke halaman verifikasi email
+        return redirect()->route('verification.notice')->with('success', 'Registrasi berhasil! Kode verifikasi telah dikirim ke ' . $user->email);
     }
 }

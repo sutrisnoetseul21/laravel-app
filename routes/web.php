@@ -10,6 +10,7 @@ use App\Http\Controllers\PackageController; // Untuk paket publik
 // --- KONTROLLER OTENTIKASI USER ---
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\VerificationController;
 
 // --- KONTROLLER AREA USER (LOGIN) ---
 use App\Http\Controllers\UserDashboardController;
@@ -58,6 +59,13 @@ Route::post('/register', [RegisterController::class, 'register']); //
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login'); //
 Route::post('/login', [LoginController::class, 'login']); //
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout'); //
+
+// --- RUTE VERIFIKASI EMAIL ---
+Route::middleware(['auth'])->group(function () {
+    Route::get('/email/verify', [VerificationController::class, 'notice'])->name('verification.notice');
+    Route::post('/email/verify', [VerificationController::class, 'verify'])->name('verification.verify');
+    Route::post('/email/resend', [VerificationController::class, 'resend'])->name('verification.resend');
+});
 
 // --- RUTE OTENTIKASI ADMIN ---
 Route::get('/loginadmin', [AdminLoginController::class, 'showLoginForm'])->name('admin.login'); //

@@ -21,7 +21,7 @@ Karena Gmail tidak mengizinkan login langsung dengan password biasa untuk aplika
    - **Device**: Other (custom name) → Ketik: "Laravel Bimbel Excellent"
 8. Klik **Generate**
 9. **COPY password 16 karakter** yang muncul (tanpa spasi)
-   - Contoh: `abcd efgh ijkl mnop` → Copy sebagai `abcdefghijklmnop`
+   - Contoh: `abcd efgh ijkl mnop` → Copy sebagai `annokaewmlrwstte` anno kaew mlrw stte
 
 ---
 
