@@ -21,6 +21,43 @@
     .save-button:hover { background-color: #2563eb !important; transform: translateY(-1px); box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3); }
     .back-button:hover { background-color: #f3f4f6; }
     .selected-count { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+    
+    /* Drag and Drop Styles */
+    .draggable-item {
+        cursor: move;
+        transition: all 0.2s ease;
+    }
+    .draggable-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    .dragging {
+        opacity: 0.5;
+        transform: rotate(2deg);
+    }
+    .drag-over {
+        border-top: 3px solid #3b82f6 !important;
+    }
+    .drag-handle {
+        cursor: grab;
+        color: #9ca3af;
+        transition: color 0.2s ease;
+    }
+    .drag-handle:hover {
+        color: #3b82f6;
+    }
+    .drag-handle:active {
+        cursor: grabbing;
+    }
+    .order-badge {
+        min-width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1rem;
+    }
 </style>
 @endpush
 
@@ -75,41 +112,25 @@
         @endif
 
         {{-- Form Utama --}}
-        <form action="{{ route('admin.exams.syncQuestions', $exam->id) }}" method="POST" id="question-form">
+        <form action="{{ route('admin.exams.syncQuestions', $exam->id) }}" method="POST" id="question-form" onsubmit="return handleFormSubmit()">
             @csrf
             
+            <!-- Hidden input to store question order -->
+            <input type="hidden" name="question_order" id="question-order-input" value="">
+            
             {{-- Instructions --}}
-            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+            <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4 mb-4">
                 <div class="flex items-start space-x-3">
-                    <svg class="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">...</svg>
-                    <div>
-                        <h3 class="font-medium text-blue-900 mb-1">Instruksi</h3>
-                        <p class="text-blue-800 text-sm">Centang soal yang ingin dimasukkan ke dalam ujian ini. Soal yang sudah dipilih akan tercentang secara otomatis.</p>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Question Order Info --}}
-            <div class="bg-gradient-to-r from-purple-50 to-indigo-50 border border-purple-200 rounded-lg p-4 mb-6">
-                <div class="flex items-start space-x-3">
-                    <svg class="w-5 h-5 text-purple-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"></path>
+                    <svg class="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
                     </svg>
                     <div class="flex-1">
-                        <h3 class="font-medium text-purple-900 mb-2">📋 Urutan Pengerjaan Soal</h3>
-                        <div class="text-purple-800 text-sm space-y-1">
-                            <p class="mb-2">Soal akan ditampilkan secara otomatis dengan urutan:</p>
-                            <div class="flex flex-wrap gap-2 mb-2">
-                                <span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-semibold">1️⃣ TWK (Tes Wawasan Kebangsaan)</span>
-                                <span class="text-purple-600">→</span>
-                                <span class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-semibold">2️⃣ TIU (Tes Intelegensi Umum)</span>
-                                <span class="text-purple-600">→</span>
-                                <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-semibold">3️⃣ TKP (Tes Karakteristik Pribadi)</span>
-                                <span class="text-purple-600">→</span>
-                                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-semibold">4️⃣ Teknis/Lainnya</span>
-                            </div>
-                            <p class="text-xs text-purple-600 mt-2">💡 Urutan ini mengikuti standar CAT CPNS. Peserta akan mengerjakan TWK terlebih dahulu, kemudian TIU, lalu TKP.</p>
-                        </div>
+                        <h3 class="font-medium text-blue-900 mb-1">🎯 Kelola Soal & Urutan</h3>
+                        <ul class="text-blue-800 text-sm space-y-1">
+                            <li>✓ Centang soal yang ingin dimasukkan ke dalam ujian</li>
+                            <li>✓ Drag & drop soal untuk mengatur urutan pengerjaan</li>
+                            <li>✓ Urutan yang kamu atur akan menjadi urutan tampil saat ujian</li>
+                        </ul>
                     </div>
                 </div>
             </div>
@@ -185,6 +206,24 @@
                 </div>
             </div>
 
+            {{-- Selected Questions Order Manager --}}
+            <div id="selected-questions-manager" class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden mb-6" style="display: none;">
+                <div class="bg-gradient-to-r from-green-500 to-emerald-500 px-6 py-3 border-b border-green-600">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-white flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                            </svg>
+                            Soal Terpilih (<span id="ordered-count">0</span> soal)
+                        </h2>
+                        <span class="text-white text-sm">🔄 Drag untuk mengatur urutan</span>
+                    </div>
+                </div>
+                <div id="ordered-questions-list" class="p-4 space-y-2 min-h-[100px]">
+                    <!-- Will be populated by JavaScript -->
+                </div>
+            </div>
+
             {{-- Questions List (Looping berdasarkan Subject) --}}
             <div id="questions-container" class="space-y-6">
                 {{-- (REVISI) Loop dari $subjectData --}}
@@ -193,39 +232,13 @@
                         $subject = $data['subject'];
                         $allQuestionsForSubject = $data['questions'];
                         $count = $data['count'];
-                        
-                        // Define order badge based on abbreviation
-                        $orderBadge = '';
-                        $badgeColor = '';
-                        switch($subject->abbreviation) {
-                            case 'TWK':
-                                $orderBadge = '1️⃣ Pertama';
-                                $badgeColor = 'bg-purple-100 text-purple-700';
-                                break;
-                            case 'TIU':
-                                $orderBadge = '2️⃣ Kedua';
-                                $badgeColor = 'bg-indigo-100 text-indigo-700';
-                                break;
-                            case 'TKP':
-                                $orderBadge = '3️⃣ Ketiga';
-                                $badgeColor = 'bg-blue-100 text-blue-700';
-                                break;
-                            default:
-                                $orderBadge = '4️⃣ Terakhir';
-                                $badgeColor = 'bg-green-100 text-green-700';
-                        }
                     @endphp
 
                     <div class="question-subject-block" id="subject-block-{{ $id }}">
                         <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
                             <div class="category-header px-6 py-3 border-b border-gray-200">
                                 <div class="flex items-center justify-between">
-                                    <div class="flex items-center space-x-3">
-                                        <h2 class="text-lg font-semibold text-gray-800">{{ $subject->name }}</h2>
-                                        <span class="{{ $badgeColor }} text-xs px-3 py-1 rounded-full font-semibold">
-                                            {{ $orderBadge }}
-                                        </span>
-                                    </div>
+                                    <h2 class="text-lg font-semibold text-gray-800">{{ $subject->name }}</h2>
                                     <span class="bg-gray-600 text-white text-xs px-3 py-1 rounded-full font-medium">{{ $count }} soal</span>
                                 </div>
                             </div>
@@ -410,6 +423,165 @@
         document.getElementById('selected-count').textContent = selectedCount;
         document.getElementById('total-selected').textContent = selectedCount;
         document.getElementById('total-remaining').textContent = remaining;
+        
+        // Update ordered questions list
+        updateOrderedQuestions();
+    }
+
+    // Fungsi untuk update daftar soal yang terorder
+    function updateOrderedQuestions() {
+        const allCheckboxes = document.querySelectorAll('.question-checkbox');
+        const orderedList = document.getElementById('ordered-questions-list');
+        const manager = document.getElementById('selected-questions-manager');
+        
+        // Get all checked questions with their data
+        let selectedQuestions = [];
+        allCheckboxes.forEach(cb => {
+            if (cb.checked) {
+                const card = cb.closest('.question-card');
+                const questionId = card.dataset.questionId;
+                const content = card.querySelector('label .text-gray-800').textContent.trim();
+                const subject = card.closest('.question-subject-block').querySelector('h2').textContent.trim();
+                
+                // Check if question already has order from previous state
+                const existingItem = orderedList.querySelector(`[data-question-id="${questionId}"]`);
+                const currentOrder = existingItem ? parseInt(existingItem.dataset.order) : selectedQuestions.length + 1;
+                
+                selectedQuestions.push({
+                    id: questionId,
+                    content: content,
+                    subject: subject,
+                    order: currentOrder
+                });
+            }
+        });
+        
+        // Sort by order
+        selectedQuestions.sort((a, b) => a.order - b.order);
+        
+        // Update count
+        document.getElementById('ordered-count').textContent = selectedQuestions.length;
+        
+        // Show/hide manager
+        if (selectedQuestions.length > 0) {
+            manager.style.display = 'block';
+            
+            // Build HTML
+            orderedList.innerHTML = selectedQuestions.map((q, index) => `
+                <div class="draggable-item bg-white border border-gray-200 rounded-lg p-3 flex items-center space-x-3 hover:shadow-md"
+                     draggable="true"
+                     data-question-id="${q.id}"
+                     data-order="${index + 1}">
+                    <div class="drag-handle flex-shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16"></path>
+                        </svg>
+                    </div>
+                    <div class="order-badge bg-blue-500 text-white rounded-lg flex-shrink-0">
+                        ${index + 1}
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-sm font-medium text-gray-900">${q.content}</div>
+                        <div class="text-xs text-gray-500 mt-1">${q.subject} • ID: ${q.id}</div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Initialize drag and drop
+            initDragAndDrop();
+        } else {
+            manager.style.display = 'none';
+        }
+    }
+    
+    // Initialize drag and drop functionality
+    let draggedItem = null;
+    
+    function initDragAndDrop() {
+        const items = document.querySelectorAll('.draggable-item');
+        
+        items.forEach(item => {
+            item.addEventListener('dragstart', handleDragStart);
+            item.addEventListener('dragover', handleDragOver);
+            item.addEventListener('drop', handleDrop);
+            item.addEventListener('dragend', handleDragEnd);
+        });
+    }
+    
+    function handleDragStart(e) {
+        draggedItem = this;
+        this.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/html', this.innerHTML);
+    }
+    
+    function handleDragOver(e) {
+        if (e.preventDefault) {
+            e.preventDefault();
+        }
+        e.dataTransfer.dropEffect = 'move';
+        
+        if (draggedItem !== this) {
+            this.classList.add('drag-over');
+        }
+        
+        return false;
+    }
+    
+    function handleDrop(e) {
+        if (e.stopPropagation) {
+            e.stopPropagation();
+        }
+        
+        this.classList.remove('drag-over');
+        
+        if (draggedItem !== this) {
+            // Get parent list
+            const list = this.parentNode;
+            const allItems = Array.from(list.children);
+            const draggedIndex = allItems.indexOf(draggedItem);
+            const targetIndex = allItems.indexOf(this);
+            
+            // Reorder
+            if (draggedIndex < targetIndex) {
+                this.parentNode.insertBefore(draggedItem, this.nextSibling);
+            } else {
+                this.parentNode.insertBefore(draggedItem, this);
+            }
+            
+            // Update order numbers
+            updateOrderNumbers();
+        }
+        
+        return false;
+    }
+    
+    function handleDragEnd(e) {
+        this.classList.remove('dragging');
+        
+        // Remove drag-over class from all items
+        document.querySelectorAll('.draggable-item').forEach(item => {
+            item.classList.remove('drag-over');
+        });
+    }
+    
+    function updateOrderNumbers() {
+        const items = document.querySelectorAll('.draggable-item');
+        items.forEach((item, index) => {
+            item.dataset.order = index + 1;
+            item.querySelector('.order-badge').textContent = index + 1;
+        });
+    }
+    
+    // Handle form submit - save order to hidden input
+    function handleFormSubmit() {
+        const items = document.querySelectorAll('.draggable-item');
+        const orderedIds = Array.from(items).map(item => item.dataset.questionId);
+        
+        // Save to hidden input
+        document.getElementById('question-order-input').value = JSON.stringify(orderedIds);
+        
+        return true; // Allow form submission
     }
 
     // Fungsi untuk Pilih Semua / Batal Pilih Semua (only visible questions)

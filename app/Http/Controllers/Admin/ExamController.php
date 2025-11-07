@@ -127,16 +127,18 @@ class ExamController extends Controller
 
     /**
      * Menyinkronkan soal-soal terpilih ke ujian.
-     * Auto-assign order berdasarkan subject priority (TWK=1, TIU=2, TKP=3, dll)
+     * Order ditentukan berdasarkan urutan manual user dari drag-and-drop UI
      */
     public function syncQuestions(Request $request, Exam $exam)
     {
         $request->validate([
             'questions' => 'nullable|array', 
-            'questions.*' => 'exists:questions,id'
+            'questions.*' => 'exists:questions,id',
+            'question_order' => 'nullable|string' // JSON string containing ordered question IDs
         ]);
 
         $questionIds = $request->input('questions', []);
+        $questionOrderJson = $request->input('question_order', null);
         
         if (empty($questionIds)) {
             $exam->questions()->sync([]);
@@ -144,42 +146,40 @@ class ExamController extends Controller
                            ->with('success', 'Semua soal telah dihapus dari ujian.');
         }
 
-        // Load questions dengan subject untuk sorting
-        $questions = \App\Models\Question::with('subject')
-                                        ->whereIn('id', $questionIds)
-                                        ->get();
-
-        // Define subject priority (TWK=1, TIU=2, TKP=3, dst)
-        $subjectPriority = [
-            'TWK' => 1,
-            'TIU' => 2,
-            'TKP' => 3,
-            'Teknis' => 4,
-            'Manajerial' => 5,
-            'Sosiokul' => 6,
-        ];
-
-        // Sort questions by subject priority, then by id
-        $sortedQuestions = $questions->sort(function($a, $b) use ($subjectPriority) {
-            $priorityA = $subjectPriority[$a->subject->abbreviation] ?? 999;
-            $priorityB = $subjectPriority[$b->subject->abbreviation] ?? 999;
-            
-            if ($priorityA === $priorityB) {
-                return $a->id <=> $b->id; // Sort by ID if same subject
-            }
-            return $priorityA <=> $priorityB;
-        });
-
-        // Build sync array with order
+        // Parse question order from drag-and-drop UI
+        $orderedIds = [];
+        if ($questionOrderJson) {
+            $orderedIds = json_decode($questionOrderJson, true) ?: [];
+        }
+        
+        // Build sync array with custom order
         $syncData = [];
-        $order = 1;
-        foreach ($sortedQuestions as $question) {
-            $syncData[$question->id] = ['order' => $order++];
+        
+        if (!empty($orderedIds)) {
+            // Use custom order from drag-and-drop
+            foreach ($orderedIds as $index => $questionId) {
+                if (in_array($questionId, $questionIds)) {
+                    $syncData[$questionId] = ['order' => $index + 1];
+                }
+            }
+            
+            // Add any remaining questions not in ordered list
+            foreach ($questionIds as $questionId) {
+                if (!isset($syncData[$questionId])) {
+                    $syncData[$questionId] = ['order' => count($syncData) + 1];
+                }
+            }
+        } else {
+            // If no custom order, use simple sequential order
+            $order = 1;
+            foreach ($questionIds as $questionId) {
+                $syncData[$questionId] = ['order' => $order++];
+            }
         }
 
         $exam->questions()->sync($syncData);
         
         return redirect()->route('admin.exams.manageQuestions', $exam->id)
-                       ->with('success', 'Soal-soal untuk ujian "' . $exam->title . '" berhasil diperbarui! Urutan soal: TWK → TIU → TKP');
+                       ->with('success', 'Soal-soal untuk ujian "' . $exam->title . '" berhasil diperbarui dengan urutan yang Anda tentukan!');
     }
 }
