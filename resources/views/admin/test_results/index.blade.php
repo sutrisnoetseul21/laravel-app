@@ -116,6 +116,16 @@
         </div>
     @endif
 
+    {{-- Notifikasi Success --}}
+    @if (session('success'))
+        <div class="bg-green-50 border-l-4 border-green-500 text-green-800 p-4 mb-6 rounded-lg shadow-sm">
+            <div class="flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                <p class="font-medium">{{ session('success') }}</p>
+            </div>
+        </div>
+    @endif
+
     {{-- TAMPILKAN HASIL JIKA DITEMUKAN --}}
     @if($scheduledExam)
         
@@ -227,6 +237,7 @@
                             <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Aktivitas Terakhir</th>
                             <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Waktu Mulai</th>
                             <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase tracking-wider">Waktu Selesai</th>
+                            <th class="px-6 py-4 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -303,10 +314,26 @@
                                 <td class="px-6 py-5 whitespace-nowrap text-sm text-gray-700">
                                     {{ $result->finished_at ? \Carbon\Carbon::parse($result->finished_at)->isoFormat('DD MMM, HH:mm') : 'Belum Selesai' }}
                                 </td>
+                                <td class="px-6 py-5 text-center">
+                                    @if($result->status == 'ongoing')
+                                        <form action="{{ route('admin.test-results.force-finish', $result->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Yakin ingin menyelesaikan ujian peserta {{ $result->user->name ?? 'ini' }}?');">
+                                            @csrf
+                                            @method('PUT')
+                                            <button type="submit" class="bg-gradient-to-r from-orange-500 to-red-500 text-white px-4 py-2 rounded-lg hover:from-orange-600 hover:to-red-600 transition-all duration-200 text-xs font-bold shadow-md hover:shadow-lg flex items-center space-x-1">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                                <span>Paksa Selesai</span>
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span class="text-xs text-gray-400 font-medium">-</span>
+                                    @endif
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center py-16">
+                                <td colspan="8" class="text-center py-16">
                                     <div class="flex flex-col items-center justify-center">
                                         <svg class="w-24 h-24 text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>

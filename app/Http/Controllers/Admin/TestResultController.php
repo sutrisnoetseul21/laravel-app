@@ -142,4 +142,23 @@ class TestResultController extends Controller
         // Download PDF
         return $pdf->download($fileName);
     }
+
+    /**
+     * Force finish a test result (admin action)
+     */
+    public function forceFinish(TestResult $testResult)
+    {
+        // Only finish if status is ongoing
+        if ($testResult->status === 'ongoing') {
+            $testResult->status = 'completed';
+            $testResult->finished_at = $testResult->last_activity_at ?? now();
+            $testResult->save();
+
+            \Log::info("Admin force-finished test result ID: {$testResult->id} for user: {$testResult->user_id}");
+
+            return back()->with('success', 'Ujian peserta ' . ($testResult->user->name ?? 'ini') . ' berhasil diselesaikan.');
+        }
+
+        return back()->with('error', 'Ujian peserta ini sudah selesai.');
+    }
 }

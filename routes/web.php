@@ -261,6 +261,9 @@ Route::prefix('admin')->middleware(['auth', 'isAdmin'])->group(function () {
     Route::get('/test-results/export/excel', [AdminTestResultController::class, 'exportExcel'])->name('admin.test-results.export.excel');
     Route::get('/test-results/export/pdf', [AdminTestResultController::class, 'exportPdf'])->name('admin.test-results.export.pdf');
     
+    // Force finish test result
+    Route::put('/test-results/{testResult}/force-finish', [AdminTestResultController::class, 'forceFinish'])->name('admin.test-results.force-finish');
+    
     // ============================================
     // == ROUTE EXAM CATEGORIES - DISABLED ==
     // ============================================
