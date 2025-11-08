@@ -14,11 +14,17 @@ class Article extends Model
         'slug',
         'thumbnail',
         'excerpt',
-        'content',
+        'content',  // Field yang benar sesuai migration
         'user_id',
         'status',
         'views',
     ];
+
+    // Increment views when article is accessed
+    public function incrementViews()
+    {
+        $this->increment('views');
+    }
 
     // Definisi relasi dengan User (penulis artikel)
     public function user()

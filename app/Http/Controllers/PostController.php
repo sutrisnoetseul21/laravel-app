@@ -25,7 +25,12 @@ class PostController extends Controller
     public function show($slug)
     {
         // Cari artikel berdasarkan slug, jika tidak ada, tampilkan error 404
-        $article = Article::where('slug', $slug)->where('status', 'published')->firstOrFail();
+        $article = Article::where('slug', $slug)
+            ->where('status', 'published')
+            ->firstOrFail();
+
+        // Increment views count
+        $article->incrementViews();
 
         // Kirim data ke view 'articles.show'
         return view('articles.show', compact('article'));
