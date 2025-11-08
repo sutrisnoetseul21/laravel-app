@@ -192,6 +192,7 @@ Route::prefix('admin')->middleware(['auth', 'isAdmin'])->group(function () {
     // (FIX) Bank Soal
     Route::resource('question-categories', AdminQuestionCategoryController::class)->names('admin.question-categories'); //
     Route::post('/questions/import', [AdminQuestionController::class, 'import'])->name('admin.questions.import'); //
+    Route::post('/questions/export-pdf', [AdminQuestionController::class, 'exportPdf'])->name('admin.questions.export-pdf'); //
     Route::post('/questions/upload-image', [AdminQuestionController::class, 'uploadImage'])->name('admin.questions.upload-image'); //
     Route::delete('/questions/bulk-delete', [AdminQuestionController::class, 'bulkDelete'])->name('admin.questions.bulk-delete'); //
     Route::resource('questions', AdminQuestionController::class)->names('admin.questions'); //

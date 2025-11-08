@@ -443,6 +443,72 @@ public function update(Request $request, Question $question)
     }
 
     /**
+     * Export questions to PDF
+     */
+    public function exportPdf(Request $request)
+    {
+        $request->validate([
+            'subjects' => 'nullable|array',
+            'subjects.*' => 'exists:subjects,id',
+            'tags' => 'nullable|array',
+            'include_answers' => 'nullable|boolean'
+        ]);
+
+        $subjectIds = $request->input('subjects', []);
+        $tags = $request->input('tags', []);
+        $includeAnswers = $request->has('include_answers');
+
+        // Build query
+        $query = Question::with(['subject', 'options', 'explanation']);
+
+        // Filter by subjects or tags
+        if (!empty($subjectIds) || !empty($tags)) {
+            $query->where(function($q) use ($subjectIds, $tags) {
+                if (!empty($subjectIds)) {
+                    $q->whereIn('subject_id', $subjectIds);
+                }
+                if (!empty($tags)) {
+                    $q->orWhereIn('tag', $tags);
+                }
+            });
+        }
+
+        $questions = $query->orderBy('subject_id')->orderBy('tag')->orderBy('id')->get();
+
+        if ($questions->isEmpty()) {
+            return redirect()->route('admin.questions.index')->with('error', 'Tidak ada soal yang sesuai dengan filter yang dipilih.');
+        }
+
+        // Group questions by subject and tag
+        $groupedQuestions = $questions->groupBy(function($question) {
+            return $question->subject_id . '_' . ($question->tag ?? 'no_tag');
+        });
+
+        // Get selected subjects for header
+        $selectedSubjects = [];
+        if (!empty($subjectIds)) {
+            $selectedSubjects = Subject::whereIn('id', $subjectIds)->pluck('name')->toArray();
+        } else {
+            $selectedSubjects = $questions->pluck('subject.name')->unique()->values()->toArray();
+        }
+
+        // Load view and generate PDF
+        $pdf = app('dompdf.wrapper');
+        $pdf->loadView('admin.questions.pdf', [
+            'groupedQuestions' => $groupedQuestions,
+            'selectedSubjects' => $selectedSubjects,
+            'includeAnswers' => $includeAnswers,
+            'questions' => $questions
+        ]);
+
+        $pdf->setPaper('A4', 'portrait');
+        
+        $filename = 'Soal_' . str_replace(' ', '_', implode('_', array_slice($selectedSubjects, 0, 2))) . '_' . date('Y-m-d') . '.pdf';
+        
+        return $pdf->download($filename);
+    }
+
+    /**
      * Bulk delete questions
      */
     public function bulkDelete(Request $request)

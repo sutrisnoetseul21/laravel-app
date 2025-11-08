@@ -11,6 +11,12 @@
             <p class="text-gray-600">Kelola bank soal berdasarkan kategori dan mata pelajaran</p>
         </div>
         <div class="flex space-x-3">
+            <button @click="openModal('pdf')" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors flex items-center space-x-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                </svg>
+                <span>Cetak PDF</span>
+            </button>
             <button @click="openModal('excel')" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center space-x-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
@@ -444,6 +450,138 @@
         </div>
     </div>
 
+    <!-- Modal Cetak PDF -->
+    <div x-show="modals.pdf" x-cloak class="fixed inset-0 z-50 overflow-y-auto" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
+        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background overlay with blur -->
+            <div @click="closeModal('pdf')" class="fixed inset-0 bg-gray-500/75 backdrop-blur-sm transition-opacity" aria-hidden="true"></div>
+
+            <!-- Center modal vertically -->
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <!-- Modal panel -->
+            <div class="relative inline-block align-bottom bg-white rounded-xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full z-10">
+                <form action="{{ route('admin.questions.export-pdf') }}" method="POST" target="_blank">
+                    @csrf
+                    <div class="bg-white px-6 pt-5 pb-4">
+                        <!-- Header -->
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                    </svg>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-800">Cetak Soal ke PDF</h3>
+                            </div>
+                            <button type="button" @click="closeModal('pdf')" class="text-gray-400 hover:text-gray-600 transition-colors">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Info Box -->
+                        <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded-lg">
+                            <div class="flex">
+                                <svg class="h-5 w-5 text-blue-500 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                                </svg>
+                                <div class="ml-3">
+                                    <p class="text-sm font-semibold text-blue-800 mb-2">Filter Soal untuk Dicetak:</p>
+                                    <ul class="text-xs text-blue-700 space-y-1">
+                                        <li>✅ Pilih <strong>Mata Pelajaran</strong> atau <strong>TAG</strong> yang ingin dicetak</li>
+                                        <li>✅ Bisa memilih <strong>multiple</strong> mata pelajaran/TAG</li>
+                                        <li>✅ Pilih apakah mau cetak <strong>dengan</strong> atau <strong>tanpa pembahasan</strong></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Filter Options -->
+                        <div class="space-y-6">
+                            <!-- Filter by Subject -->
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-3">
+                                    <svg class="w-4 h-4 inline mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"></path>
+                                    </svg>
+                                    Filter Mata Pelajaran (Opsional)
+                                </label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    @php
+                                        $subjects = App\Models\Subject::orderBy('name')->get();
+                                    @endphp
+                                    @foreach($subjects as $subject)
+                                    <label class="flex items-center p-3 bg-gray-50 hover:bg-blue-50 rounded-lg cursor-pointer transition-colors border-2 border-transparent hover:border-blue-200">
+                                        <input type="checkbox" name="subjects[]" value="{{ $subject->id }}" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                                        <span class="ml-3 text-sm font-medium text-gray-700">{{ $subject->name }}</span>
+                                    </label>
+                                    @endforeach
+                                </div>
+                            </div>
+
+                            <!-- Filter by Tags -->
+                            <div>
+                                <label class="block text-sm font-semibold text-gray-700 mb-3">
+                                    <svg class="w-4 h-4 inline mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h5c.256 0 .512.098.707.293l7 7zM5 6a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    Filter TAG Soal (Opsional)
+                                </label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    @php
+                                        $tags = App\Models\Question::whereNotNull('tag')
+                                            ->distinct()
+                                            ->pluck('tag')
+                                            ->filter()
+                                            ->sort();
+                                    @endphp
+                                    @foreach($tags as $tag)
+                                    <label class="flex items-center p-3 bg-gray-50 hover:bg-purple-50 rounded-lg cursor-pointer transition-colors border-2 border-transparent hover:border-purple-200">
+                                        <input type="checkbox" name="tags[]" value="{{ $tag }}" class="w-4 h-4 text-purple-600 rounded focus:ring-purple-500">
+                                        <span class="ml-3 text-sm font-medium text-gray-700">{{ $tag }}</span>
+                                    </label>
+                                    @endforeach
+                                </div>
+                            </div>
+
+                            <!-- Include Answer Key -->
+                            <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-4 rounded-lg border-2 border-green-200">
+                                <label class="flex items-center cursor-pointer">
+                                    <input type="checkbox" name="include_answers" value="1" class="w-5 h-5 text-green-600 rounded focus:ring-green-500" checked>
+                                    <span class="ml-3 text-sm font-bold text-gray-800">
+                                        <svg class="w-4 h-4 inline mr-1 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                        </svg>
+                                        Cetak dengan Kunci Jawaban & Pembahasan
+                                    </span>
+                                </label>
+                                <p class="ml-8 text-xs text-gray-600 mt-1">Centang untuk mencetak soal beserta kunci jawaban dan pembahasannya</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="bg-gray-50 px-6 py-4 flex items-center justify-between">
+                        <button type="button" @click="closeModal('pdf')" class="px-4 py-2 bg-white border-2 border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 font-semibold transition-colors">
+                            <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                            Batal
+                        </button>
+                        <button type="submit" class="px-6 py-2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white rounded-lg font-bold shadow-lg hover:shadow-xl transition-all transform hover:scale-105">
+                            <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Cetak PDF
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Delete -->
     <div x-show="modals.delete" x-cloak class="fixed inset-0 z-50 overflow-y-auto" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
         <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
@@ -545,6 +683,7 @@
         return {
             modals: {
                 excel: false,
+                pdf: false,
                 delete: false,
                 bulkDelete: false
             },
