@@ -488,77 +488,107 @@
                                     <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
                                 </svg>
                                 <div class="ml-3">
-                                    <p class="text-sm font-semibold text-blue-800 mb-2">Filter Soal untuk Dicetak:</p>
+                                    <p class="text-sm font-semibold text-blue-800 mb-2">Cara Memilih Soal:</p>
                                     <ul class="text-xs text-blue-700 space-y-1">
-                                        <li>✅ Pilih <strong>Mata Pelajaran</strong> atau <strong>TAG</strong> yang ingin dicetak</li>
-                                        <li>✅ Bisa memilih <strong>multiple</strong> mata pelajaran/TAG</li>
-                                        <li>✅ Pilih apakah mau cetak <strong>dengan</strong> atau <strong>tanpa pembahasan</strong></li>
+                                        <li>✅ <strong>Centang Mata Pelajaran</strong> yang ingin dicetak</li>
+                                        <li>✅ Setelah centang mapel, <strong>centang minimal 1 TAG</strong> di bawahnya</li>
+                                        <li>✅ Bisa pilih <strong>semua TAG</strong> dalam 1 mata pelajaran</li>
+                                        <li>✅ Bisa pilih <strong>beberapa mata pelajaran</strong> sekaligus</li>
                                     </ul>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Filter Options -->
-                        <div class="space-y-6">
-                            <!-- Filter by Subject -->
-                            <div>
-                                <label class="block text-sm font-semibold text-gray-700 mb-3">
-                                    <svg class="w-4 h-4 inline mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                        <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"></path>
-                                    </svg>
-                                    Filter Mata Pelajaran (Opsional)
-                                </label>
-                                <div class="grid grid-cols-2 gap-3">
-                                    @php
-                                        $subjects = App\Models\Subject::orderBy('name')->get();
-                                    @endphp
-                                    @foreach($subjects as $subject)
-                                    <label class="flex items-center p-3 bg-gray-50 hover:bg-blue-50 rounded-lg cursor-pointer transition-colors border-2 border-transparent hover:border-blue-200">
-                                        <input type="checkbox" name="subjects[]" value="{{ $subject->id }}" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
-                                        <span class="ml-3 text-sm font-medium text-gray-700">{{ $subject->name }}</span>
-                                    </label>
-                                    @endforeach
-                                </div>
-                            </div>
+                        <!-- Filter Options by Subject with Tags -->
+                        <div class="space-y-4 max-h-96 overflow-y-auto">
+                            @php
+                                // Subjects with priority order
+                                $subjectsPriority = [
+                                    'Tes Wawasan Kebangsaan' => 1,
+                                    'Tes Intelegensia Umum' => 2,
+                                    'Tes Karakteristik Pribadi' => 3,
+                                    'Tes Kompetensi Teknis' => 4,
+                                    'Tes Kompetensi Manajerial' => 5,
+                                    'Tes Kompetensi Sosial Kultural' => 6,
+                                ];
+                                
+                                $subjects = App\Models\Subject::all()->sortBy(function($subject) use ($subjectsPriority) {
+                                    return $subjectsPriority[$subject->name] ?? 999;
+                                });
+                                
+                                // Get tags per subject
+                                $tagsBySubject = [];
+                                foreach($subjects as $subject) {
+                                    $tags = App\Models\Question::where('subject_id', $subject->id)
+                                        ->whereNotNull('tag')
+                                        ->distinct()
+                                        ->pluck('tag')
+                                        ->filter()
+                                        ->sort()
+                                        ->values();
+                                    if($tags->isNotEmpty()) {
+                                        $tagsBySubject[$subject->id] = $tags;
+                                    }
+                                }
+                            @endphp
 
-                            <!-- Filter by Tags -->
-                            <div>
-                                <label class="block text-sm font-semibold text-gray-700 mb-3">
-                                    <svg class="w-4 h-4 inline mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd" d="M17.707 9.293a1 1 0 010 1.414l-7 7a1 1 0 01-1.414 0l-7-7A.997.997 0 012 10V5a3 3 0 013-3h5c.256 0 .512.098.707.293l7 7zM5 6a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd"></path>
-                                    </svg>
-                                    Filter TAG Soal (Opsional)
-                                </label>
-                                <div class="grid grid-cols-2 gap-3">
-                                    @php
-                                        $tags = App\Models\Question::whereNotNull('tag')
-                                            ->distinct()
-                                            ->pluck('tag')
-                                            ->filter()
-                                            ->sort();
-                                    @endphp
-                                    @foreach($tags as $tag)
-                                    <label class="flex items-center p-3 bg-gray-50 hover:bg-purple-50 rounded-lg cursor-pointer transition-colors border-2 border-transparent hover:border-purple-200">
-                                        <input type="checkbox" name="tags[]" value="{{ $tag }}" class="w-4 h-4 text-purple-600 rounded focus:ring-purple-500">
-                                        <span class="ml-3 text-sm font-medium text-gray-700">{{ $tag }}</span>
+                            @foreach($subjects as $subject)
+                                @if(isset($tagsBySubject[$subject->id]))
+                                <div class="border-2 border-gray-200 rounded-lg p-4 hover:border-blue-300 transition-colors">
+                                    <!-- Subject Header -->
+                                    <label class="flex items-center cursor-pointer mb-3 pb-3 border-b-2 border-gray-100">
+                                        <input type="checkbox" name="subjects[]" value="{{ $subject->id }}" 
+                                               class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500"
+                                               onchange="toggleSubjectTags(this, 'tags-{{ $subject->id }}')">
+                                        <span class="ml-3 text-base font-bold text-gray-800">
+                                            📚 {{ $subject->name }}
+                                        </span>
                                     </label>
-                                    @endforeach
+                                    
+                                    <!-- Tags for this Subject -->
+                                    <div id="tags-{{ $subject->id }}" class="ml-8 space-y-2 hidden">
+                                        <p class="text-xs font-semibold text-gray-600 mb-2">Pilih TAG (minimal 1):</p>
+                                        @foreach($tagsBySubject[$subject->id] as $tag)
+                                        <label class="flex items-center p-2 hover:bg-gray-50 rounded cursor-pointer">
+                                            <input type="checkbox" name="tags[]" value="{{ $subject->id }}:{{ $tag }}" 
+                                                   class="w-4 h-4 text-purple-600 rounded focus:ring-purple-500 tag-checkbox-{{ $subject->id }}">
+                                            <span class="ml-2 text-sm text-gray-700">🏷️ {{ $tag }}</span>
+                                        </label>
+                                        @endforeach
+                                    </div>
                                 </div>
-                            </div>
+                                @endif
+                            @endforeach
+                        </div>
 
-                            <!-- Include Answer Key -->
-                            <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-4 rounded-lg border-2 border-green-200">
-                                <label class="flex items-center cursor-pointer">
-                                    <input type="checkbox" name="include_answers" value="1" class="w-5 h-5 text-green-600 rounded focus:ring-green-500" checked>
-                                    <span class="ml-3 text-sm font-bold text-gray-800">
-                                        <svg class="w-4 h-4 inline mr-1 text-green-600" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-                                        </svg>
-                                        Cetak dengan Kunci Jawaban & Pembahasan
-                                    </span>
-                                </label>
-                                <p class="ml-8 text-xs text-gray-600 mt-1">Centang untuk mencetak soal beserta kunci jawaban dan pembahasannya</p>
-                            </div>
+                        <script>
+                        function toggleSubjectTags(checkbox, tagsId) {
+                            const tagsDiv = document.getElementById(tagsId);
+                            const subjectId = tagsId.replace('tags-', '');
+                            const tagCheckboxes = document.querySelectorAll('.tag-checkbox-' + subjectId);
+                            
+                            if (checkbox.checked) {
+                                tagsDiv.classList.remove('hidden');
+                            } else {
+                                tagsDiv.classList.add('hidden');
+                                // Uncheck all tags when subject unchecked
+                                tagCheckboxes.forEach(cb => cb.checked = false);
+                            }
+                        }
+                        </script>
+
+                        <!-- Include Answer Key -->
+                        <div class="mt-6 bg-gradient-to-r from-green-50 to-emerald-50 p-4 rounded-lg border-2 border-green-200">
+                            <label class="flex items-center cursor-pointer">
+                                <input type="checkbox" name="include_answers" value="1" class="w-5 h-5 text-green-600 rounded focus:ring-green-500" checked>
+                                <span class="ml-3 text-sm font-bold text-gray-800">
+                                    <svg class="w-4 h-4 inline mr-1 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    Cetak dengan Kunci Jawaban & Pembahasan
+                                </span>
+                            </label>
+                            <p class="ml-8 text-xs text-gray-600 mt-1">Centang untuk mencetak soal beserta kunci jawaban dan pembahasannya</p>
                         </div>
                     </div>
 

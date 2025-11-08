@@ -70,16 +70,15 @@
             page-break-inside: avoid;
         }
         
-        .question-number {
-            font-weight: bold;
-            font-size: 12pt;
-            margin-bottom: 5px;
-        }
-        
         .question-text {
             margin-bottom: 10px;
             text-align: justify;
-            margin-left: 0;
+        }
+        
+        .question-text .number {
+            font-weight: bold;
+            display: inline;
+        }
         }
         
         .question-image {
@@ -253,8 +252,8 @@
 
         {{-- Question Block --}}
         <div class="question-block">
-            <div class="question-number">{{ $questionNumber }}.</div>
             <div class="question-text">
+                <span class="number">{{ $questionNumber }}.</span>
                 @if($question->content)
                     {!! nl2br(e($question->content)) !!}
                 @else

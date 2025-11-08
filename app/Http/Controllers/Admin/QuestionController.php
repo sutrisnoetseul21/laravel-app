@@ -455,34 +455,44 @@ public function update(Request $request, Question $question)
         ]);
 
         $subjectIds = $request->input('subjects', []);
-        $tags = $request->input('tags', []);
+        $tagFilters = $request->input('tags', []); // Format: subject_id:tag
         $includeAnswers = $request->has('include_answers');
+
+        // Parse tags (format: "subject_id:tag_name")
+        $parsedTags = [];
+        foreach ($tagFilters as $tagFilter) {
+            if (strpos($tagFilter, ':') !== false) {
+                [$subjectId, $tagName] = explode(':', $tagFilter, 2);
+                if (!isset($parsedTags[$subjectId])) {
+                    $parsedTags[$subjectId] = [];
+                }
+                $parsedTags[$subjectId][] = $tagName;
+            }
+        }
 
         // Build query
         $query = Question::with(['subject', 'options', 'explanation']);
 
-        // Filter by subjects or tags
-        if (!empty($subjectIds) || !empty($tags)) {
-            $query->where(function($q) use ($subjectIds, $tags) {
-                if (!empty($subjectIds)) {
-                    $q->whereIn('subject_id', $subjectIds);
-                }
-                if (!empty($tags)) {
-                    $q->orWhereIn('tag', $tags);
+        // Filter by subjects and tags
+        if (!empty($parsedTags)) {
+            $query->where(function($q) use ($parsedTags) {
+                foreach ($parsedTags as $subjectId => $tags) {
+                    $q->orWhere(function($subQ) use ($subjectId, $tags) {
+                        $subQ->where('subject_id', $subjectId)
+                             ->whereIn('tag', $tags);
+                    });
                 }
             });
+        } elseif (!empty($subjectIds)) {
+            // If only subject selected without tags
+            $query->whereIn('subject_id', $subjectIds);
         }
 
         $questions = $query->orderBy('subject_id')->orderBy('tag')->orderBy('id')->get();
 
         if ($questions->isEmpty()) {
-            return redirect()->route('admin.questions.index')->with('error', 'Tidak ada soal yang sesuai dengan filter yang dipilih.');
+            return redirect()->route('admin.questions.index')->with('error', 'Tidak ada soal yang sesuai dengan filter yang dipilih. Pastikan Anda memilih minimal 1 TAG untuk setiap mata pelajaran.');
         }
-
-        // Group questions by subject and tag
-        $groupedQuestions = $questions->groupBy(function($question) {
-            return $question->subject_id . '_' . ($question->tag ?? 'no_tag');
-        });
 
         // Get selected subjects for header
         $selectedSubjects = [];
@@ -495,7 +505,6 @@ public function update(Request $request, Question $question)
         // Load view and generate PDF
         $pdf = app('dompdf.wrapper');
         $pdf->loadView('admin.questions.pdf', [
-            'groupedQuestions' => $groupedQuestions,
             'selectedSubjects' => $selectedSubjects,
             'includeAnswers' => $includeAnswers,
             'questions' => $questions
