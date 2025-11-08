@@ -243,7 +243,7 @@
                         <td>: {{ $question->subject->name ?? 'Tidak ada' }}</td>
                     </tr>
                     <tr>
-                        <td class="label">TAG Soal</td>
+                        <td class="label">ID Soal</td>
                         <td>: {{ $question->tag ?? '-' }}</td>
                     </tr>
                 </table>

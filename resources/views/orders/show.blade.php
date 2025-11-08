@@ -224,9 +224,9 @@
                                             </svg>
                                         </div>
                                         <div>
-                                            <h4 class="font-bold text-gray-900 text-lg">Bank BCA</h4>
-                                            <p class="text-gray-600 font-mono">1234567890</p>
-                                            <p class="text-sm text-gray-500">a.n. Bimbel Excellent</p>
+                                            <h4 class="font-bold text-gray-900 text-lg">Bank Rakyat Indonesia (BRI)</h4>
+                                            <p class="text-gray-600 font-mono">678201010060533</p>
+                                            <p class="text-sm text-gray-500">a.n. Riswanto, S.Pd.SD</p>
                                         </div>
                                     </div>
                                 </div>
@@ -239,9 +239,9 @@
                                             </svg>
                                         </div>
                                         <div>
-                                            <h4 class="font-bold text-gray-900 text-lg">Bank Mandiri</h4>
-                                            <p class="text-gray-600 font-mono">0987654321</p>
-                                            <p class="text-sm text-gray-500">a.n. Bimbel Excellent</p>
+                                            <h4 class="font-bold text-gray-900 text-lg">Bank Rakyat Indonesia (BRI)</h4>
+                                            <p class="text-gray-600 font-mono">127001003396531</p>
+                                            <p class="text-sm text-gray-500">a.n. Sutrisno</p>
                                         </div>
                                     </div>
                                 </div>
