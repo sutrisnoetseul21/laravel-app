@@ -77,13 +77,25 @@
             color: #6b7280;
         }
 
-        .sidebar-sticky {
-            position: -webkit-sticky;
-            position: sticky;
-            top: 100px;
-            max-height: calc(100vh - 120px);
-            overflow-y: auto;
-            z-index: 10;
+        /* Sticky sidebar akan menggunakan Tailwind classes langsung */
+        
+        /* Custom scrollbar for sidebar */
+        .sidebar-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+
+        .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+            background: #555;
         }
 
         .subject-filter {
@@ -102,25 +114,6 @@
 
         html {
             scroll-behavior: smooth;
-        }
-
-        /* Scrollbar styling untuk sidebar */
-        .sidebar-sticky::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .sidebar-sticky::-webkit-scrollbar-track {
-            background: #f1f1f1;
-            border-radius: 10px;
-        }
-
-        .sidebar-sticky::-webkit-scrollbar-thumb {
-            background: #888;
-            border-radius: 10px;
-        }
-
-        .sidebar-sticky::-webkit-scrollbar-thumb:hover {
-            background: #555;
         }
     </style>
     @endpush
@@ -149,7 +142,7 @@
                 </div>
 
                 <div class="flex flex-col lg:flex-row gap-6">
-                    <div class="flex-1 space-y-6">
+                    <div class="flex-1 min-w-0 space-y-6">
                         @foreach($allQuestions as $index => $question)
                         @php
                             $userAnswerId = $userAnswers[$question->id]['answer_id'] ?? null;
@@ -225,8 +218,8 @@
                         @endforeach
                     </div>
 
-                    <div class="lg:w-80">
-                        <div class="sidebar-sticky card-main p-5">
+                    <div class="w-full lg:w-80 lg:shrink-0">
+                        <div class="sticky top-20 card-main p-5 max-h-[calc(100vh-6rem)] overflow-y-auto z-20 sidebar-scroll">
                             <h3 class="font-bold text-gray-800 mb-4 text-lg">Navigasi Soal</h3>
                             @php
                                 $correctCount = 0; $wrongCount = 0; $unansweredCount = 0;
