@@ -161,4 +161,29 @@ class TestResultController extends Controller
 
         return back()->with('error', 'Ujian peserta ini sudah selesai.');
     }
+
+    /**
+     * Prevent user from retrying the test
+     */
+    public function preventRetry(TestResult $testResult)
+    {
+        // Tandai test result agar tidak bisa diulang
+        // Kita bisa menggunakan flag khusus atau mengubah status
+        // Untuk saat ini kita akan set finished_at jika belum ada
+        
+        if ($testResult->status === 'ongoing') {
+            $testResult->status = 'completed';
+            $testResult->finished_at = $testResult->last_activity_at ?? now();
+        }
+        
+        // Set flag khusus untuk mencegah retry
+        // Note: Jika kolom 'can_retry' tidak ada, bisa skip atau tambahkan ke migration
+        // $testResult->can_retry = false;
+        
+        $testResult->save();
+
+        \Log::info("Admin prevented retry for test result ID: {$testResult->id} for user: {$testResult->user_id}");
+
+        return back()->with('success', 'Peserta ' . ($testResult->user->name ?? 'ini') . ' tidak dapat mengulang ujian ini lagi.');
+    }
 }

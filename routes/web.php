@@ -199,6 +199,8 @@ Route::prefix('admin')->middleware(['auth', 'isAdmin'])->group(function () {
     // (FIX) Paket & Kategori Paket
     Route::resource('package-categories', AdminPackageCategoryController::class)->names('admin.package-categories'); //
     Route::resource('packages', AdminPackageController::class)->names('admin.packages'); //
+    Route::get('/packages/{package}/results', [AdminPackageController::class, 'showResults'])->name('admin.packages.results');
+    Route::put('/test-results/{testResult}/prevent-retry', [AdminTestResultController::class, 'preventRetry'])->name('admin.test-results.prevent-retry');
 
     // (FIX) Ujian / Exams
     Route::resource('exams', AdminExamController::class)->names('admin.exams'); //

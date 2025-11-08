@@ -160,4 +160,19 @@ class PackageController extends Controller
             return redirect()->route('admin.packages.index')->with('error', 'Gagal menghapus paket.');
         }
     }
+
+    /**
+     * Show test results for all exams in this package
+     */
+    public function showResults(Package $package)
+    {
+        // Load package dengan exams dan test results
+        $package->load(['exams.testResults' => function($query) {
+            $query->with('user')
+                  ->orderBy('score', 'desc')
+                  ->orderBy('created_at', 'asc');
+        }]);
+
+        return view('admin.packages.results', compact('package'));
+    }
 }
