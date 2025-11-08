@@ -13,7 +13,10 @@ class PostController extends Controller
     public function index()
     {
         // Ambil semua artikel yang statusnya 'published', urutkan dari yang terbaru
-        $articles = Article::where('status', 'published')->latest()->paginate(9); // 9 artikel per halaman
+        $articles = Article::with('user')
+            ->where('status', 'published')
+            ->latest()
+            ->paginate(10); // 10 artikel per halaman
 
         // Kirim data ke view 'articles.index'
         return view('articles.index', compact('articles'));

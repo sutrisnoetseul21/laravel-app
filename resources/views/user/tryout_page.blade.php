@@ -453,7 +453,7 @@
 
     question.options.forEach((option, index) => {
       const label = document.createElement('label');
-      label.className = 'option-card flex items-start space-x-4 p-5 rounded-xl cursor-pointer';
+      label.className = 'option-card flex items-center space-x-4 p-5 rounded-xl cursor-pointer';
       
       const isSelected = currentAnswers[questionId] == option.id;
       if (isSelected) {
