@@ -388,6 +388,46 @@ public function showPembahasan(TestResult $testResult, Request $request)
         ->sortBy('name') // Sort berdasarkan nama
         ->values(); // Reset keys array
 
+    // Transform questions data untuk JavaScript
+    $questionsData = $allQuestions->map(function($q) use ($userAnswers) {
+        $userAnswerId = $userAnswers[$q->id]['answer_id'] ?? null;
+        $correctOptionId = null;
+        $maxScore = 0;
+        
+        foreach($q->options as $opt) {
+            if ($opt->score > $maxScore) {
+                $maxScore = $opt->score;
+                $correctOptionId = $opt->id;
+            }
+        }
+        
+        return [
+            'id' => $q->id,
+            'content' => $q->content,
+            'image' => $q->image,
+            'subject' => $q->subject ? [
+                'name' => $q->subject->name,
+                'abbreviation' => $q->subject->abbreviation ?? $q->subject->name,
+            ] : null,
+            'subject_id' => $q->subject_id,
+            'options' => $q->options->map(function($opt) use ($userAnswerId, $correctOptionId) {
+                return [
+                    'id' => $opt->id,
+                    'content' => $opt->content,
+                    'image' => $opt->image,
+                    'is_user_answer' => $opt->id == $userAnswerId,
+                    'is_correct' => $opt->id == $correctOptionId,
+                ];
+            })->values(),
+            'explanation' => $q->explanation ? [
+                'content' => $q->explanation->content,
+                'image' => $q->explanation->image,
+            ] : null,
+            'user_answer_id' => $userAnswerId,
+            'correct_option_id' => $correctOptionId,
+        ];
+    })->values();
+
     return view('user.tryout_pembahasan', compact(
         'testResult',
         'exam',
@@ -395,7 +435,8 @@ public function showPembahasan(TestResult $testResult, Request $request)
         'currentQuestion',
         'currentIndex',
         'userAnswers',
-        'subjects'
+        'subjects',
+        'questionsData'
     ));
 }
     
