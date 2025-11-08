@@ -32,6 +32,30 @@ class TestResultController extends Controller
                                      ->orderBy('score', 'desc')
                                      ->orderBy('finished_at', 'asc')
                                      ->get();
+                
+                // ✅ AUTO-FINISH: Jika aktivitas terakhir > 3 jam dan status masih 'ongoing'
+                foreach ($results as $result) {
+                    if ($result->status === 'ongoing' && $result->last_activity_at) {
+                        $hoursSinceLastActivity = now()->diffInHours($result->last_activity_at);
+                        
+                        // Jika sudah lebih dari 3 jam sejak aktivitas terakhir
+                        if ($hoursSinceLastActivity >= 3) {
+                            // Update status menjadi completed
+                            $result->status = 'completed';
+                            $result->finished_at = $result->last_activity_at; // Set finished_at ke waktu aktivitas terakhir
+                            $result->save();
+                            
+                            \Log::info("Auto-finished test result ID: {$result->id} for user: {$result->user_id} (last activity: {$hoursSinceLastActivity} hours ago)");
+                        }
+                    }
+                }
+                
+                // Refresh data setelah auto-finish
+                $results = TestResult::where('scheduled_exam_id', $scheduledExam->id)
+                                     ->with('user')
+                                     ->orderBy('score', 'desc')
+                                     ->orderBy('finished_at', 'asc')
+                                     ->get();
             } else {
                 return redirect()->route('admin.test-results.index')
                                  ->with('error', 'Kode Ujian Serentak tidak ditemukan.');
