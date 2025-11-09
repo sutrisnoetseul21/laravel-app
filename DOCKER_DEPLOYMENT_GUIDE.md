@@ -13,16 +13,16 @@ docker-compose --version  # Minimal: 2.0+
 ```
 
 ### 2. Nginx Proxy Manager
-Pastikan Nginx Proxy Manager sudah running dan memiliki network `nginx-proxy`.
+Pastikan Nginx Proxy Manager sudah running dan memiliki network `proxy-net`.
 
 **Cek network yang ada:**
 ```bash
 docker network ls
 ```
 
-**Jika network `nginx-proxy` belum ada, buat dulu:**
+**Jika network `proxy-net` belum ada, buat dulu:**
 ```bash
-docker network create nginx-proxy
+docker network create proxy-net
 ```
 
 ---
@@ -160,7 +160,7 @@ DB_ROOT_PASSWORD=your_root_password_here
 ```
 
 ### 4. Update docker-compose.yml (Optional)
-Jika nama network Nginx Proxy Manager Anda bukan `nginx-proxy`, edit:
+Jika nama network Nginx Proxy Manager Anda bukan `proxy-net`, edit:
 ```bash
 nano docker-compose.yml
 ```
@@ -168,7 +168,7 @@ nano docker-compose.yml
 Ubah bagian networks:
 ```yaml
 networks:
-  nginx-proxy:
+  proxy-net:
     external: true
     name: nama-network-npm-anda  # Ganti jika beda
 ```
@@ -180,10 +180,10 @@ networks:
 ### 1. Pastikan Network Nginx Proxy Manager Ada
 ```bash
 # Cek network
-docker network ls | grep nginx-proxy
+docker network ls | grep proxy-net
 
 # Jika belum ada, buat:
-docker network create nginx-proxy
+docker network create proxy-net
 ```
 
 ### 2. Build & Run Container
@@ -408,7 +408,7 @@ docker-compose logs
 
 # Cek network
 docker network ls
-docker network inspect nginx-proxy
+docker network inspect proxy-net
 
 # Recreate containers
 docker-compose down

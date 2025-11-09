@@ -1,3 +1,4 @@
+
 # ✅ DOCKER DEPLOYMENT - FILE SUMMARY
 
 ## 📦 File yang Sudah Dibuat
@@ -39,6 +40,27 @@ docker/
 
 ### Compressed File
 ```
+### ini cara ektractnya
+cd /home/sutris/laravel-app-v5 && \
+tar -czvf laravel-app-docker.tar.gz \
+  --exclude='laravel-app/vendor' \
+  --exclude='laravel-app/node_modules' \
+  --exclude='laravel-app/.env' \
+  --exclude='laravel-app/.git' \
+  --exclude='laravel-app/.github' \
+  --exclude='laravel-app/.vscode' \
+  --exclude='laravel-app/storage/logs/*' \
+  --exclude='laravel-app/storage/framework/cache/*' \
+  --exclude='laravel-app/storage/framework/sessions/*' \
+  --exclude='laravel-app/storage/framework/views/*' \
+  --exclude='laravel-app/*.py' \
+  --exclude='laravel-app/tests' \
+  laravel-app/ && \
+echo "" && \
+echo "✅ Compression complete!" && \
+ls -lh laravel-app-docker.tar.gz 
+
+
 📦 /home/sutris/laravel-app-v5/laravel-app-docker.tar.gz
    Size: 16 MB
    Owner: sutris:sutris ✅
@@ -79,13 +101,13 @@ tar -xzvf laravel-app-docker.tar.gz
 cd laravel-app/
 ```
 
-### 3. Setup Network (Sekali Saja)
+### 3. Verifikasi Network NPM (Seharusnya Sudah Ada)
 ```bash
-# Cek apakah network nginx-proxy ada
-docker network ls | grep nginx-proxy
+# Cek network dari NPM (seharusnya sudah ada dari docker-compose NPM)
+docker network ls | grep proxy-net
 
-# Jika belum ada, buat:
-docker network create nginx-proxy
+# Network 'proxy-net' seharusnya SUDAH ADA dari NPM Anda
+# TIDAK PERLU create network baru!
 ```
 
 ### 4. Buat .env
@@ -109,7 +131,7 @@ chmod +x docker-setup.sh
 
 **Script akan otomatis**:
 - ✅ Cek Docker installation
-- ✅ Cek/buat network nginx-proxy
+- ✅ Cek/buat network proxy-net
 - ✅ Build containers
 - ✅ Import database
 - ✅ Run migrations
@@ -163,10 +185,10 @@ docker-compose logs -f
 
 ### Network
 ```bash
-docker network inspect nginx-proxy
+docker network inspect proxy-net
 
 # Expected: 
-# Containers: nginx-proxy-manager, bimbel-excellent-app
+# Containers: npm_app, bimbel-excellent-app
 ```
 
 ### Database
@@ -185,17 +207,17 @@ docker-compose exec db mysql -u laravel_user -p -e "SHOW DATABASES;"
 
 **1. Cek Docker Network yang Dipakai NPM:**
 ```bash
-docker inspect nginx-proxy-manager | grep -A 10 Networks
+docker inspect npm_app | grep -A 10 Networks
 ```
 
-**Output akan show** network name (biasanya `nginx-proxy` atau `npm_default`)
+**Output akan show** network name (`proxy-net`)
 
 **2. Update docker-compose.yml** jika network name beda:
 ```yaml
 networks:
-  nginx-proxy:
+  proxy-net:
     external: true
-    name: nama_network_sebenarnya  # Ganti di sini
+    # Network ini harus SAMA dengan network NPM Anda
 ```
 
 **3. Pastikan Port Tidak Bentrok:**
@@ -311,11 +333,16 @@ docker-compose restart
 1. **Download file ini**: `/home/sutris/laravel-app-v5/laravel-app-docker.tar.gz`
 2. **Upload ke server** (via SCP, SFTP, atau panel hosting)
 3. **Extract** di server
-4. **Run** `./docker-setup.sh`
-5. **Setup** Nginx Proxy Manager
-6. **Test** aplikasi via domain
+4. **Run** `./docker-setup.sh` (akan auto-build & start containers)
+5. **Tambah Proxy Host di NPM** (NPM sudah terpisah/installed):
+   - Login ke NPM web interface: `http://server-ip:81`
+   - Add Proxy Host → Domain: `yourdomain.com`
+   - Forward to: `bimbel-excellent-app:80`
+   - Enable SSL Certificate (Let's Encrypt)
+   - Save
+6. **Test** aplikasi via `https://yourdomain.com`
 
-**Estimated time**: 10-15 menit (termasuk SSL provisioning)
+**Estimated time**: 10-15 menit (build container + SSL provisioning)
 
 ---
 

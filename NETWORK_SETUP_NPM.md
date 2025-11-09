@@ -9,14 +9,14 @@
 docker network ls
 ```
 
-**Jika `nginx-proxy` belum ada, buat:**
+**Jika `proxy-net` belum ada, buat:**
 ```bash
-docker network create nginx-proxy
+docker network create proxy-net
 ```
 
 **Verifikasi:**
 ```bash
-docker network inspect nginx-proxy
+docker network inspect proxy-net
 ```
 
 ---
@@ -25,7 +25,7 @@ docker network inspect nginx-proxy
 
 ### 1. Pastikan NPM sudah running
 ```bash
-docker ps | grep nginx-proxy-manager
+docker ps | grep proxy-net-manager
 ```
 
 ### 2. Login ke NPM Web Interface
@@ -147,10 +147,10 @@ sudo ufw allow 443/tcp
 
 **Solusi**:
 ```bash
-# Pastikan NPM di network nginx-proxy
-docker inspect nginx-proxy-manager | grep NetworkMode
+# Pastikan NPM di network proxy-net
+docker inspect proxy-net-manager | grep NetworkMode
 
-# Pastikan Laravel app juga di network nginx-proxy (sudah di-set di docker-compose.yml)
+# Pastikan Laravel app juga di network proxy-net (sudah di-set di docker-compose.yml)
 docker inspect bimbel-excellent-app | grep Networks -A 5
 ```
 
@@ -160,17 +160,17 @@ docker inspect bimbel-excellent-app | grep Networks -A 5
 
 ### 1. Cek Network Connections
 ```bash
-# List semua container di network nginx-proxy
-docker network inspect nginx-proxy --format='{{range .Containers}}{{.Name}} {{end}}'
+# List semua container di network proxy-net
+docker network inspect proxy-net --format='{{range .Containers}}{{.Name}} {{end}}'
 
 # Expected output:
-# nginx-proxy-manager bimbel-excellent-app
+# proxy-net-manager bimbel-excellent-app
 ```
 
 ### 2. Test dari dalam NPM Container
 ```bash
 # Masuk ke NPM container
-docker exec -it nginx-proxy-manager sh
+docker exec -it proxy-net-manager sh
 
 # Test curl ke Laravel app
 curl -I http://bimbel-excellent-app
@@ -192,14 +192,14 @@ https://yourdomain.com   → Show Laravel app ✅
 Internet (HTTPS)
      ↓
 [Nginx Proxy Manager] (Port 80, 443)
-     ↓ (network: nginx-proxy)
+     ↓ (network: proxy-net)
 [bimbel-excellent-app] (Port 80 internal)
      ↓ (network: internal)
 [bimbel-excellent-db] (Port 3306)
 ```
 
 **Network Isolation**:
-- `nginx-proxy`: External network - NPM dapat akses Laravel
+- `proxy-net`: External network - NPM dapat akses Laravel
 - `internal`: Private network - Hanya Laravel yang bisa akses Database
 
 **Security Benefits**:
@@ -244,7 +244,7 @@ ADMIN_URL=https://admin.yourdomain.com
 
 ### NPM Access Logs
 ```bash
-docker logs -f nginx-proxy-manager | grep yourdomain.com
+docker logs -f proxy-net-manager | grep yourdomain.com
 ```
 
 ### Laravel App Logs
@@ -255,7 +255,7 @@ docker-compose logs -f app
 ### Combined Monitoring
 ```bash
 # Terminal 1: NPM logs
-docker logs -f nginx-proxy-manager
+docker logs -f proxy-net-manager
 
 # Terminal 2: Laravel logs
 cd /path/to/laravel-app
@@ -267,7 +267,7 @@ docker-compose logs -f
 ## Summary Checklist
 
 Sebelum production:
-- [ ] Docker network `nginx-proxy` sudah dibuat
+- [ ] Docker network `proxy-net` sudah dibuat
 - [ ] Laravel container running di network yang benar
 - [ ] Domain sudah pointing ke IP server
 - [ ] Proxy Host sudah ditambahkan di NPM

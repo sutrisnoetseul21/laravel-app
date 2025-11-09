@@ -23,7 +23,7 @@ services:
     depends_on:
       - db
     networks:
-      - nginx-proxy  # Network untuk Nginx Proxy Manager
+      - proxy-net  # Network untuk Nginx Proxy Manager
       - internal
 
   # MySQL Database
@@ -46,9 +46,8 @@ services:
 
 networks:
   # Network eksternal untuk Nginx Proxy Manager
-  nginx-proxy:
+  proxy-net:
     external: true
-    name: nginx-proxy  # Nama network yang sudah dibuat di Nginx Proxy Manager
   
   # Network internal untuk komunikasi app-db
   internal:

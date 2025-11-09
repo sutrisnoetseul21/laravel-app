@@ -27,10 +27,10 @@ fi
 echo -e "${GREEN}✅ Docker installed${NC}"
 
 # Step 2: Check network
-echo -e "${YELLOW}[2/8]${NC} Checking nginx-proxy network..."
-if ! docker network ls | grep -q "nginx-proxy"; then
-    echo -e "${YELLOW}⚠️  Network nginx-proxy not found. Creating...${NC}"
-    docker network create nginx-proxy
+echo -e "${YELLOW}[2/8]${NC} Checking proxy-net network..."
+if ! docker network ls | grep -q "proxy-net"; then
+    echo -e "${YELLOW}⚠️  Network proxy-net not found. Creating...${NC}"
+    docker network create proxy-net
     echo -e "${GREEN}✅ Network created${NC}"
 else
     echo -e "${GREEN}✅ Network exists${NC}"
