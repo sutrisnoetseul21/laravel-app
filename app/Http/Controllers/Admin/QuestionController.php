@@ -357,7 +357,7 @@ public function update(Request $request, Question $question)
     public function uploadImage(Request $request)
     {
         $request->validate([
-            'file' => 'required|image|max:2048', // Max 2MB
+            'file' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048|dimensions:min_width=50,min_height=50,max_width=4000,max_height=4000', // Max 2MB
         ]);
 
         try {

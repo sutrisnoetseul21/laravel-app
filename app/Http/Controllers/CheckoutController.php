@@ -119,7 +119,7 @@ class CheckoutController extends Controller
 
         // Validasi file gambar
         $request->validate([
-            'payment_proof_image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048', // Maks 2MB
+            'payment_proof_image' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048|dimensions:min_width=100,min_height=100,max_width=4000,max_height=4000', // Maks 2MB
         ]);
 
         // Cek apakah order masih menunggu pembayaran atau menunggu konfirmasi (untuk update)

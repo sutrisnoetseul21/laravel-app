@@ -55,9 +55,9 @@ Route::get('/paket/{slug}', [PackageController::class, 'show'])->name('packages.
 
 // --- RUTE OTENTIKASI USER ---
 Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register'); //
-Route::post('/register', [RegisterController::class, 'register']); //
+Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:3,1'); //
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login'); //
-Route::post('/login', [LoginController::class, 'login']); //
+Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:5,1'); //
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout'); //
 
 // --- RUTE VERIFIKASI EMAIL ---
@@ -69,7 +69,7 @@ Route::middleware(['auth'])->group(function () {
 
 // --- RUTE OTENTIKASI ADMIN ---
 Route::get('/loginadmin', [AdminLoginController::class, 'showLoginForm'])->name('admin.login'); //
-Route::post('/loginadmin', [AdminLoginController::class, 'login']); //
+Route::post('/loginadmin', [AdminLoginController::class, 'login'])->middleware('throttle:5,1'); //
 Route::post('/admin/logout', [AdminLoginController::class, 'logout'])->name('admin.logout'); //
 
 /*
