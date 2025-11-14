@@ -6,9 +6,9 @@
 ### 1. Core Docker Files
 ```
 ✅ Dockerfile                          # Multi-stage build (PHP 8.4 + Nginx + Supervisor)
-✅ docker-compose.yml                  # Services: app + db + networks
+✅ docker-compose.yml                  # HANYA app service (DB eksternal central_db)
 ✅ .dockerignore                       # Exclude vendor, node_modules, dll
-✅ docker-setup.sh                     # Quick setup script (chmod +x)
+✅ docker-setup.sh                     # Quick setup script (gunakan 'docker compose')
 ```
 
 ### 2. Docker Configuration
@@ -23,7 +23,7 @@ docker/
 ├── supervisor/
 │   └── supervisord.conf              # ✅ Process manager (nginx + php-fpm)
 └── mysql/
-    └── init.sql                      # ✅ Database dump (181KB)
+  └── init.sql                      # (Opsional, abaikan karena DB eksternal)
 ```
 
 ### 3. Documentation
@@ -123,20 +123,18 @@ DB_PASSWORD=your_secure_password
 SESSION_SECURE_COOKIE=true
 ```
 
-### 5. Run Quick Setup
+### 5. Run Quick Setup (App saja)
 ```bash
 chmod +x docker-setup.sh
 ./docker-setup.sh
 ```
 
 **Script akan otomatis**:
-- ✅ Cek Docker installation
-- ✅ Cek/buat network proxy-net
-- ✅ Build containers
-- ✅ Import database
-- ✅ Run migrations
+- ✅ Cek Docker & docker compose plugin
+- ✅ Verifikasi network external proxy-net (tidak membuat baru)
+- ✅ Build + start container app
 - ✅ Generate APP_KEY
-- ✅ Start services
+- ✅ Menampilkan status
 
 ### 6. Setup Nginx Proxy Manager
 ```
@@ -163,24 +161,17 @@ https://yourdomain.com
 
 ## 🔍 Verifikasi di Server
 
-### Container Status
+### Container Status (hanya app)
 ```bash
 docker ps
 
 # Expected:
 # bimbel-excellent-app    Up
-# bimbel-excellent-db     Up
 ```
 
 ### Logs
 ```bash
-docker-compose logs -f
-
-# Expected output:
-# ✅ Database is ready!
-# 🔒 Setting permissions...
-# 📦 Running database migrations...
-# ✅ Application ready!
+docker compose logs -f
 ```
 
 ### Network
@@ -191,13 +182,8 @@ docker network inspect proxy-net
 # Containers: npm_app, bimbel-excellent-app
 ```
 
-### Database
-```bash
-docker-compose exec db mysql -u laravel_user -p -e "SHOW DATABASES;"
-
-# Expected:
-# laravel_bimbel
-```
+### Database (external)
+Kelola di stack database (/srv/2-database) atau phpMyAdmin (pma_vps).
 
 ---
 
@@ -232,34 +218,27 @@ sudo netstat -tlnp | grep 3306
 
 ---
 
-## 🗄️ Database Setup
+## 🗄️ Database Setup (External central_db)
 
-### Option 1: Auto-Import (Recommended)
-Database sudah ada di `docker/mysql/init.sql` dan akan **otomatis di-import** saat container pertama kali dibuat.
+Database Anda berjalan di stack lain (`central_db` + `pma_vps`).
 
-**Cara kerja**:
-- Docker mount file ke `/docker-entrypoint-initdb.d/init.sql`
-- MySQL otomatis execute saat first run
-- Database `laravel_bimbel` langsung terisi
-
-### Option 2: Manual Import (Jika perlu update)
+### 1. Buat Database & User (sekali saja)
+Masuk ke stack database `/srv/2-database`:
 ```bash
-# Export database baru dari development
-mysqldump -u root bimbel_excellent > new-database.sql
-
-# Copy ke server
-scp new-database.sql user@server:/home/user/laravel-app/docker/mysql/init.sql
-
-# Recreate container untuk re-import
-docker-compose down -v  # ⚠️ Ini akan DELETE data lama!
-docker-compose up -d
+docker compose exec -T central_db mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS laravel_bimbel CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+docker compose exec -T central_db mysql -uroot -p -e "CREATE USER IF NOT EXISTS 'laravel_user'@'%' IDENTIFIED BY 'your_secure_password';"
+docker compose exec -T central_db mysql -uroot -p -e "GRANT ALL PRIVILEGES ON laravel_bimbel.* TO 'laravel_user'@'%'; FLUSH PRIVILEGES;"
 ```
 
-### Option 3: Import ke Running Container
+### 2. Import Data Awal (opsional)
 ```bash
-# Jika container sudah running dan mau update data
-docker cp database.sql bimbel-excellent-db:/tmp/
-docker-compose exec db mysql -u laravel_user -p laravel_bimbel < /tmp/database.sql
+docker cp database.sql central_db:/tmp/
+docker compose exec -T central_db mysql -ularavel_user -p laravel_bimbel < /tmp/database.sql
+```
+
+### 3. Cek Koneksi dari App
+```bash
+docker compose exec app php -r 'mysqli_connect(getenv("DB_HOST"), getenv("DB_USERNAME"), getenv("DB_PASSWORD"), getenv("DB_DATABASE")) || exit(1); echo "DB OK\n";' && echo OK
 ```
 
 ---
@@ -282,30 +261,27 @@ Sebelum production:
 ## 📞 Quick Commands Reference
 
 ```bash
-# Start
-docker-compose up -d
+# Start app
+docker compose up -d
 
-# Stop
-docker-compose down
+# Stop app
+docker compose down
 
-# Rebuild
-docker-compose up -d --build
+# Rebuild app
+docker compose up -d --build
 
 # Logs (follow)
-docker-compose logs -f
+docker compose logs -f
 
 # Enter container
-docker-compose exec app sh
+docker compose exec app sh
 
 # Run artisan
-docker-compose exec app php artisan migrate
-docker-compose exec app php artisan cache:clear
+docker compose exec app php artisan migrate
+docker compose exec app php artisan cache:clear
 
-# Database backup
-docker-compose exec db mysqldump -u laravel_user -p laravel_bimbel > backup.sql
-
-# Restart
-docker-compose restart
+# Restart app
+docker compose restart app
 ```
 
 ---

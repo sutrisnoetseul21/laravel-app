@@ -9,7 +9,7 @@
 ```bash
 # Cek versi Docker
 docker --version  # Minimal: 20.10+
-docker-compose --version  # Minimal: 2.0+
+docker compose version    # Compose plugin (bukan docker-compose)
 ```
 
 ### 2. Nginx Proxy Manager
@@ -20,10 +20,7 @@ Pastikan Nginx Proxy Manager sudah running dan memiliki network `proxy-net`.
 docker network ls
 ```
 
-**Jika network `proxy-net` belum ada, buat dulu:**
-```bash
-docker network create proxy-net
-```
+Network `proxy-net` dibuat oleh stack Nginx Proxy Manager Anda. Jalankan stack NPM dulu jika belum.
 
 ---
 
@@ -46,7 +43,7 @@ laravel-app/
 │   ├── php/php-fpm.conf
 │   ├── php/php.ini
 │   ├── supervisor/supervisord.conf
-│   └── mysql/init.sql          # ✅ Database dump
+│   └── mysql/init.sql          # (Opsional, TIDAK dipakai jika DB eksternal)
 ├── Dockerfile                  # ✅ Upload
 ├── docker-compose.yml          # ✅ Upload
 ├── .dockerignore               # ✅ Upload
@@ -114,9 +111,9 @@ APP_URL=https://yourdomain.com  # Ganti dengan domain Anda
 
 # Generate APP_KEY nanti setelah container running
 
-# Database (sesuaikan dengan docker-compose.yml)
+# Database (menggunakan DB eksternal di stack lain)
 DB_CONNECTION=mysql
-DB_HOST=db
+DB_HOST=central_db
 DB_PORT=3306
 DB_DATABASE=laravel_bimbel
 DB_USERNAME=laravel_user
@@ -145,19 +142,8 @@ MAIL_FROM_ADDRESS=noreply@yourdomain.com
 MAIL_FROM_NAME="${APP_NAME}"
 ```
 
-### 3. Buat File .env untuk Docker Compose
-```bash
-nano .env.docker
-```
-
-**Isi .env.docker:**
-```env
-# Database credentials (harus sama dengan .env Laravel)
-DB_DATABASE=laravel_bimbel
-DB_USERNAME=laravel_user
-DB_PASSWORD=your_secure_password_here
-DB_ROOT_PASSWORD=your_root_password_here
-```
+### 3. (Lewati) .env khusus compose
+Tidak diperlukan. Gunakan satu file `.env` saja untuk Laravel.
 
 ### 4. Update docker-compose.yml (Optional)
 Jika nama network Nginx Proxy Manager Anda bukan `proxy-net`, edit:
@@ -177,22 +163,16 @@ networks:
 
 ## 🚀 DEPLOYMENT STEPS
 
-### 1. Pastikan Network Nginx Proxy Manager Ada
-```bash
-# Cek network
-docker network ls | grep proxy-net
+### 1. Pastikan NPM dan network `proxy-net` sudah aktif
+Jalankan stack NPM Anda terlebih dahulu hingga network `proxy-net` tersedia.
 
-# Jika belum ada, buat:
-docker network create proxy-net
-```
-
-### 2. Build & Run Container
+### 2. Build & Run Container (APP saja)
 ```bash
-# Build image dan start containers
-docker-compose up -d --build
+# Build image dan start app container
+docker compose up -d --build
 
 # Lihat logs untuk memastikan tidak ada error
-docker-compose logs -f
+docker compose logs -f
 ```
 
 **Output yang diharapkan:**
@@ -209,7 +189,7 @@ docker-compose logs -f
 
 ### 3. Generate Application Key
 ```bash
-docker-compose exec app php artisan key:generate
+docker compose exec app php artisan key:generate
 ```
 
 ### 4. Verifikasi Container Running
@@ -218,13 +198,12 @@ docker ps
 
 # Expected output:
 # bimbel-excellent-app    Up
-# bimbel-excellent-db     Up
 ```
 
 ### 5. Test Aplikasi
 ```bash
 # Cek response dari container
-docker-compose exec app curl -I http://localhost
+docker compose exec app curl -I http://localhost
 
 # Expected: HTTP/1.1 200 OK
 ```
@@ -273,29 +252,31 @@ add_header X-Content-Type-Options "nosniff" always;
 
 ---
 
-## 🗄️ DATABASE MANAGEMENT
+## 🗄️ DATABASE MANAGEMENT (external: central_db)
 
-### 1. Import Database (Otomatis)
-Database akan otomatis di-import dari `docker/mysql/init.sql` saat container pertama kali dibuat.
+Database Anda berjalan di stack terpisah (`central_db` pada network `proxy-net`).
 
-### 2. Manual Import (Jika Perlu)
-```bash
-# Copy file SQL ke container
-docker cp database-backup.sql bimbel-excellent-db:/tmp/
-
-# Import ke database
-docker-compose exec db mysql -u laravel_user -p laravel_bimbel < /tmp/database-backup.sql
+### 1) Buat database & user (sekali saja)
+Lewat phpMyAdmin (container `pma_vps`) atau CLI:
+```sql
+CREATE DATABASE IF NOT EXISTS laravel_bimbel CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS 'laravel_user'@'%' IDENTIFIED BY 'your_secure_password_here';
+GRANT ALL PRIVILEGES ON laravel_bimbel.* TO 'laravel_user'@'%';
+FLUSH PRIVILEGES;
 ```
 
-### 3. Export Database (Backup)
+CLI contoh (jalan di folder stack database `/srv/2-database`):
 ```bash
-# Export database
-docker-compose exec db mysqldump -u laravel_user -p laravel_bimbel > backup-$(date +%Y%m%d).sql
+docker compose exec -T central_db mysql -uroot -p -e "CREATE DATABASE IF NOT EXISTS laravel_bimbel;"
+docker compose exec -T central_db mysql -uroot -p -e "CREATE USER IF NOT EXISTS 'laravel_user'@'%' IDENTIFIED BY 'your_secure_password_here';"
+docker compose exec -T central_db mysql -uroot -p -e "GRANT ALL PRIVILEGES ON laravel_bimbel.* TO 'laravel_user'@'%'; FLUSH PRIVILEGES;"
 ```
 
-### 4. Akses MySQL CLI
+### 2) Import data awal (opsional)
 ```bash
-docker-compose exec db mysql -u laravel_user -p
+# Dari host ke DB container
+docker cp database.sql central_db:/tmp/
+docker compose exec -T central_db mysql -ularavel_user -p laravel_bimbel < /tmp/database.sql
 ```
 
 ---
@@ -320,29 +301,20 @@ docker-compose exec db mysql -u laravel_user -p
 ### Logs
 ```bash
 # Application logs
-docker-compose logs -f app
-
-# Database logs
-docker-compose logs -f db
+docker compose logs -f app
 
 # Nginx logs (di dalam container)
-docker-compose exec app tail -f /var/log/nginx/access.log
-docker-compose exec app tail -f /var/log/nginx/error.log
+docker compose exec app tail -f /var/log/nginx/access.log
+docker compose exec app tail -f /var/log/nginx/error.log
 
 # Laravel logs
-docker-compose exec app tail -f /var/www/html/storage/logs/laravel.log
+docker compose exec app tail -f /var/www/html/storage/logs/laravel.log
 ```
 
 ### Restart Services
 ```bash
-# Restart semua
-docker-compose restart
-
-# Restart hanya app
-docker-compose restart app
-
-# Restart hanya database
-docker-compose restart db
+# Restart app
+docker compose restart app
 ```
 
 ### Update Application
@@ -351,16 +323,16 @@ docker-compose restart db
 git pull origin main
 
 # Rebuild container
-docker-compose up -d --build
+docker compose up -d --build
 
 # Clear cache
-docker-compose exec app php artisan cache:clear
-docker-compose exec app php artisan config:clear
-docker-compose exec app php artisan route:clear
-docker-compose exec app php artisan view:clear
+docker compose exec app php artisan cache:clear
+docker compose exec app php artisan config:clear
+docker compose exec app php artisan route:clear
+docker compose exec app php artisan view:clear
 
 # Optimize
-docker-compose exec app php artisan optimize
+docker compose exec app php artisan optimize
 ```
 
 ### Database Backup Automation
@@ -404,35 +376,28 @@ crontab -e
 ### Container tidak bisa start
 ```bash
 # Cek logs
-docker-compose logs
+docker compose logs
 
 # Cek network
 docker network ls
 docker network inspect proxy-net
 
-# Recreate containers
-docker-compose down
-docker-compose up -d --build
+# Recreate container
+docker compose down
+docker compose up -d --build
 ```
 
 ### Database connection error
 ```bash
-# Cek database container
-docker-compose exec db mysql -u root -p -e "SHOW DATABASES;"
-
-# Cek credentials di .env
-cat .env | grep DB_
-
-# Restart database
-docker-compose restart db
+# Pastikan central_db hidup (di stack database) dan kredensial .env benar
 ```
 
 ### Permission denied errors
 ```bash
 # Fix permissions
-docker-compose exec app chown -R www-data:www-data /var/www/html
-docker-compose exec app chmod -R 775 /var/www/html/storage
-docker-compose exec app chmod -R 775 /var/www/html/bootstrap/cache
+docker compose exec app chown -R www-data:www-data /var/www/html
+docker compose exec app chmod -R 775 /var/www/html/storage
+docker compose exec app chmod -R 775 /var/www/html/bootstrap/cache
 ```
 
 ### SSL certificate error di Nginx Proxy Manager
@@ -458,26 +423,26 @@ docker-compose exec app php -i | grep post_max_size
 
 ### Common Commands
 ```bash
-# Start all containers
-docker-compose up -d
+# Start app
+docker compose up -d
 
-# Stop all containers
-docker-compose down
+# Stop app
+docker compose down
 
-# Rebuild containers
-docker-compose up -d --build
+# Rebuild app
+docker compose up -d --build
 
 # View logs
-docker-compose logs -f
+docker compose logs -f
 
 # Enter app container
-docker-compose exec app sh
+docker compose exec app sh
 
 # Run artisan commands
-docker-compose exec app php artisan [command]
+docker compose exec app php artisan [command]
 
 # Clear all caches
-docker-compose exec app php artisan optimize:clear
+docker compose exec app php artisan optimize:clear
 ```
 
 ### File Locations
@@ -487,7 +452,7 @@ Database: /var/lib/mysql (inside container)
 Logs: /var/www/html/storage/logs
 Nginx Config: docker/nginx/default.conf
 PHP Config: docker/php/php.ini
-Database Dump: docker/mysql/init.sql
+Database: eksternal (central_db pada stack terpisah)
 ```
 
 ---
