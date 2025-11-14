@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PostController; // Untuk artikel publik
 use App\Http\Controllers\PackageController; // Untuk paket publik
+use App\Http\Controllers\Auth\PasswordResetController;
 
 // --- KONTROLLER OTENTIKASI USER ---
 use App\Http\Controllers\Auth\RegisterController;
@@ -59,6 +60,12 @@ Route::post('/register', [RegisterController::class, 'register'])->middleware('t
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login'); //
 Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:5,1'); //
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout'); //
+
+//RUTE RESET PASSWORD
+Route::get('/lupa-password', [PasswordResetController::class, 'showRequestForm'])->name('password.request');
+Route::post('/lupa-password', [PasswordResetController::class, 'sendResetCode'])->name('password.email');
+Route::get('/reset-password', [PasswordResetController::class, 'showResetForm'])->name('password.reset.form');
+Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->name('password.update');
 
 // --- RUTE VERIFIKASI EMAIL ---
 Route::middleware(['auth'])->group(function () {

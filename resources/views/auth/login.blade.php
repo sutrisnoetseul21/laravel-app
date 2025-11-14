@@ -67,7 +67,7 @@
                     >
                     <label for="remember" class="ml-2 text-sm text-gray-700">Ingat Saya</label>
                 </div>
-                <a href="#" class="text-sm text-blue-600 hover:text-blue-700 font-medium">Lupa Password?</a>
+                <a href="{{ route('password.request') }}" class="text-sm text-blue-600 hover:text-blue-700 font-medium">Lupa Password?</a>
             </div>
 
             {{-- Login Button --}}
