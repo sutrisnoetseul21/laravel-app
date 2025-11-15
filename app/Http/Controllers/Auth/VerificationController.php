@@ -7,6 +7,7 @@ use App\Mail\VerificationCodeEmail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Hash;
 use Carbon\Carbon;
 
 class VerificationController extends Controller
@@ -16,7 +17,6 @@ class VerificationController extends Controller
      */
     public function notice()
     {
-        // Redirect jika sudah terverifikasi
         if (Auth::user() && Auth::user()->email_verified_at) {
             return redirect()->route('packages.index.public');
         }
@@ -31,47 +31,30 @@ class VerificationController extends Controller
     {
         $request->validate([
             'code' => 'required|string|size:6|regex:/^[0-9]{6}$/',
-        ], [
-            'code.required' => 'Kode verifikasi harus diisi.',
-            'code.size' => 'Kode verifikasi harus 6 digit.',
-            'code.regex' => 'Kode verifikasi harus berupa angka 6 digit.',
         ]);
 
         $user = Auth::user();
         $inputCode = trim($request->code);
 
-        // Debug log
-        \Log::info('Verification attempt', [
-            'input_code' => $inputCode,
-            'stored_code' => $user->verification_code,
-            'expires_at' => $user->verification_code_expires_at,
-            'now' => Carbon::now(),
-        ]);
-
-        // Cek apakah user punya kode
-        if (!$user->verification_code) {
-            return back()->with('error', 'Kode verifikasi tidak ditemukan. Silakan kirim ulang kode.');
+        // Wajib: cek kode & cek hash
+        if (!$user->verification_code || !Hash::check($inputCode, $user->verification_code)) {
+            return back()->with('error', 'Kode verifikasi salah atau tidak valid.');
         }
 
-        // Cek apakah kode sudah kadaluarsa
-        if (!$user->verification_code_expires_at || Carbon::now()->greaterThan($user->verification_code_expires_at)) {
-            return back()->with('error', 'Kode verifikasi telah kadaluarsa. Silakan kirim ulang kode baru.');
+        // Cek kadaluarsa
+        if (!$user->verification_code_expires_at 
+            || Carbon::now()->greaterThan($user->verification_code_expires_at)) {
+            return back()->with('error', 'Kode verifikasi kadaluarsa. Silakan kirim ulang.');
         }
 
-        // Cek apakah kode cocok (pastikan keduanya string)
-        if ($user->verification_code !== $inputCode) {
-            return back()
-                ->withInput()
-                ->with('error', 'Kode verifikasi salah. Silakan cek kembali email Anda. (Kode: ' . $inputCode . ')');
-        }
-
-        // Verifikasi berhasil
+        // Berhasil
         $user->email_verified_at = Carbon::now();
         $user->verification_code = null;
         $user->verification_code_expires_at = null;
         $user->save();
 
-        return redirect()->route('packages.index.public')->with('success', 'Email berhasil diverifikasi! Selamat datang di Bimbel Excellent 🎉');
+        return redirect()->route('packages.index.public')
+            ->with('success', 'Email berhasil diverifikasi!');
     }
 
     /**
@@ -81,26 +64,23 @@ class VerificationController extends Controller
     {
         $user = Auth::user();
 
-        // Jika sudah terverifikasi, redirect
         if ($user->email_verified_at) {
             return redirect()->route('packages.index.public');
         }
 
-        // Generate kode baru
-        $verificationCode = str_pad(rand(0, 999999), 6, '0', STR_PAD_LEFT);
-        
-        // Update kode dan waktu kadaluarsa
-        $user->verification_code = $verificationCode;
+        // Generate dan hash kode
+        $code = str_pad(rand(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        $user->verification_code = Hash::make($code); // <-- HARUS HASH
         $user->verification_code_expires_at = Carbon::now()->addMinutes(15);
         $user->save();
 
-        // Kirim email
         try {
-            Mail::to($user->email)->send(new VerificationCodeEmail($user, $verificationCode));
-            return back()->with('success', 'Kode verifikasi baru telah dikirim ke email Anda!');
+            Mail::to($user->email)->send(new VerificationCodeEmail($user, $code));
+            return back()->with('success', 'Kode verifikasi telah dikirim ulang ke email.');
         } catch (\Exception $e) {
-            \Log::error('Failed to resend verification email: ' . $e->getMessage());
-            return back()->with('error', 'Gagal mengirim email. Silakan coba lagi.');
+            \Log::error('Failed resend verification email: '.$e->getMessage());
+            return back()->with('error', 'Gagal mengirim email. Coba lagi.');
         }
     }
 }

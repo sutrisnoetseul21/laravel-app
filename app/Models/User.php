@@ -23,7 +23,7 @@ class User extends Authenticatable
         'password',
         'no_hp',    // (BARU)
         'alamat',   // (BARU)
-        'role',     // (BARU & PERBAIKAN)
+       // 'role',     // (dihapus saja karena untuk keamanan
     ];
 
     /**

@@ -37,15 +37,18 @@ class RegisterController extends Controller
             'email' => $request->email,
             'no_hp' => $request->no_hp,
             'alamat' => $request->alamat,
-            'password' => Hash::make($request->password),
-            'role' => 'user',
+            //'password' => Hash::make($request->password),
+            'password' => $request->password,
+           // 'role' => 'user',
         ]);
+
+        $user->role = 'user';
 
         // 3. Generate 6-digit OTP code
         $verificationCode = str_pad(rand(0, 999999), 6, '0', STR_PAD_LEFT);
         
-        // 4. Simpan kode verifikasi dan waktu kadaluarsa (15 menit dari sekarang)
-        $user->verification_code = $verificationCode;
+        // SIMPAN HASH ke database
+        $user->verification_code = Hash::make($verificationCode); // <-- INI PERBAIKANNYA
         $user->verification_code_expires_at = Carbon::now()->addMinutes(15);
         $user->save();
 

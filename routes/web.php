@@ -63,15 +63,22 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout'); //
 
 //RUTE RESET PASSWORD
 Route::get('/lupa-password', [PasswordResetController::class, 'showRequestForm'])->name('password.request');
-Route::post('/lupa-password', [PasswordResetController::class, 'sendResetCode'])->name('password.email');
+Route::post('/lupa-password', [PasswordResetController::class, 'sendResetCode'])
+     ->middleware('throttle:3,1') // <-- TAMBAHKAN INI
+     ->name('password.email');
 Route::get('/reset-password', [PasswordResetController::class, 'showResetForm'])->name('password.reset.form');
 Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->name('password.update');
 
 // --- RUTE VERIFIKASI EMAIL ---
+// --- RUTE VERIFIKASI EMAIL ---
 Route::middleware(['auth'])->group(function () {
     Route::get('/email/verify', [VerificationController::class, 'notice'])->name('verification.notice');
     Route::post('/email/verify', [VerificationController::class, 'verify'])->name('verification.verify');
-    Route::post('/email/resend', [VerificationController::class, 'resend'])->name('verification.resend');
+    
+    // TAMBAHKAN THROTTLE DI SINI
+    Route::post('/email/resend', [VerificationController::class, 'resend'])
+         ->middleware('throttle:3,1') // <-- TAMBAHKAN INI
+         ->name('verification.resend');
 });
 
 // --- RUTE OTENTIKASI ADMIN ---
@@ -150,7 +157,9 @@ Route::middleware(['auth'])->group(function () {
     })->name('scheduled_exam.entry');
     
     // Route untuk verifikasi token (tidak berubah)
-    Route::post('/tes-serentak/verify', [ScheduledExamUserController::class, 'verifyTokenAndStart'])->name('scheduled_exam.verify');
+    Route::post('/tes-serentak/verify', [ScheduledExamUserController::class, 'verifyTokenAndStart'])
+         ->middleware('throttle:5,1') // <-- TAMBAHKAN INI
+         ->name('scheduled_exam.verify');
     
     // Route untuk halaman konfirmasi (pertama kali masuk)
     Route::get('/tes-serentak/konfirmasi/{scheduledExam}', [ScheduledExamUserController::class, 'showConfirmation'])->name('scheduled_exam.confirmation');
@@ -172,7 +181,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/tryout/page/{testResult}', [TryoutController::class, 'showQuestionPage'])->name('tryout.page');
     
     // (BARU) Rute ini untuk menyimpan jawaban via AJAX (JavaScript)
-    Route::post('/tryout/page/{testResult}/save-ajax', [TryoutController::class, 'saveAnswerAjax'])->name('tryout.save.ajax');
+    Route::post('/tryout/page/{testResult}/save-ajax', [TryoutController::class, 'saveAnswerAjax'])
+         ->middleware('throttle:60,1') // <-- TAMBAHKAN INI
+         ->name('tryout.save.ajax');
 
     // (LAMA) Rute ini tetap untuk 'Simpan & Lanjut' yang lama (jika masih dipakai)
     Route::post('/tryout/page/{testResult}/save', [TryoutController::class, 'saveAnswer'])->name('tryout.save');

@@ -35,7 +35,8 @@ class PasswordResetController extends Controller
         $verificationCode = str_pad(rand(0, 999999), 6, '0', STR_PAD_LEFT);
 
         // 4. Simpan kode dan waktu kadaluarsa (kita reuse field dari verifikasi email)
-        $user->verification_code = $verificationCode;
+      // SIMPAN HASH ke database
+        $user->verification_code = Hash::make($verificationCode); // <-- INI PERBAIKANNYA
         $user->verification_code_expires_at = Carbon::now()->addMinutes(15);
         $user->save();
 
@@ -101,7 +102,7 @@ class PasswordResetController extends Controller
         }
 
         // 5. Cek apakah kode cocok
-        if ($user->verification_code !== $request->code) {
+        if (!Hash::check($request->code, $user->verification_code)) {
             return back()->withInput()->with('error', 'Kode verifikasi salah.');
         }
 
